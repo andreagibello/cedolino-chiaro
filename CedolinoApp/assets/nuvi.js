@@ -70,7 +70,7 @@
         </div>
       </div>`;
     document.body.appendChild(v);
-    document.getElementById("nuvi-salta").onclick = () => chiudi(true);
+    document.getElementById("nuvi-salta").onclick = () => chiudi("salta");
     document.getElementById("nuvi-prima").onclick = () => vai(-1);
     document.getElementById("nuvi-dopo").onclick = () => vai(+1);
     document.getElementById("nuvi-voce").onclick = () => {
@@ -165,24 +165,24 @@
     if (!corrente) return;
     const n = corrente.i + d;
     if (n < 0) return;
-    if (n >= corrente.passi.length) { chiudi(false); return; }
+    if (n >= corrente.passi.length) { chiudi("fatto"); return; }
     corrente.i = n;
     disegna();
   }
 
-  function chiudi(saltata) {
+  function chiudi(motivo) {   // motivo: "fatto", "salta", "indietro", "sostituita"
     if (!corrente) return;
     ferma();
     const c = corrente; corrente = null;
     document.getElementById("nuvi-velo").classList.add("nascosto");
     document.documentElement.classList.remove("nuvi-attivo");
-    if (c.fine) try { c.fine(saltata); } catch (e) { }
+    if (c.fine) try { c.fine(motivo); } catch (e) { }
   }
 
   // Avvia una visita guidata. passi: [{ dove, titolo, testo, umore, bottone }]
   function avvia(nome, passi, opz) {
     opz = opz || {};
-    if (corrente) chiudi(true);
+    if (corrente) chiudi("sostituita");
     const lista = utili(passi);
     if (!lista.length) return false;
     if (nome) segna(nome);
@@ -203,7 +203,7 @@
   }
 
   const Nuvi = window.Nuvi = {
-    avvia, primaVolta, chiudi: () => chiudi(true), attivo: () => !!corrente, vista, azzera, disegno,
+    avvia, primaVolta, chiudi: () => chiudi("indietro"), attivo: () => !!corrente, vista, azzera, disegno,
     parla: null, ferma: null,
     letturaFinita: () => { parlando = false; }
   };

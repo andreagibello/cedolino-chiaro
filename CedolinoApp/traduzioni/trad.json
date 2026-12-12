@@ -17510,5 +17510,38 @@
 "uk": "Видаляє всі документи цієї людини. Увага: потім їх не можна буде відновити.",
 "ar": "يحذف كل مستندات هذا الشخص. انتبه: لا يمكن استرجاعها بعد ذلك.",
 "zh": "删除此人的全部文件。注意：删除后无法恢复。"
+},
+"In Altro trovi gli strumenti, le impostazioni e il backup. La prima volta che tocchi una voce, ti spiego a cosa serve.": {
+"en": "In More you'll find the tools, the settings and the backup. The first time you tap an item, I'll explain what it's for.",
+"fr": "Dans Plus, tu trouves les outils, les réglages et la sauvegarde. La première fois que tu touches une ligne, je t'explique à quoi elle sert.",
+"de": "Unter Mehr findest du die Werkzeuge, die Einstellungen und die Sicherung. Wenn du zum ersten Mal auf einen Punkt tippst, erkläre ich dir, wozu er dient.",
+"es": "En Más encuentras las herramientas, los ajustes y la copia de seguridad. La primera vez que toques una opción, te explico para qué sirve.",
+"ro": "În Altele găsești instrumentele, setările și copia de siguranță. Prima dată când atingi o opțiune, îți explic la ce folosește.",
+"sq": "Te Më shumë gjen mjetet, cilësimet dhe kopjen rezervë. Herën e parë që prek një zë, të shpjegoj për çfarë shërben.",
+"uk": "У розділі Більше є інструменти, налаштування та резервна копія. Коли вперше торкнешся пункту, поясню, для чого він.",
+"ar": "في «المزيد» تجد الأدوات والإعدادات والنسخة الاحتياطية. عندما تلمس أي خيار لأول مرة، سأشرح لك فائدته.",
+"zh": "在“更多”里有各种工具、设置和备份。你第一次点某一项时，我会告诉你它是做什么用的。"
+},
+"Scegli i colori dell'app: chiari, scuri o come il telefono.": {
+"en": "Choose the app's colours: light, dark or like your phone.",
+"fr": "Choisis les couleurs de l'appli : claires, sombres ou comme le téléphone.",
+"de": "Wähle die Farben der App: hell, dunkel oder wie das Handy.",
+"es": "Elige los colores de la app: claros, oscuros o como el teléfono.",
+"ro": "Alege culorile aplicației: deschise, întunecate sau ca telefonul.",
+"sq": "Zgjidh ngjyrat e aplikacionit: të çelëta, të errëta ose si telefoni.",
+"uk": "Обери кольори застосунку: світлі, темні або як у телефоні.",
+"ar": "اختر ألوان التطبيق: فاتحة أو داكنة أو مثل الهاتف.",
+"zh": "选择应用的颜色：浅色、深色或跟随手机。"
+},
+"Se leggi a fatica, ingrandisci le scritte.": {
+"en": "If reading is hard, make the text bigger.",
+"fr": "Si tu lis difficilement, agrandis le texte.",
+"de": "Wenn dir das Lesen schwerfällt, vergrößere die Schrift.",
+"es": "Si te cuesta leer, agranda las letras.",
+"ro": "Dacă citești greu, mărește literele.",
+"sq": "Nëse lexon me vështirësi, zmadho shkrimet.",
+"uk": "Якщо важко читати, збільш текст.",
+"ar": "إذا كانت القراءة صعبة عليك، كبّر الخط.",
+"zh": "如果看不清，就把字放大。"
 }
 }
