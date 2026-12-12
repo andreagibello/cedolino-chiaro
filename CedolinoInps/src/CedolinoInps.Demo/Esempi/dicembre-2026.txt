@@ -1,0 +1,11 @@
+INPS - Cedolino della pensione (ESEMPIO INVENTATO)
+Mese di dicembre 2026
+Pensione di vecchiaia
+Rata di pensione                     1.650,00
+Tredicesima mensilità                1.650,00
+Totale lordo                         3.300,00
+IRPEF                                  491,60
+Conguaglio fiscale                      42,30
+Trattenuta sindacale                     8,25
+Totale trattenute                      542,15
+Netto da pagare                      2.757,85

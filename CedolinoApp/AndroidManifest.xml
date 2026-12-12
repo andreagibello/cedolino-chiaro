@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="it.cedolino.spiegato"
+    android:versionCode="31"
+    android:versionName="1.9.1">
+
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35" />
+
+    <!-- Internet serve SOLO a scaricare le spiegazioni aggiornate (conoscenze.json).
+         I cedolini non vengono mai inviati: restano cifrati sul telefono. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Solo per sapere se c'è rete (prova della modalità aereo nella pagina «La tua privacy») -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Fotocamera: solo per fotografare la busta paga; chiesta al primo uso. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Impronta digitale per aprire l'archivio (facoltativa) -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
+
+    <!-- Da Android 11 serve dichiarare che usiamo il motore di sintesi vocale. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="Cedolino Chiaro"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- "Apri con" dalla notifica di download, dal file manager o dalla Galleria.
+                 Solo content:// (niente file://, niente apertura da siti web). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
+            <!-- "Condividi" di un file o di più file insieme: PDF e foto.
+                 application/octet-stream: alcune app (email, file manager) danno ai PDF questo tipo
+                 generico; il contenuto viene comunque controllato prima di leggerlo. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <!-- Testo condiviso (SMS o email sospetta): lo scudo anti-truffa lo controlla -->
+            <intent-filter android:label="Controlla se è una truffa">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <!-- PDF di riepilogo condivisi dall'utente: sola lettura, permesso temporaneo -->
+        <provider
+            android:name=".FileCondivisi"
+            android:authorities="it.cedolino.spiegato.condivisi"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

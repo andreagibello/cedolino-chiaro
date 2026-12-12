@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{89BEF592-D2C0-4F9A-B7C2-348EBBE13998}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CedolinoInps.Core", "src\CedolinoInps.Core\CedolinoInps.Core.csproj", "{C32D14DE-301F-456E-A0D1-F707F752A956}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CedolinoInps.Demo", "src\CedolinoInps.Demo\CedolinoInps.Demo.csproj", "{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CedolinoInps.Pdf", "src\CedolinoInps.Pdf\CedolinoInps.Pdf.csproj", "{57D5BE60-0404-42FC-BAB0-32AB7AE4135E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C32D14DE-301F-456E-A0D1-F707F752A956}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C32D14DE-301F-456E-A0D1-F707F752A956}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C32D14DE-301F-456E-A0D1-F707F752A956}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C32D14DE-301F-456E-A0D1-F707F752A956}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{57D5BE60-0404-42FC-BAB0-32AB7AE4135E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{57D5BE60-0404-42FC-BAB0-32AB7AE4135E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{57D5BE60-0404-42FC-BAB0-32AB7AE4135E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{57D5BE60-0404-42FC-BAB0-32AB7AE4135E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C32D14DE-301F-456E-A0D1-F707F752A956} = {89BEF592-D2C0-4F9A-B7C2-348EBBE13998}
+		{1912D8DB-ABBB-49BD-B932-8FEB7CA8B79E} = {89BEF592-D2C0-4F9A-B7C2-348EBBE13998}
+		{57D5BE60-0404-42FC-BAB0-32AB7AE4135E} = {89BEF592-D2C0-4F9A-B7C2-348EBBE13998}
+	EndGlobalSection
+EndGlobal

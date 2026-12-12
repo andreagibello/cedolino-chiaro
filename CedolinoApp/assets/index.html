@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cedolino Chiaro</title>
+<style>
+  :root {
+    --sfondo: #f6f3ee; --carta: #ffffff; --testo: #1d1b18; --tenue: #5c574f;
+    --blu: #1f4e79; --blu-chiaro: #e3edf7; --verde: #1e6b3a; --verde-chiaro: #e4f2e8;
+    --rosso: #a3321f; --rosso-chiaro: #f8e6e2; --giallo-chiaro: #fdf3d6; --bordo: #ddd6cc;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  header { background: var(--blu); color: #fff; padding: 22px 20px 20px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; opacity: .9; font-size: .95rem; }
+  main { padding: 18px 16px 40px; max-width: 640px; margin: 0 auto; }
+  .nascosto { display: none !important; }
+
+  button, .bottone { display: flex; align-items: center; justify-content: center; gap: 12px;
+    width: 100%; min-height: 64px; padding: 14px 18px; margin: 0 0 14px; border-radius: 16px;
+    font: inherit; font-size: 1.1rem; font-weight: 600; border: 2px solid transparent; cursor: pointer; }
+  .primario { background: var(--blu); color: #fff; }
+  .secondario { background: var(--carta); color: var(--blu); border-color: var(--blu); }
+  .leggero { background: transparent; color: var(--tenue); min-height: 52px; font-weight: 500; font-size: 1rem; }
+  button:active, .bottone:active { transform: scale(.98); }
+  .icona { font-size: 1.5rem; line-height: 1; }
+
+  .scheda { background: var(--carta); border: 1px solid var(--bordo); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+  .netto { text-align: center; background: var(--blu-chiaro); border-color: #b9cfe6; }
+  .netto .etichetta { font-size: 1rem; color: var(--tenue); }
+  .netto .cifra { font-size: 2.3rem; font-weight: 800; color: var(--blu); margin: 4px 0; }
+  .netto .mese { font-size: 1.05rem; }
+  .differenza { font-size: 1.15rem; font-weight: 700; margin-top: 8px; }
+  .su { color: var(--verde); } .giu { color: var(--rosso); }
+
+  h2 { font-size: 1.25rem; margin: 26px 4px 12px; }
+  .voce { border-left: 8px solid var(--bordo); }
+  .voce.Competenza { border-left-color: var(--verde); }
+  .voce.Trattenuta { border-left-color: var(--rosso); }
+  .voce.Totale { border-left-color: var(--blu); background: var(--tinta-blu); }
+  .voce .riga { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .voce .titolo { font-weight: 700; font-size: 1.05rem; }
+  .voce .importo { font-weight: 700; white-space: nowrap; }
+  .voce.Competenza .importo { color: var(--verde); }
+  .voce.Trattenuta .importo { color: var(--rosso); }
+  .voce .testo { margin-top: 6px; color: var(--tenue); font-size: .95rem; }
+
+  .variazione { display: flex; gap: 14px; align-items: flex-start; }
+  .variazione .freccia { font-size: 1.6rem; line-height: 1.2; font-weight: 800; min-width: 1.4rem; text-align: center; }
+  .variazione.su { background: var(--verde-chiaro); border-color: #bfdcc8; }
+  .variazione.giu { background: var(--rosso-chiaro); border-color: #eac3ba; }
+  .variazione p { margin: 0; color: var(--testo); font-size: 1rem; }
+
+  .avviso { background: var(--giallo-chiaro); border-color: #ecd58f; font-size: .95rem; }
+  .avviso strong { display: block; margin-bottom: 4px; }
+
+  .archivio-voce { display: flex; justify-content: space-between; align-items: center; min-height: 60px;
+    background: var(--carta); color: var(--testo); border: 1px solid var(--bordo); font-weight: 500; }
+  .archivio-voce { gap: 12px; text-align: left; }
+  .archivio-voce span:first-child { flex: 1; }
+  .archivio-voce span:last-child { color: var(--blu); font-weight: 700; white-space: nowrap; }
+  .nota { color: var(--tenue); font-size: .9rem; text-align: center; margin: 22px 8px 0; }
+  .attesa { text-align: center; padding: 40px 10px; font-size: 1.1rem; }
+  input[type=file] { display: none; }
+
+  /* --- Spiegamelo meglio --- */
+  .voce { cursor: pointer; }
+  .voce .apri { margin-top: 8px; color: var(--blu); font-weight: 600; font-size: .9rem; }
+  .dettaglio { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--bordo); }
+  .dettaglio h3 { font-size: 1rem; margin: 12px 0 4px; color: var(--blu); }
+  .dettaglio h3:first-child { margin-top: 0; }
+  .dettaglio p { margin: 0; font-size: .97rem; }
+  .dettaglio ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
+  .dettaglio li { background: var(--blu-chiaro); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px;
+    font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .dettaglio .aggiornato { margin-top: 10px; font-size: .8rem; color: var(--tenue); }
+  .dettaglio button { min-height: 52px; font-size: 1rem; margin: 12px 0 0; }
+
+  /* --- PIN --- */
+  #pin { text-align: center; }
+  #pin h2 { margin: 10px 0 6px; font-size: 1.35rem; }
+  #pin-msg { min-height: 2.8em; color: var(--tenue); margin: 0 10px 10px; }
+  #pin-msg.errore { color: var(--rosso); font-weight: 600; }
+  .puntini { display: flex; justify-content: center; gap: 16px; margin: 8px 0 22px; }
+  .puntini span { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--blu); }
+  .puntini span.pieno { background: var(--blu); }
+  .tastierino { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 340px; margin: 0 auto; }
+  .tastierino button { margin: 0; min-height: 72px; font-size: 1.7rem; background: var(--carta);
+    color: var(--testo); border: 2px solid var(--bordo); border-radius: 18px; }
+  .tastierino button.ok { background: var(--blu); color: #fff; border-color: var(--blu); font-size: 1.2rem; }
+  .tastierino button:disabled { opacity: .4; }
+
+  /* --- Novità e regole --- */
+  .novita .data { font-size: .85rem; color: var(--tenue); }
+  .novita .titolo { font-weight: 700; margin: 2px 0 4px; }
+  .novita .testo { font-size: .95rem; }
+  .etichetta-tipo { display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: var(--blu-chiaro); color: var(--blu); margin-left: 6px; }
+  .regole li { margin-bottom: 6px; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 20px; background: var(--testo); color: #fff;
+    padding: 14px 18px; border-radius: 14px; text-align: center; font-size: 1rem; z-index: 10; }
+  .proposta { background: var(--blu-chiaro); border-color: #b9cfe6; }
+  .proposta p { margin: 0 0 12px; }
+  .proposta button { margin-bottom: 8px; }
+
+  /* --- Fotocamera --- */
+  .cornice-camera { position: relative; background: #000; border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+  .cornice-camera video { display: block; width: 100%; max-height: 62vh; object-fit: contain; background: #000; }
+  .guida { position: absolute; left: 7%; right: 7%; top: 4%; bottom: 4%; border: 4px dashed rgba(255,255,255,.85);
+    border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,.25); pointer-events: none; }
+  .consiglio { text-align: center; font-size: .95rem; margin: 0 6px 14px; }
+  .barra { height: 18px; background: var(--bordo); border-radius: 999px; overflow: hidden; margin: 18px 10px 0; }
+  #barra-piena { height: 100%; width: 0; background: var(--blu); transition: width .3s; }
+  .scegli-mese { display: flex; gap: 10px; margin-top: 10px; }
+  .scegli-mese select, .scegli-mese input { flex: 1; min-height: 56px; font: inherit; font-size: 1.05rem;
+    border: 2px solid var(--bordo); border-radius: 12px; padding: 0 10px; background: #fff; }
+  .scegli-mese input { max-width: 7em; }
+
+  /* --- Ferie, permessi, TFR --- */
+  .saldo { border-left: 8px solid var(--verde); }
+  .saldo.negativo { border-left-color: var(--rosso); }
+  .saldo .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .saldo .nome { font-weight: 700; font-size: 1.05rem; }
+  .saldo .resta { font-weight: 800; font-size: 1.2rem; color: var(--verde); white-space: nowrap; }
+  .saldo.negativo .resta { color: var(--rosso); }
+  .saldo .dettagli { color: var(--tenue); font-size: .92rem; margin-top: 6px; }
+  .chip-gruppo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { min-height: 48px; min-width: 64px; width: auto; margin: 0; padding: 0 14px; font-size: 1rem;
+    background: var(--carta); color: var(--blu); border: 2px solid var(--blu); border-radius: 999px; }
+  .chip.scelto { background: var(--blu); color: #fff; }
+  .contatore { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0; }
+  .contatore button { width: 64px; min-height: 64px; margin: 0; font-size: 1.8rem; background: var(--carta);
+    color: var(--blu); border: 2px solid var(--blu); border-radius: 16px; }
+  .contatore .numero { font-size: 2rem; font-weight: 800; min-width: 3ch; text-align: center; }
+  .esito { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: 1.05rem; }
+  .esito.ok { background: var(--verde-chiaro); } .esito.no { background: var(--rosso-chiaro); }
+  .grande { font-size: 1.8rem; font-weight: 800; color: var(--blu); margin: 4px 0 10px; }
+  select.ampio { width: 100%; min-height: 56px; font: inherit; font-size: 1.05rem; border: 2px solid var(--bordo);
+    border-radius: 12px; padding: 0 10px; background: #fff; margin-top: 6px; }
+
+  /* --- Archivio per anno, scelta, condivisione --- */
+  .anno-archivio { margin: 14px 4px 8px; font-size: 1.05rem; color: var(--tenue); }
+  .archivio-voce .spunta { display: none; flex: 0 0 auto !important; font-size: 1.3rem; }
+  .in-scelta .archivio-voce .spunta { display: inline; }
+  .velo { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 20; }
+  .foglio { background: var(--sfondo); width: 100%; padding: 22px 16px 26px; border-radius: 22px 22px 0 0; }
+  button:disabled { opacity: .5; }
+
+  /* --- Profili, impostazioni, modali --- */
+  .testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .chip-profilo { width: auto; min-height: 48px; margin: 0; padding: 6px 14px; font-size: 1rem; background: rgba(255,255,255,.15);
+    color: #fff; border: 2px solid rgba(255,255,255,.6); border-radius: 999px; white-space: nowrap; }
+  .campo { width: 100%; min-height: 56px; font: inherit; font-size: 1.1rem; border: 2px solid var(--bordo); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 10px; background: #fff; color: var(--testo); }
+  textarea.campo { min-height: 72px; resize: vertical; }
+  .errore-campo { color: var(--rosso); min-height: 1.2em; margin: 0 0 8px; font-weight: 600; }
+  .impronta { margin: 0 auto 14px; padding: 10px 14px; border-radius: 14px; background: var(--blu-chiaro); color: var(--blu);
+    font-weight: 600; max-width: 340px; }
+  .anteprima-ai { white-space: pre-wrap; font-size: .85rem; background: #fff; border: 1px solid var(--bordo); border-radius: 12px;
+    padding: 10px; max-height: 32vh; overflow: auto; margin-bottom: 10px; }
+  .consenso { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; font-size: .95rem; }
+  .consenso input { width: 26px; height: 26px; flex: 0 0 auto; }
+  .persona { display: flex; align-items: center; gap: 12px; }
+  .persona .nome { flex: 1; font-weight: 700; font-size: 1.1rem; }
+  .persona .icona-grande { font-size: 2rem; }
+  .riga-cu { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--bordo); }
+  input[type=file] { display: none; }
+  /* Caratteri e contrasto */
+  html.grandi { font-size: 23px; } html.enormi { font-size: 26px; }
+  html.contrasto { --sfondo: #ffffff; --carta: #ffffff; --testo: #000000; --tenue: #1a1a1a; --blu: #0a3260; --blu-chiaro: #dfe9f6;
+    --verde: #0d4f24; --rosso: #8a1d0c; --bordo: #5a5a5a; }
+  html.contrasto .scheda, html.contrasto button, html.contrasto .bottone { border-width: 2px; }
+  html.contrasto .nota, html.contrasto .voce .testo { color: #1a1a1a; }
+
+  /* --- Navigazione stile app --- */
+  header { padding: 14px 18px 12px; }
+  header h1 { font-size: 1.25rem; }
+  main.con-nav { padding-bottom: 110px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: flex-end; justify-content: space-around;
+    background: var(--carta); border-top: 1px solid var(--bordo); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 12px rgba(0,0,0,.06); }
+  .nav button { width: auto; flex: 1; min-height: 60px; margin: 0; padding: 4px 2px; flex-direction: column; gap: 2px; background: none;
+    border: 0; border-radius: 12px; color: var(--tenue); font-weight: 600; }
+  .nav .ico { font-size: 1.45rem; line-height: 1.1; }
+  .nav .lbl { font-size: 13px; }
+  .nav button.attivo { color: var(--blu); background: var(--blu-chiaro); }
+  .nav button.piu { flex: 0 0 auto; width: 66px; height: 66px; min-height: 66px; border-radius: 50%; background: var(--blu); color: #fff;
+    margin-top: -26px; box-shadow: 0 4px 14px rgba(31,78,121,.4); }
+  .nav button.piu .ico { font-size: 2rem; font-weight: 700; }
+  .titolo-pagina { margin: 4px 4px 16px; font-size: 1.4rem; }
+  .titolo-sezione { margin: 24px 4px 10px; font-size: 1.15rem; }
+  .saluto { margin: 2px 4px 14px; }
+  .saluto .ciao { font-size: 1.35rem; font-weight: 800; }
+  .saluto .data { color: var(--tenue); font-size: .95rem; }
+  .card-netto { background: linear-gradient(135deg, var(--blu), #2c6aa3); color: #fff; border: 0; border-radius: 22px; padding: 20px; cursor: pointer; }
+  .card-netto .piccolo { opacity: .9; font-size: .95rem; }
+  .card-netto .cifra { font-size: 2.3rem; font-weight: 800; margin: 2px 0; }
+  .card-netto .diff { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.18); font-weight: 700; font-size: .95rem; }
+  .card-netto .vai { margin-top: 14px; font-weight: 700; }
+  html.contrasto .card-netto { background: var(--blu); }
+  .griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .riquadro { margin: 0; min-height: 112px; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left;
+    background: var(--carta); color: var(--testo); border: 1px solid var(--bordo); border-radius: 18px; padding: 14px; gap: 4px; }
+  .riquadro .ico { font-size: 1.6rem; }
+  .riquadro .val { font-size: 1.15rem; font-weight: 800; color: var(--blu); }
+  .riquadro .etichetta { font-size: .85rem; color: var(--tenue); font-weight: 600; }
+  .vuoto { text-align: center; padding: 26px 18px; }
+  .vuoto .grande-ico { font-size: 3rem; }
+  .opzione { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0 0 10px; padding: 12px 14px; text-align: left;
+    background: var(--carta); color: var(--testo); border: 2px solid var(--bordo); border-radius: 16px; font-size: 1rem; font-weight: 400; cursor: pointer; }
+  .opzione .ico { font-size: 1.8rem; flex: 0 0 auto; }
+  .opzione .nota { margin: 0; text-align: left; font-size: .88rem; }
+  .velo { z-index: 25; }
+
+  /* --- Servizi per lavoratori e pensionati --- */
+  .gruppo-servizi { margin-top: 18px; }
+  .gruppo-servizi h2 { margin: 0 4px 10px; font-size: 1.15rem; }
+  .riquadro.da-fare .val { color: var(--tenue); font-size: 1rem; }
+  .scelta-tipo .opzione { margin-bottom: 10px; }
+
+  /* --- Importi nascosti --- */
+  .riga-saluto { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .occhio { width: auto; min-height: 48px; margin: 0; padding: 6px 14px; font-size: .95rem; background: var(--carta);
+    color: var(--blu); border: 2px solid var(--blu); border-radius: 999px; white-space: nowrap; }
+  .mascherato { letter-spacing: .08em; }
+
+  /* --- Indietro in alto, barra sempre in primo piano --- */
+  header { position: sticky; top: 0; z-index: 14; }
+  .testa { align-items: center; }
+  .titolo-app { flex: 1; min-width: 0; }
+  .titolo-app h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .su-indietro { width: 52px; min-width: 52px; min-height: 52px; height: 52px; margin: 0; padding: 0; font-size: 1.7rem; font-weight: 700;
+    background: rgba(255,255,255,.15); color: #fff; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; }
+  .nav { z-index: 20; }
+  main { padding-bottom: 110px; }
+  .toast { bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 30; }
+  body.tastiera .nav { display: none; }
+
+  .icone { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .icone .chip { min-width: 0; padding: 0; font-size: 1.5rem; min-height: 52px; }
+  #pagina-titolo { display: none; }  /* il titolo è già nella barra in alto */
+
+  /* --- Funzioni 0.8 --- */
+  .anomalia { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--bordo); }
+  .anomalia:last-child { border-bottom: 0; }
+  .qr-immagine { background: #fff; padding: 12px; border-radius: 16px; display: inline-block; }
+  .qr-immagine img { display: block; width: min(78vw, 340px); height: auto; image-rendering: pixelated; }
+  .qr-codice { font-size: 2.2rem; font-weight: 800; letter-spacing: .15em; color: var(--blu); }
+  .barra-tempo { height: 14px; background: var(--bordo); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .barra-tempo > div { height: 100%; background: var(--rosso); }
+  .giorno-diario { display: grid; grid-template-columns: 3.3em minmax(0,1fr) minmax(0,1fr) 2.6em; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--bordo); }
+  .giorno-diario input { min-height: 46px; font: inherit; font-size: 1rem; border: 2px solid var(--bordo); border-radius: 10px; padding: 0 4px; width: 100%; min-width: 0; box-sizing: border-box; background: #fff; }
+  .giorno-diario input::-webkit-calendar-picker-indicator { margin: 0; padding: 0; }
+  .giorno-diario .ore { text-align: right; font-weight: 700; }
+  .giorno-diario.festivo .g { color: var(--rosso); }
+  .verdetto { font-size: 1.25rem; font-weight: 800; margin: 0 0 8px; }
+  .risposta { font-size: 1.15rem; line-height: 1.5; }
+  /* ================= Aspetto 0.9: icone a linea, superfici piatte, tema scuro ================= */
+  svg.ic { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+    stroke-linejoin: round; vertical-align: -0.24em; flex: none; }
+  .icona svg.ic { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
+  :root { --ombra: 0 1px 2px rgba(0,0,0,.05); --accento-testo: var(--blu); --tinta-blu: #e3edf7; --tinta-verde: #e4f2e8;
+    --tinta-rosso: #f8e6e2; --tinta-giallo: #fbefd4; --tinta-viola: #ece9fb; --tinta-acqua: #dff3ee;
+    --su-blu: #12395c; --su-verde: #18562f; --su-rosso: #8a2a1a; --su-giallo: #6b4a06; --su-viola: #3f3586; --su-acqua: #0c5544; }
+  html.scuro { color-scheme: dark;
+    --sfondo: #121417; --carta: #1c1f24; --testo: #ecebe7; --tenue: #a8a49c; --blu: #4a8fd6; --blu-chiaro: #1d3046;
+    --verde: #6fcf8e; --verde-chiaro: #183021; --rosso: #ff8f78; --rosso-chiaro: #3b1f1a; --giallo-chiaro: #3a3119; --bordo: #2f343b;
+    --tinta-blu: #1d3046; --tinta-verde: #183021; --tinta-rosso: #3b1f1a; --tinta-giallo: #3a3119; --tinta-viola: #29254a; --tinta-acqua: #15332c;
+    --su-blu: #a9cdf3; --su-verde: #9fe0b4; --su-rosso: #ffb4a4; --su-giallo: #f2cf86; --su-viola: #c9c2f7; --su-acqua: #93dcc6; }
+  html.scuro .netto, html.scuro .proposta { border-color: #2c4767; }
+  html.scuro input, html.scuro select, html.scuro textarea, html.scuro .campo, html.scuro .anteprima-ai,
+  html.scuro .giorno-diario input { background: var(--carta) !important; color: var(--testo); border-color: var(--bordo); }
+  html.scuro .toast { background: #ecebe7; color: #121417; }
+  html.scuro img { opacity: .95; }
+
+  /* Testata chiara in stile attuale (titolo grande sul colore della pagina) */
+  header { background: var(--sfondo); color: var(--testo); padding: 12px 14px 10px; border-bottom: 1px solid transparent; transition: border-color .2s; }
+  body.scorre header { border-bottom-color: var(--bordo); }
+  header h1 { font-size: 1.45rem; letter-spacing: -.01em; }
+  .su-indietro, .chip-profilo { background: var(--carta); color: var(--testo); border: 1px solid var(--bordo); }
+  .su-indietro { font-size: 1.3rem; }
+  .su-indietro:not(.nascosto) ~ .chip-profilo { display: none; }
+
+  /* Pulsanti e schede più piatti */
+  button, .bottone { border-radius: 14px; border-width: 1.5px; font-weight: 600; }
+  .secondario { background: var(--carta); color: var(--blu); border-color: var(--bordo); }
+  .scheda { border-radius: 20px; border-color: var(--bordo); box-shadow: var(--ombra); }
+  .card-netto { background: var(--blu); border-radius: 24px; }
+  html.scuro .card-netto { background: #24507e; }
+  .chip { border-width: 1.5px; }
+  .esito { border-radius: 14px; }
+  #pagina-indietro, #regole-indietro, #indietro { display: none !important; }
+  .toast { z-index: 22; border-radius: 16px; }
+  .titolo-pagina { display: none; }   /* il titolo è già nella testata */
+
+  /* Barra in basso stile Material 3 */
+  .nav { background: var(--carta); border-top: 1px solid var(--bordo); align-items: center; padding-top: 6px; }
+  .nav button { background: none !important; color: var(--tenue); min-height: 62px; }
+  .nav .ico { display: flex; align-items: center; justify-content: center; width: 60px; height: 32px; border-radius: 999px; font-size: 1.35rem; transition: background .2s; }
+  .nav button.attivo { color: var(--testo); }
+  .nav button.attivo .ico { background: var(--blu-chiaro); color: var(--su-blu); }
+  .nav button.attivo .lbl { font-weight: 700; }
+  .nav button.piu { width: 58px; height: 58px; min-height: 58px; border-radius: 18px; background: var(--blu) !important; color: #fff; margin-top: -4px; }
+  .nav button.piu .ico { width: auto; height: auto; background: none !important; color: #fff; font-size: 1.7rem; }
+  .nav button.piu svg.ic { stroke-width: 2.4; }
+
+  /* Riquadri dei servizi: icona in un quadratino colorato */
+  .riquadro .ico { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px;
+    background: var(--tinta-blu); color: var(--su-blu); font-size: 1.3rem; }
+  .gruppo-servizi h2 { display: flex; align-items: center; gap: 8px; }
+  .gruppo-servizi h2 svg.ic { color: var(--blu); }
+  .grande-ico svg.ic { width: 2.6rem; height: 2.6rem; color: var(--blu); stroke-width: 1.4; }
+  .opzione .ico { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px;
+    background: var(--tinta-blu); color: var(--su-blu); font-size: 1.4rem; }
+
+  /* Elenchi a righe (Altro, strumenti) */
+  .sezione-titolo { margin: 22px 6px 8px; font-size: .95rem; font-weight: 700; color: var(--tenue); text-transform: none; }
+  .lista { background: var(--carta); border: 1px solid var(--bordo); border-radius: 20px; overflow: hidden; margin-bottom: 8px; }
+  .lista > .riga, .lista > label.riga { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0;
+    padding: 10px 14px; border: 0; border-radius: 0; border-bottom: 1px solid var(--bordo); background: none; color: var(--testo);
+    text-align: left; font-weight: 400; justify-content: flex-start; }
+  .lista > .riga:last-child { border-bottom: 0; }
+  .lista > .riga:active { background: var(--blu-chiaro); transform: none; }
+  .riga .tondo { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+    font-size: 1.15rem; flex: none; background: var(--tinta-blu); color: var(--su-blu); }
+  .riga .testi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .riga .t1 { font-weight: 600; font-size: 1.02rem; line-height: 1.25; }
+  .riga .t2 { color: var(--tenue); font-size: .85rem; line-height: 1.3; margin-top: 2px; }
+  .riga .freccia { color: var(--tenue); font-size: 1.1rem; }
+  .riga.pericolo, .riga.pericolo .t1 { color: var(--rosso); }
+  .t-verde { background: var(--tinta-verde) !important; color: var(--su-verde) !important; }
+  .t-rosso { background: var(--tinta-rosso) !important; color: var(--su-rosso) !important; }
+  .t-giallo { background: var(--tinta-giallo) !important; color: var(--su-giallo) !important; }
+  .t-viola { background: var(--tinta-viola) !important; color: var(--su-viola) !important; }
+  .t-acqua { background: var(--tinta-acqua) !important; color: var(--su-acqua) !important; }
+  .lista .dentro { padding: 12px 14px; border-bottom: 1px solid var(--bordo); }
+  .lista .dentro:last-child { border-bottom: 0; }
+
+  /* Schede-riassunto dell'analisi */
+  .banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; margin: 18px 0 12px; }
+  .banner .tondo { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; flex: none; font-size: 1.2rem; background: rgba(255,255,255,.55); }
+  html.scuro .banner .tondo { background: rgba(0,0,0,.25); }
+  .banner .t1 { font-weight: 700; font-size: 1.05rem; }
+  .banner .t2 { font-size: .95rem; margin-top: 2px; }
+  .banner ul { margin: 6px 0 0; padding-left: 1.1em; font-size: .95rem; line-height: 1.45; }
+  .tessere { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .tessera { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 120px; margin: 0; padding: 14px;
+    background: var(--carta); border: 1px solid var(--bordo); border-radius: 18px; color: var(--testo); text-align: left; font-weight: 400; }
+  .tessera.aperta { border-color: var(--blu); box-shadow: 0 0 0 1px var(--blu) inset; }
+  .tessera .tondo { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; font-size: 1.05rem; }
+  .tessera .num { font-size: 1.35rem; font-weight: 800; margin-top: 6px; line-height: 1.15; }
+  .tessera .lbl { font-size: .85rem; color: var(--tenue); line-height: 1.25; }
+  .dettaglio-tessera { background: var(--carta); border: 1px solid var(--bordo); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .dettaglio-tessera h3 { margin: 0 0 8px; font-size: 1.1rem; }
+
+  /* Chat delle domande */
+  .chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; min-height: 40vh; }
+  .bolla { max-width: 86%; padding: 11px 14px; border-radius: 20px; font-size: 1.05rem; line-height: 1.45; }
+  .bolla.io { align-self: flex-end; background: var(--blu); color: #fff; border-bottom-right-radius: 6px; }
+  .bolla.app { align-self: flex-start; background: var(--carta); border: 1px solid var(--bordo); border-bottom-left-radius: 6px; }
+  .bolla.app .azioni { margin-top: 6px; }
+  .bolla .ascolta { width: auto; min-height: 36px; margin: 0; padding: 4px 10px; font-size: .85rem; border-radius: 999px; background: var(--blu-chiaro); color: var(--su-blu); border: 0; }
+  .scorri-chip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .scorri-chip .chip { flex: none; white-space: nowrap; }
+  .barra-chat { position: sticky; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center;
+    background: var(--sfondo); padding: 8px 0; z-index: 5; }
+  body.tastiera .barra-chat { bottom: 0; }
+  .barra-chat input { flex: 1; min-width: 0; min-height: 54px; margin: 0; border-radius: 999px; border: 1.5px solid var(--bordo); padding: 0 18px;
+    font: inherit; font-size: 1.05rem; background: var(--carta); color: var(--testo); }
+  .barra-chat button { width: 54px; min-width: 54px; height: 54px; min-height: 54px; margin: 0; padding: 0; border-radius: 50%; font-size: 1.35rem; }
+
+  /* Diario */
+  .mese-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 12px; }
+  .mese-barra b { font-size: 1.2rem; }
+  .mese-barra .tondo-btn { width: 48px; min-width: 48px; height: 48px; min-height: 48px; margin: 0; padding: 0; border-radius: 50%; background: var(--carta); border: 1px solid var(--bordo); color: var(--testo); }
+  .stat { background: var(--carta); border: 1px solid var(--bordo); border-radius: 18px; padding: 12px 14px; }
+  .stat .num { font-size: 1.5rem; font-weight: 800; }
+  .stat .lbl { font-size: .85rem; color: var(--tenue); }
+  .timbra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .timbra button { margin: 0; flex-direction: column; gap: 2px; min-height: 76px; }
+  .timbra button small { font-weight: 500; font-size: .85rem; opacity: .85; }
+
+  /* Scudo */
+  .verdetto-banner { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: 20px; margin: 4px 0 12px; }
+  .verdetto-banner .tondo { width: 54px; height: 54px; font-size: 1.7rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: rgba(255,255,255,.55); }
+  html.scuro .verdetto-banner .tondo { background: rgba(0,0,0,.25); }
+  .verdetto-banner .t1 { font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+  .punti { list-style: none; margin: 0; padding: 0; }
+  .punti li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--bordo); line-height: 1.4; }
+  .punti li:last-child { border-bottom: 0; }
+  .punti li svg.ic { margin-top: 2px; color: var(--rosso); }
+  .punti.ok li svg.ic { color: var(--verde); }
+  /* ================= Redesign 1.0 (proposta ChatGPT): token, testata, barra, componenti ================= */
+  :root { --sfondo: #f6f3ee; --carta: #ffffff; --testo: #172a3b; --tenue: #465968; --bordo: #d5dde3; --blu: #1f4e79;
+    --blu-chiaro: #e1edf7; --su-pieno: #ffffff; --su-blu: #12395c;
+    --verde: #185c39; --verde-chiaro: #e0f2e7; --rosso: #92251e; --rosso-chiaro: #fce5e3; --giallo-chiaro: #fff0d4;
+    --tinta-blu: #e1edf7; --tinta-verde: #e0f2e7; --tinta-rosso: #fce5e3; --tinta-giallo: #fff0d4;
+    --su-verde: #185c39; --su-rosso: #92251e; --su-giallo: #784600; }
+  html.scuro { --sfondo: #101820; --carta: #1d2a35; --testo: #eef4f9; --tenue: #bdcbd6; --bordo: #40515f; --blu: #a9d2fa;
+    --blu-chiaro: #253e54; --su-pieno: #10283e; --su-blu: #d7eafc;
+    --verde: #a8e7bf; --verde-chiaro: #203d30; --rosso: #ffb9b3; --rosso-chiaro: #492b2b; --giallo-chiaro: #46371d;
+    --tinta-blu: #253e54; --tinta-verde: #203d30; --tinta-rosso: #492b2b; --tinta-giallo: #46371d; --tinta-viola: #2f2d4f; --tinta-acqua: #1d3b38;
+    --su-verde: #a8e7bf; --su-rosso: #ffb9b3; --su-giallo: #ffdb91; }
+  body { font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  /* testi chiari su fondo blu pieno: nel tema scuro il blu è chiaro e il testo scuro */
+  .primario, .tastierino button.ok, .card-netto, .bolla.io, .netto, .netto .etichetta, .netto .cifra, .netto .differenza { color: var(--su-pieno); }
+  html.scuro .card-netto { background: var(--blu); }
+
+  /* Testata: barra in superficie con titolo, il titolo grande sta nel contenuto */
+  header { background: var(--carta); border-bottom: 1px solid var(--bordo); padding: 10px 12px; }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  .su-indietro { background: none; border: 0; width: 48px; min-width: 48px; height: 48px; min-height: 48px; color: var(--testo); }
+  .chip-profilo { background: none; min-height: 44px; }
+  .titolo-grande { font-size: 1.35rem; line-height: 1.2; margin: 6px 2px 16px; }
+
+  /* Barra in basso: cinque voci uguali, nessun pulsante flottante */
+  .nav { align-items: stretch; padding: 4px 4px 6px; }
+  .nav button, .nav button.piu { flex: 1; width: auto; height: auto; min-height: 64px; margin: 0; border-radius: 12px;
+    background: none !important; color: var(--tenue); }
+  .nav button.piu .ico { width: 60px; height: 32px; color: inherit; font-size: 1.35rem; }
+  .nav button.piu svg.ic { stroke-width: 1.8; }
+  .nav button.piu { box-shadow: none !important; border: 0 !important; transform: none; }
+  .nav .lbl { font-size: 12.5px; }
+
+  /* Pulsanti: pieno per l'azione principale, contorno per le altre */
+  button, .bottone { min-height: 60px; }
+  .secondario { border: 1.5px solid var(--blu); color: var(--blu); background: var(--carta); }
+  .chip { background: var(--carta); color: var(--testo); border: 1px solid var(--bordo); min-height: 48px; font-weight: 500; }
+  .chip.scelto { background: var(--blu-chiaro); color: var(--testo); border-color: var(--blu-chiaro); font-weight: 700; }
+  html.contrasto .chip.scelto { border: 2px solid var(--testo); }
+
+  /* Riquadro principale (netto) */
+  .card-netto, .netto { background: var(--blu); border: 0; border-radius: 18px; padding: 22px 20px; text-align: left; box-shadow: none; }
+  .card-netto .cifra, .netto .cifra { font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+  .netto .etichetta, .card-netto .piccolo { opacity: .92; font-size: .95rem; }
+  .netto .differenza { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); font-weight: 700; font-size: .9rem; }
+  html.scuro .netto .differenza { background: rgba(16,40,62,.12); }
+  .card-netto .vai { display: none; }
+  .netto .differenza.su, .netto .differenza.giu { color: var(--su-pieno); }
+  .azioni-netto { display: grid; gap: 10px; margin: 12px 0 0; }
+  .azioni-netto button { margin: 0; }
+  .azioni-netto .occhio { width: 100%; min-height: 58px; font-size: 1.05rem; font-weight: 600; border-radius: 14px; }
+
+  /* Elenchi: righe con valore a destra */
+  .riga .valore { font-weight: 700; color: var(--testo); white-space: nowrap; margin-left: 6px; }
+  .riga .tondo { background: var(--tinta-blu); color: var(--su-blu); }
+  .lista { border-radius: 16px; }
+  .gruppo-servizi h2, #blocco-promemoria h2, .titolo-sezione { font-size: 1.05rem; margin: 22px 4px 8px; }
+  .dettaglio-riga { padding: 4px 16px 16px; border-bottom: 1px solid var(--bordo); background: var(--carta); }
+  .dettaglio-riga:last-child { border-bottom: 0; }
+  .riga[aria-expanded="true"] .freccia { transform: rotate(90deg); }
+  .freccia { transition: transform .15s; }
+
+  /* Stati: colore + icona + testo */
+  .banner.t-verde, .verdetto-banner.t-verde { background: var(--tinta-verde) !important; color: var(--su-verde) !important; }
+  .banner.t-giallo, .verdetto-banner.t-giallo { background: var(--tinta-giallo) !important; color: var(--su-giallo) !important; }
+  .banner.t-rosso, .verdetto-banner.t-rosso { background: var(--tinta-rosso) !important; color: var(--su-rosso) !important; }
+
+  /* Pannello Aggiungi: PDF come azione principale */
+  #velo-aggiungi .opzione { background: var(--carta); border: 1px solid var(--bordo); border-radius: 16px; position: relative; padding-right: 40px; color: var(--testo); }
+  #velo-aggiungi .opzione::after { content: "›"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--blu); }
+  #velo-aggiungi .opzione[for="file"] { background: var(--blu); border-color: var(--blu); color: var(--su-pieno); }
+  #velo-aggiungi .opzione[for="file"] .nota { color: inherit; opacity: .9; }
+  #velo-aggiungi .opzione[for="file"] .ico { background: rgba(255,255,255,.18); color: inherit; }
+  #velo-aggiungi .opzione[for="file"]::after { color: inherit; }
+
+  /* Chat: microfono grande sotto il campo */
+  .barra-chat { flex-wrap: wrap; }
+  .barra-chat #dom-mic { flex: 1 0 100%; width: 100%; height: 60px; min-height: 60px; border-radius: 16px; font-size: 1.1rem; gap: 10px; }
+  .barra-chat #dom-mic.nascosto { display: none; }
+  .bolla.app { border-radius: 18px; }
+
+  /* Diario: stato di oggi */
+  .stato-oggi { background: var(--carta); border: 1px solid var(--bordo); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+  .stato-oggi .t1 { font-weight: 700; font-size: 1.05rem; }
+  .stato-oggi .t2 { color: var(--tenue); font-size: .95rem; }
+  .azioni-oggi { display: grid; gap: 10px; margin-bottom: 14px; }
+  .azioni-oggi button { margin: 0; }
+  /* Documento: avvisi a parte, schede a segmenti */
+  .netto-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .campanella { width: auto; min-height: 44px; margin: 0; padding: 4px 12px; border-radius: 999px; border: 0; gap: 6px;
+    background: rgba(255,255,255,.16); color: inherit; font-size: .9rem; font-weight: 700; }
+  html.scuro .campanella { background: rgba(16,40,62,.12); }
+  .campanella .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #ffd27a; color: #3d2600;
+    font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
+  .campanella.allarme .badge { background: #ffb9b3; color: #5c1410; }
+  .segmenti { position: sticky; top: calc(var(--altezza-testa, 70px) - 1px); z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 4px; padding: 4px; margin: 16px 0 14px; background: var(--carta); border: 1px solid var(--bordo); border-radius: 16px; }
+  .segmenti button { min-height: 48px; margin: 0; border: 0; border-radius: 12px; background: none; color: var(--tenue); font-weight: 600; font-size: 1rem; padding: 0 4px; }
+  .segmenti button[aria-selected="true"] { background: var(--blu-chiaro); color: var(--testo); font-weight: 800; }
+  .segmenti button.nascosto { display: none; }
+  .avv { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; }
+  .avv .tondo { width: 36px; height: 36px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); }
+  html.scuro .avv .tondo { background: rgba(0,0,0,.25); }
+  .avv .t1 { font-weight: 700; }
+  .avv .t2 { font-size: .95rem; margin-top: 2px; line-height: 1.4; }
+  .avv button { margin: 10px 0 0; min-height: 48px; }
+  #velo-avvisi .scheda.avviso { margin-bottom: 10px; }
+  .riepilogo-righe .valore { font-size: 1.05rem; }
+  /* Campanella dei promemoria e altre pagine */
+  .su-notifiche { position: relative; width: 48px; min-width: 48px; height: 48px; min-height: 48px; margin: 0 4px 0 0; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--testo); font-size: 1.35rem; }
+  .su-notifiche .badge { position: absolute; top: 4px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+    background: #c0392b; color: #fff; font-size: .72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .su-indietro:not(.nascosto) ~ .su-notifiche { display: none; }
+  .t-blu-n { background: var(--tinta-blu); color: var(--testo); }
+  .t-blu-n .tondo { color: var(--su-blu); }
+  .t-blu-n .chip { background: var(--carta); }
+  .archivio-riga .spunta { font-size: 1.2rem; margin-right: -4px; }
+  .anno-archivio { margin: 18px 4px 8px; font-size: 1.05rem; }
+  .filtro-fisso { position: sticky; top: var(--altezza-testa, 70px); z-index: 6; background: var(--sfondo); padding: 6px 0 10px; margin: 0 0 4px; }
+  /* Documenti: anni richiudibili e ricerca */
+  .anno-testa { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; margin: 14px 0 8px; padding: 8px 14px;
+    background: var(--carta); border: 1px solid var(--bordo); border-radius: 16px; color: var(--testo); text-align: left; font-weight: 400; }
+  .anno-testa .anno-num { font-size: 1.25rem; font-weight: 800; }
+  .anno-testa .anno-info { flex: 1; text-align: right; color: var(--tenue); font-size: .9rem; }
+  .anno-testa .freccia { color: var(--tenue); font-size: 1.3rem; transition: transform .15s; }
+  .anno-testa[aria-expanded="true"] .freccia { transform: rotate(90deg); }
+  .anno-testa[aria-expanded="true"] { border-color: var(--blu); }
+  .campo-cerca { display: flex; align-items: center; gap: 6px; background: var(--carta); border: 1.5px solid var(--bordo); border-radius: 999px; padding: 0 6px 0 14px; }
+  .campo-cerca:focus-within { border-color: var(--blu); }
+  .campo-cerca input { flex: 1; min-width: 0; min-height: 54px; border: 0; background: none; font: inherit; font-size: 1.02rem; color: var(--testo); outline: none; }
+  .campo-cerca input::-webkit-search-cancel-button { display: none; }
+  .campo-cerca .lente { color: var(--tenue); }
+  .campo-cerca .via { width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tenue); }
+  .campo-cerca:has(input:placeholder-shown) .via { visibility: hidden; }
+  #occhio-app[aria-pressed="true"] { color: var(--blu); }
+  .chip-profilo { width: 46px; min-width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; justify-content: center; font-size: 1.3rem; background: var(--blu-chiaro) !important; color: var(--su-blu); border: 0; }
+  .su-notifiche { width: 44px; min-width: 44px; margin: 0; }
+  .titolo-app { min-width: 0; flex: 1; }
+  #titolo-app { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Simulatore */
+  .sim-esito .cifra { font-size: 2rem; }
+  #sim-tipo .riga[aria-pressed="true"] { background: var(--blu-chiaro); }
+  #sim-tipo .riga[aria-pressed="true"] .t1 { font-weight: 800; }
+  .spunta-sim { visibility: hidden; color: var(--verde); }
+  #sim-tipo .riga[aria-pressed="true"] .spunta-sim { visibility: visible; }
+  .passo-lbl { font-weight: 600; margin-bottom: 8px; }
+  .passo-riga { display: flex; align-items: center; gap: 12px; }
+  .passo-btn { width: 64px; min-width: 64px; height: 64px; min-height: 64px; margin: 0; padding: 0; border-radius: 50%; font-size: 2rem; line-height: 1;
+    background: var(--blu-chiaro); color: var(--su-blu); border: 0; }
+  .passo-val { flex: 1; text-align: center; font-size: 1.8rem; font-weight: 800; }
+  .sim-partenza summary { cursor: pointer; list-style: none; }
+  .sim-partenza summary::-webkit-details-marker { display: none; }
+  .sim-partenza[open] summary { margin-bottom: 12px; }
+  /* Standard Material 3: barra con sole destinazioni, azione principale come pulsante flottante,
+     azioni secondarie nel menu ⋮ della testata */
+  .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 16; width: auto; min-height: 60px; margin: 0;
+    padding: 0 22px; border: 0; border-radius: 18px; background: var(--blu); color: var(--su-pieno); font-size: 1.1rem; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,.22); }
+  body.tastiera .fab { display: none; }
+  main.con-nav { padding-bottom: 170px; }
+  .su-azione { width: 44px; min-width: 44px; height: 48px; min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--testo); font-size: 1.35rem; }
+  #menu-app { font-size: 1.6rem; font-weight: 800; }
+  #r-condividi, #r-ai, #r-qr, #r-togli, #condividi-scegli, #blocca { display: none !important; }
+  .link-modifica { margin-left: auto; width: auto; min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--blu); font-size: .95rem; font-weight: 700; }
+  .gruppo-servizi h2 { display: flex; align-items: center; }
+  /* Tema scuro: nessuno sfondo chiaro fisso; le schede a segmenti coprono il contenuto che scorre sotto */
+  html.scuro select, html.scuro .campo, html.scuro textarea, html.scuro input[type="number"], html.scuro input[type="text"],
+  html.scuro input[type="search"], html.scuro input[type="time"] { background: var(--carta); color: var(--testo); }
+  .segmenti, .filtro-fisso { box-shadow: 0 -12px 0 var(--sfondo), 0 8px 0 var(--sfondo); }
+  /* Lingue: termine italiano con la traduzione sotto */
+  .bilingue .trad { display: block; font-weight: 400; font-size: .85em; color: var(--testo-2, var(--grigio, #667)); margin-top: 1px; }
+  html[dir="rtl"] .freccia, html[dir="rtl"] #su-indietro svg, html[dir="rtl"] #pagina-indietro svg, html[dir="rtl"] #indietro svg { transform: scaleX(-1); display: inline-block; }
+  html[dir="rtl"] body { text-align: right; }
+  html[dir="rtl"] .nota[style*="text-align:left"] { text-align: right !important; }
+  .riga .parola-btn { flex: 0 0 44px; width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .differenza:empty { display: none; }
+  .giorno-diario .g-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; text-align: left; min-height: 46px; cursor: pointer; }
+  .giorno-diario .giornata { grid-column: span 2; min-height: 46px; border-radius: 10px; border: 2px dashed var(--bordo); background: var(--sfondo); font: inherit; font-weight: 700; color: var(--testo); display: flex; align-items: center; justify-content: center; gap: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="testa">
+    <button id="su-indietro" class="su-indietro nascosto" aria-label="Indietro">←</button>
+    <div class="titolo-app"><h1 id="titolo-app">Cedolino Chiaro</h1></div>
+    <button id="azione-condividi" class="su-azione nascosto" aria-label="Condividi">📤</button>
+    <button id="occhio-app" class="su-notifiche nascosto" aria-pressed="false" aria-label="Mostra gli importi">👁️</button>
+    <button id="campanella-app" class="su-notifiche" aria-label="Promemoria" aria-haspopup="dialog"><span>🔔</span><span class="badge nascosto" id="notifiche-num">0</span></button>
+    <button id="menu-app" class="su-azione nascosto" aria-label="Altre azioni" aria-haspopup="dialog">⋮</button>
+    <button id="chip-profilo" class="chip-profilo nascosto" aria-label="Cambia persona"></button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Schermata iniziale ===== -->
+  <section id="home">
+    <div class="saluto" id="saluto"></div>
+    <div id="proteggi-vecchi" class="nascosto"></div>
+    <div id="scelta-tipo"></div>
+    <div id="card-principale"></div>
+    <div class="lista" style="margin-top:12px"><button class="riga nascosto" id="vai-stranieri"><span class="tondo t-acqua">🌍</span><span class="testi"><span class="t1">Lavori in Italia da un altro paese?</span><span class="t2">Parole della busta, colf e badanti, permesso, contributi</span></span><span class="freccia">›</span></button><button class="riga" id="vai-domande"><span class="tondo">🎤</span><span class="testi"><span class="t1">Fai una domanda</span><span class="t2">Parla o scrivi</span></span><span class="freccia">›</span></button></div>
+    <div id="servizi"></div>
+    <div id="blocco-promemoria" class="nascosto"></div>
+  </section>
+
+  <!-- ===== Documenti ===== -->
+  <section id="documenti" class="nascosto">
+    <h2 class="titolo-pagina">📂 Documenti</h2>
+    <div class="segmenti nascosto" role="tablist" aria-label="Documenti" id="doc-segmenti" style="grid-template-columns:repeat(2,1fr);margin-top:4px">
+      <button role="tab" data-pannello="doc-elenco" aria-selected="true">Elenco</button>
+      <button role="tab" data-pannello="doc-anni" aria-selected="false">Anno per anno</button>
+    </div>
+    <div id="doc-anni" class="nascosto" role="tabpanel"><div id="riepilogo-anno"></div></div>
+    <div id="doc-elenco" role="tabpanel">
+    <div id="blocco-archivio" class="nascosto">
+      <div class="cerca-doc filtro-fisso" id="doc-cerca-blocco">
+        <div class="campo-cerca"><span class="lente">🔍</span>
+          <input id="doc-cerca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca mese, anno, voce…" aria-label="Cerca nei documenti">
+          <button id="doc-cerca-via" class="via" aria-label="Cancella la ricerca">✕</button></div>
+        <div class="chip-gruppo nascosto" id="doc-filtro-tipo" style="margin:8px 0 0">
+          <button class="chip" data-v="tutti">Tutti</button><button class="chip" data-v="busta">💼 Buste paga</button><button class="chip" data-v="pensione">🏛️ Pensioni</button>
+        </div>
+        <div class="nota" id="doc-risultati" style="text-align:left;margin:6px 4px 0"></div>
+      </div>
+      <div id="archivio"></div>
+      <button class="secondario" id="condividi-scegli"><span class="icona">📤</span> Condividi uno o più documenti</button>
+      <div id="barra-scelta" class="nascosto">
+        <p class="nota" style="text-align:left;margin:4px 4px 10px">Tocca i documenti da condividere.</p>
+        <button class="primario" id="condividi-scelti">📤 Condividi</button>
+        <button class="secondario" id="scelta-tutti">Scegli tutti</button>
+        <button class="leggero" id="scelta-annulla">Annulla</button>
+      </div>
+    </div>
+    </div>
+    <div id="documenti-vuoto"></div>
+    <button class="primario nascosto" id="sblocca"><span class="icona">🔒</span> Apri i documenti salvati</button>
+    <button class="leggero nascosto" id="blocca">🔒 Blocca l'archivio</button>
+  </section>
+
+  <!-- ===== Novità ===== -->
+  <section id="sezione-novita" class="nascosto">
+    <h2 class="titolo-pagina">📰 Novità</h2>
+    <div id="blocco-novita" class="nascosto">
+      <div class="chip-gruppo filtro-fisso" id="filtro-novita">
+        <button class="chip" data-v="tutte">Tutte</button><button class="chip" data-v="pensione">🏛️ Pensioni</button><button class="chip" data-v="busta">💼 Lavoratori</button>
+      </div>
+      <div id="novita"></div>
+    </div>
+    <div class="sezione-titolo">Da consultare</div>
+    <div class="lista"><button class="riga" id="vai-regole"><span class="tondo">📚</span><span class="testi"><span class="t1">Le regole di quest'anno</span><span class="t2">Tasse, aumenti, minimi, date di pagamento</span></span><span class="freccia">›</span></button></div>
+  </section>
+
+  <!-- ===== Fotocamera ===== -->
+  <section id="camera" class="nascosto">
+    <div class="cornice-camera">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="guida"></div>
+    </div>
+    <p class="consiglio" id="camera-consiglio">Appoggia il foglio su un tavolo, con <b>buona luce</b>.<br>Tieni il telefono <b>dritto sopra il foglio</b> e fai stare tutto il foglio nel riquadro.</p>
+    <button class="primario" id="scatta"><span class="icona">📸</span> Scatta</button>
+    <button class="secondario nascosto" id="torcia"><span class="icona">🔦</span> Accendi la luce</button>
+    <button class="leggero" id="camera-annulla">Annulla</button>
+  </section>
+
+  <!-- ===== Impostazioni e strumenti ===== -->
+  <section id="impostazioni" class="nascosto">
+    <div class="sezione-titolo">Strumenti</div>
+    <div class="lista">
+        <button class="riga" id="imp-stranieri"><span class="tondo t-acqua">🌍</span><span class="testi"><span class="t1">Lavori in Italia da un altro paese?</span><span class="t2">Parole della busta, colf e badanti, permesso, contributi</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-domande"><span class="tondo ">🎤</span><span class="testi"><span class="t1">Fai una domanda</span><span class="t2">A voce o scritta</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-diario"><span class="tondo t-acqua">🕒</span><span class="testi"><span class="t1">Cartellino e timbrature</span><span class="t2">Non ti convince la busta? Calcolo le ore e le confronto io</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-simulatore"><span class="tondo t-acqua">🧮</span><span class="testi"><span class="t1">Cosa succede se…</span><span class="t2">Aumenti, straordinari, part-time</span></span><span class="freccia">›</span></button>
+        <label class="riga" id="imp-cu" for="file-cu"><span class="tondo t-acqua">📑</span><span class="testi"><span class="t1">Controlla la Certificazione Unica</span><span class="t2">Confronta la CU con le buste</span></span><span class="freccia">›</span></label>
+        <button class="riga" id="imp-scudo"><span class="tondo t-rosso">🛡️</span><span class="testi"><span class="t1">È una truffa?</span><span class="t2">Controlla SMS ed email «dell'INPS»</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-leggi-qr"><span class="tondo t-verde">📷</span><span class="testi"><span class="t1">Leggi il QR di un familiare</span><span class="t2">Vedi il suo documento, cifrato</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-excel"><span class="tondo t-verde">📊</span><span class="testi"><span class="t1">Esporta tutto per Excel</span><span class="t2">Un file con tutti i documenti</span></span><span class="freccia">›</span></button>
+    </div>
+
+    <div class="sezione-titolo">Cosa vuoi controllare</div>
+    <div class="lista"><div class="dentro">
+      <div class="chip-gruppo" id="imp-tipo">
+        <button class="chip" data-v="lavoratore">💼 Busta paga</button><button class="chip" data-v="pensionato">🏛️ Pensione</button><button class="chip" data-v="entrambi">Entrambe</button>
+      </div></div></div>
+
+    <div class="sezione-titolo">Aspetto</div>
+    <div class="lista">
+      <div class="dentro"><div class="nota" style="text-align:left;margin:0 0 6px">Tema</div>
+        <div class="chip-gruppo" id="imp-tema">
+          <button class="chip" data-v="auto">Automatico</button><button class="chip" data-v="chiaro">Chiaro</button><button class="chip" data-v="scuro">Scuro</button>
+        </div></div>
+      <div class="dentro"><div class="nota" style="text-align:left;margin:0 0 6px">Grandezza dei caratteri</div>
+        <div class="chip-gruppo" id="imp-caratteri">
+          <button class="chip" data-v="normali">Normali</button><button class="chip" data-v="grandi">Grandi</button><button class="chip" data-v="enormi">Molto grandi</button>
+        </div></div>
+        <button class="riga" id="imp-lingua"><span class="tondo t-viola">🌐</span><span class="testi"><span class="t1">Lingua</span><span class="t2 no-trad" id="imp-lingua-nome"></span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-contrasto"><span class="tondo t-viola">🌓</span><span class="testi"><span class="t1">Alto contrasto</span><span class="t2"></span></span><span class="freccia">›</span></button>
+    </div>
+
+    <div class="sezione-titolo">Sicurezza e persone</div>
+    <div class="lista">
+        <button class="riga" id="imp-privacy"><span class="tondo t-verde">🔒</span><span class="testi"><span class="t1">La tua privacy</span><span class="t2">Dove stanno i tuoi dati e quando l'app usa internet</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-nascondi"><span class="tondo t-viola">🙈</span><span class="testi"><span class="t1">Importi nella pagina iniziale</span><span class="t2"></span></span><span class="freccia">›</span></button>
+        <button class="riga nascosto" id="imp-impronta"><span class="tondo t-viola">👆</span><span class="testi"><span class="t1">Impronta digitale</span><span class="t2"></span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-persone"><span class="tondo t-viola">👥</span><span class="testi"><span class="t1">Persone e profili</span><span class="t2">Un archivio separato per ogni persona</span></span><span class="freccia">›</span></button>
+    </div>
+
+    <input id="file-cu" type="file" accept="application/pdf,.pdf">
+    <input id="file-cartellino" type="file" accept="application/pdf,.pdf,image/*" hidden>
+
+    <div class="sezione-titolo">Backup</div>
+    <div class="lista">
+        <button class="riga" id="imp-backup"><span class="tondo t-giallo">💾</span><span class="testi"><span class="t1">Crea un backup</span><span class="t2">Protetto da una password che scegli tu</span></span><span class="freccia">›</span></button>
+        <label class="riga" id="imp-ripristina" for="file-backup"><span class="tondo t-giallo">📥</span><span class="testi"><span class="t1">Ripristina da un backup</span><span class="t2">Se hai cambiato telefono</span></span><span class="freccia">›</span></label>
+    </div>
+    <input id="file-backup" type="file" accept=".cedolino,application/octet-stream">
+
+    <div class="sezione-titolo">Promemoria</div>
+    <div class="lista"><div class="dentro">
+      <div id="imp-blocco-pensione">
+        <div class="nota" style="text-align:left;margin:0">La pensione ti arriva…</div>
+        <div class="chip-gruppo" id="imp-pagamento">
+          <button class="chip" data-v="banca">In banca</button><button class="chip" data-v="poste">Alle Poste</button>
+        </div>
+      </div>
+      <div id="imp-blocco-stipendio" style="margin-top:14px">
+        <div class="nota" style="text-align:left;margin:0">Giorno del mese in cui arriva lo stipendio</div>
+        <select class="ampio" id="imp-giorno-paga"></select>
+      </div>
+    </div></div>
+
+    <div class="lista" style="margin-top:22px">
+        <button class="riga pericolo" id="cancella"><span class="tondo t-rosso">🗑️</span><span class="testi"><span class="t1">Cancella i documenti di questa persona</span><span class="t2">Non si possono recuperare</span></span><span class="freccia">›</span></button>
+    </div>
+    <button class="secondario nascosto" id="imp-indietro"><span class="icona">←</span> Torna all'inizio</button>
+    <button class="secondario nascosto" id="vai-impostazioni">Impostazioni</button>
+    <p class="nota">🔒 I documenti salvati sono cifrati e protetti dal tuo PIN, e restano solo su questo telefono.
+      L'app usa internet solo per scaricare le spiegazioni aggiornate: i tuoi dati non vengono mai inviati, a meno che tu non scelga di chiedere all'assistente AI.</p>
+  </section>
+
+  <!-- ===== Pagina generica (persone, CU, simulatore) ===== -->
+  <section id="pagina" class="nascosto">
+    <h2 id="pagina-titolo" style="margin-top:4px"></h2>
+    <div id="pagina-corpo"></div>
+    <button class="secondario" id="pagina-indietro"><span class="icona">←</span> Indietro</button>
+  </section>
+
+  <!-- ===== PIN ===== -->
+  <section id="pin" class="nascosto">
+    <div style="font-size:2.6rem">🔒</div>
+    <h2 id="pin-titolo"></h2>
+    <p id="pin-chi" class="nota" style="margin:0 0 6px"></p>
+    <p id="pin-msg"></p>
+    <div id="pin-impronta" class="impronta nascosto">👆 Oppure appoggia il dito sul sensore</div>
+    <div class="puntini" id="pin-puntini"></div>
+    <div class="tastierino" id="tastierino"></div>
+    <div style="margin-top:18px">
+      <button class="leggero" id="pin-annulla">Annulla</button>
+      <button class="leggero" id="pin-dimenticato">Ho dimenticato il PIN</button>
+      <button class="leggero nascosto" id="pin-persona">👥 Cambia persona</button>
+    </div>
+  </section>
+
+  <!-- ===== Regole dell'anno ===== -->
+  <section id="regole" class="nascosto">
+    <h2 style="margin-top:4px">📚 Le regole di quest'anno</h2>
+    <div id="regole-corpo"></div>
+    <button class="secondario nascosto" id="aggiorna"><span class="icona">🔄</span> Controlla aggiornamenti</button>
+    <button class="secondario" id="regole-indietro"><span class="icona">←</span> Torna all'inizio</button>
+  </section>
+
+  <!-- ===== Attesa ===== -->
+  <section id="attesa" class="nascosto"><div class="attesa"><div id="attesa-testo">⏳ Sto leggendo il cedolino…</div>
+    <div class="barra nascosto" id="barra"><div id="barra-piena"></div></div>
+    <button class="secondario" id="attesa-stop" style="margin-top:28px"><span class="icona">✋</span> Interrompi</button></div></section>
+
+  <!-- ===== Risultato ===== -->
+  <section id="risultato" class="nascosto">
+    <h2 class="titolo-grande" id="r-titolo"></h2>
+    <div class="scheda netto">
+      <div class="netto-testa">
+        <div class="etichetta">Netto ricevuto</div>
+        <button class="campanella" id="r-avvisi-btn" aria-haspopup="dialog"><span class="ico">🔔</span><span id="r-avvisi-txt">Avvisi</span><span class="badge nascosto" id="r-avvisi-num">0</span></button>
+      </div>
+      <div class="cifra" id="r-netto"></div>
+      <div class="mese nascosto" id="r-mese"></div>
+      <div class="differenza" id="r-diff"></div>
+    </div>
+
+    <button class="primario" id="leggi"><span class="icona">🔊</span> <span id="leggi-testo">Leggimelo ad alta voce</span></button>
+    <div id="r-mese-box"></div>
+    <div id="r-proposta"></div>
+
+    <div class="segmenti" role="tablist" aria-label="Sezioni del documento" id="r-segmenti">
+      <button role="tab" id="tab-dettaglio" data-pannello="p-dettaglio" aria-selected="true">Dettaglio</button>
+      <button role="tab" id="tab-confronti" data-pannello="p-confronti" aria-selected="false">Confronti</button>
+      <button role="tab" id="tab-stime" data-pannello="p-stime" aria-selected="false">Stime</button>
+    </div>
+
+    <div id="p-dettaglio" role="tabpanel" aria-labelledby="tab-dettaglio">
+      <div id="r-riepilogo"></div>
+      <h2 id="r-voci-titolo">Le voci</h2>
+      <p class="nota" style="text-align:left;margin:-4px 4px 12px">Tocca una voce per avere la spiegazione completa.</p>
+      <div id="r-voci"></div>
+      <div id="r-dipendente"></div>
+    </div>
+
+    <div id="p-confronti" role="tabpanel" aria-labelledby="tab-confronti" class="nascosto">
+      <div id="blocco-confronto" class="nascosto">
+        <h2 id="titolo-confronto">Cosa è cambiato</h2>
+        <div id="r-confronto"></div>
+      </div>
+      <div id="r-minimi"></div>
+      <div id="r-confronti-piu"></div>
+      <p class="nota" id="confronti-vuoto">Salva almeno due documenti per vedere cosa cambia da un mese all'altro.</p>
+    </div>
+
+    <div id="p-stime" role="tabpanel" aria-labelledby="tab-stime" class="nascosto">
+      <p class="nota" style="text-align:left;margin:6px 4px 12px">Stime calcolate sul telefono a partire da questo documento. Tocca una riga per la spiegazione.</p>
+      <div id="r-stime"></div>
+    </div>
+
+    <button class="primario" id="r-condividi"><span class="icona">📤</span> Condividi</button>
+    <button class="secondario" id="r-ai"><span class="icona">🤖</span> Chiedi all'assistente AI</button>
+    <button class="secondario" id="r-qr"><span class="icona">📲</span> Mostralo a un familiare (QR)</button>
+    <button class="secondario" id="indietro"><span class="icona">←</span> Indietro</button>
+    <button class="leggero nascosto" id="r-togli">🗑️ Togli dai documenti salvati</button>
+  </section>
+
+  <!-- ===== Tanti documenti in un PDF ===== -->
+  <section id="pacchetto" class="nascosto">
+    <h2 style="margin-top:4px">📚 Ho trovato più documenti</h2>
+    <div id="pacchetto-corpo"></div>
+    <button class="primario" id="pacchetto-salva"><span class="icona">🔒</span> Salva tutti</button>
+    <button class="secondario" id="pacchetto-condividi"><span class="icona">📤</span> Condividi</button>
+    <button class="leggero" id="pacchetto-indietro">Torna all'inizio</button>
+  </section>
+</main>
+<div id="toast" class="toast nascosto"></div>
+
+<!-- ===== Barra di navigazione in basso ===== -->
+<button class="fab nascosto" id="nav-aggiungi" aria-label="Aggiungi un documento">＋ Aggiungi</button>
+<nav id="nav" class="nav nascosto" aria-label="Sezioni dell'app">
+  <button data-tab="home"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span><span class="lbl">Inizio</span></button>
+  <button data-tab="documenti"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="lbl">Documenti</span></button>
+  <button data-tab="sezione-novita"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></span><span class="lbl">Novità</span></button>
+  <button data-tab="impostazioni"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-menu-2"/></svg></span><span class="lbl">Altro</span></button>
+</nav>
+
+<!-- ===== Aggiungi un documento ===== -->
+<div id="velo-aggiungi" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="agg-titolo">
+  <div class="foglio">
+    <h2 id="agg-titolo" style="margin-top:0">Aggiungi un documento</h2>
+    <label class="opzione" for="file"><span class="ico">📄</span><span><b>PDF del cedolino o della busta paga</b><br><span class="nota">Il modo più preciso. Anche più buste insieme.</span></span></label>
+    <input id="file" type="file" accept="application/pdf,.pdf,text/plain,.txt">
+    <button class="opzione" id="apri-camera"><span class="ico">📷</span><span><b>Fotografa il foglio</b><br><span class="nota">Se hai solo la busta di carta.</span></span></button>
+    <label class="opzione" for="foto"><span class="ico">🖼️</span><span><b>Scegli una foto</b><br><span class="nota">Una foto già fatta o ricevuta su WhatsApp.</span></span></label>
+    <input id="foto" type="file" accept="image/*">
+    <button class="opzione" id="esempio"><span class="ico">👀</span><span><b>Prova con un esempio</b><br><span class="nota">Per vedere come funziona.</span></span></button>
+    <p class="nota" style="text-align:left;margin:8px 4px 12px">💡 Puoi anche aprire un PDF dalla notifica di download o dal tasto Condividi, scegliendo <b>«Cedolino Chiaro»</b>.</p>
+    <button class="leggero" id="agg-annulla">Annulla</button>
+  </div>
+</div>
+
+
+<!-- ===== Password (backup) ===== -->
+<div id="velo-password" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="pw-titolo">
+  <div class="foglio">
+    <h2 id="pw-titolo" style="margin-top:0"></h2>
+    <p id="pw-testo" class="nota" style="text-align:left;margin:0 0 12px"></p>
+    <input id="pw-1" class="campo" type="password" autocomplete="new-password" placeholder="Password">
+    <input id="pw-2" class="campo" type="password" autocomplete="new-password" placeholder="Ripeti la password">
+    <p id="pw-errore" class="errore-campo"></p>
+    <button class="primario" id="pw-ok">Continua</button>
+    <button class="leggero" id="pw-annulla">Annulla</button>
+  </div>
+</div>
+
+<!-- ===== Impronta in corso ===== -->
+<div id="velo-impronta" class="velo nascosto" role="dialog" aria-modal="true">
+  <div class="foglio" style="text-align:center">
+    <div style="font-size:3.4rem">👆</div>
+    <h2 style="margin:6px 0">Appoggia il dito sul sensore</h2>
+    <p id="impronta-msg" class="nota" style="margin:0 0 14px">Per attivare lo sblocco con l'impronta.</p>
+    <button class="leggero" id="impronta-annulla">Annulla</button>
+  </div>
+</div>
+
+<!-- ===== Assistente AI ===== -->
+<div id="velo-ai" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="ai-titolo">
+  <div class="foglio" style="max-height:92vh;overflow:auto">
+    <h2 id="ai-titolo" style="margin-top:0">🤖 Chiedi all'assistente AI</h2>
+    <p class="nota" style="text-align:left;margin:0 0 10px">Si aprirà <b>claude.ai</b> con il testo qui sotto. Contiene <b>solo voci e importi</b>: niente nome, codice fiscale, azienda o indirizzo. Dovrai avere un account Claude.</p>
+    <textarea id="ai-domanda" class="campo" rows="2" placeholder="La tua domanda (facoltativa), es.: perché questo mese ho preso meno?"></textarea>
+    <div class="anteprima-ai no-trad" id="ai-anteprima"></div>
+    <label class="consenso"><input type="checkbox" id="ai-consenso"> Ho letto il testo e accetto che venga inviato all'assistente.</label>
+    <button class="primario" id="ai-apri" disabled>Apri l'assistente</button>
+    <button class="secondario" id="ai-copia">📋 Copia il testo</button>
+    <button class="leggero" id="ai-annulla">Annulla</button>
+  </div>
+</div>
+
+
+
+<!-- ===== Menu ⋮ ===== -->
+<div id="velo-menu" class="velo nascosto" role="dialog" aria-modal="true" aria-label="Altre azioni">
+  <div class="foglio" style="text-align:left">
+    <div class="lista" id="menu-voci"></div>
+    <button class="secondario" id="menu-chiudi" style="margin-bottom:0">Chiudi</button>
+  </div>
+</div>
+
+<!-- ===== Promemoria (campanella in alto) ===== -->
+<div id="velo-notifiche" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="not-titolo">
+  <div class="foglio" style="max-height:88vh;overflow:auto;text-align:left">
+    <h2 id="not-titolo" style="margin-top:0">Promemoria</h2>
+    <div id="notifiche-vuoto" class="avv t-verde nascosto"><span class="tondo">✅</span><div><div class="t1">Niente da ricordare</div><div class="t2">Qui trovi date di pagamento, documenti mancanti, rinnovi del contratto e la tredicesima.</div></div></div>
+    <div id="promemoria"></div>
+    <button class="secondario" id="notifiche-chiudi" style="margin-bottom:0">Chiudi</button>
+  </div>
+</div>
+
+<!-- ===== Avvisi del documento ===== -->
+<div id="velo-avvisi" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="av-titolo">
+  <div class="foglio" style="max-height:88vh;overflow:auto;text-align:left">
+    <h2 id="av-titolo" style="margin-top:0">Avvisi e controlli</h2>
+    <div id="av-anomalie"></div>
+    <div id="r-avvisi"></div>
+    <div id="av-pensione"></div>
+    <div id="av-minimi"></div>
+    <div id="av-ferie"></div>
+    <button class="secondario" id="av-chiudi" style="margin-bottom:0">Chiudi</button>
+  </div>
+</div>
+<!-- ===== QR per un familiare ===== -->
+<div id="velo-qr" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="qr-titolo">
+  <div class="foglio" style="text-align:center;max-height:94vh;overflow:auto">
+    <h2 id="qr-titolo" style="margin-top:0">📲 Mostralo a un familiare</h2>
+    <p class="nota" style="margin:0 0 10px">Sul suo telefono: <b>Altro → Leggi il QR di un familiare</b>, poi inquadra questo codice.</p>
+    <div id="qr-immagine" class="qr-immagine"></div>
+    <div class="nota" style="margin:12px 0 2px">Poi digli questo codice:</div>
+    <div id="qr-codice" class="qr-codice"></div>
+    <p class="nota" style="margin:8px 0 14px">🔒 Il QR è cifrato: senza il codice non si legge. Non passa da internet.</p>
+    <button class="leggero" id="qr-chiudi">Chiudi</button>
+  </div>
+</div>
+<!-- ===== Come condividere ===== -->
+<div id="condividi" class="velo nascosto" role="dialog" aria-modal="true" aria-labelledby="cond-titolo">
+  <div class="foglio">
+    <h2 id="cond-titolo" style="margin-top:0"></h2>
+    <p class="nota" style="text-align:left;margin:0 0 14px">⚠️ Contiene i tuoi dati di stipendio o pensione: mandalo solo a persone di cui ti fidi.</p>
+    <button class="primario" id="cond-testo"><span class="icona">💬</span> Come messaggio (WhatsApp, SMS…)</button>
+    <button class="secondario" id="cond-pdf"><span class="icona">📄</span> Come PDF con le spiegazioni</button>
+    <button class="secondario" id="cond-csv"><span class="icona">📊</span> Come tabella per Excel</button>
+    <button class="leggero" id="cond-annulla">Annulla</button>
+  </div>
+</div>
+
+<script src="pdf.min.js"></script>
+<script src="pdf.worker.min.js"></script>
+<script src="ocr/tesseract.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="conoscenze-incluse.js"></script>
+<script src="motore.js"></script>
+<script src="icone.js"></script>
+<script src="lingue/tutte.js"></script>
+<script src="lingua.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

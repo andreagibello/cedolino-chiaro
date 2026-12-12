@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Compila con -p:SenzaPdf=true per provare il solo testo senza scaricare PdfPig. -->
+  <PropertyGroup Condition="'$(SenzaPdf)' == 'true'">
+    <DefineConstants>$(DefineConstants);SENZA_PDF</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CedolinoInps.Core\CedolinoInps.Core.csproj" />
+    <ProjectReference Include="..\CedolinoInps.Pdf\CedolinoInps.Pdf.csproj" Condition="'$(SenzaPdf)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Esempi\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

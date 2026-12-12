@@ -1,0 +1,12 @@
+INPS - Cedolino della pensione (ESEMPIO INVENTATO)
+Mese di novembre 2026
+Pensione di vecchiaia
+Rata di pensione                     1.650,00
+Totale lordo                         1.650,00
+IRPEF                                  245,80
+Addizionale regionale                   18,40
+Addizionale comunale                     7,10
+Acconto addizionale comunale             3,20
+Trattenuta sindacale                     8,25
+Totale trattenute                      282,75
+Netto da pagare                      1.367,25

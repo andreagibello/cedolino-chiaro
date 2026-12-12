@@ -1,0 +1,11 @@
+# Chiavi di firma e password: MAI nel repository
+*.jks
+*.keystore
+.pw
+chiave/
+# Compilazione
+CedolinoApp/build/
+*.apk
+*.idsig
+bin/
+obj/
