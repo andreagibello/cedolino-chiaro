@@ -291,6 +291,7 @@
   }
   $("su-indietro").onclick = tornaIndietro;
   window.indietro = function () {
+    if (window.Nuvi && Nuvi.attivo()) { Nuvi.chiudi(); return true; }
     // prima si chiudono pannelli e finestre aperte
     for (const v of ["velo-aggiungi", "condividi", "velo-ai", "velo-password"]) {
       if (!$(v).classList.contains("nascosto")) {
@@ -353,7 +354,7 @@
     disegnaDocumenti();
     disegnaNovita();
   }
-  function mostraHome() { aggiornaSchede(); mostra("home"); }
+  function mostraHome() { aggiornaSchede(); mostra("home"); guidaPrimaVolta("inizio"); }
   function mostraDocumenti() { aggiornaSchede(); mostra("documenti"); }
   function schedaDocumenti(id) {
     for (const b of $("doc-segmenti").children) {
@@ -1855,6 +1856,7 @@
     testoDaLeggere = parti.join(" ");
     aggiornaPulsanteLettura(false);
     mostra("risultato");
+    guidaPrimaVolta("documento");
   }
 
 
@@ -2865,7 +2867,7 @@
     }
     aggiornaPulsanteLettura(true);
   }
-  window.letturaFinita = () => aggiornaPulsanteLettura(false);
+  window.letturaFinita = () => { aggiornaPulsanteLettura(false); if (window.Nuvi) Nuvi.letturaFinita(); };
   $("leggi").onclick = () => { if (staLeggendo) fermaLettura(); else leggi(testoDaLeggere); };
 
   // =====================================================================
@@ -3237,6 +3239,7 @@
       $("pagina-indietro").onclick = tornaAllaScheda;
       if (schermata !== "pagina") mostra("pagina");
       else $("titolo-app").textContent = "Cartellino e timbrature";
+      guidaPrimaVolta("cartellino");
     }, tornaAllaScheda);
   }
 
@@ -3672,6 +3675,7 @@
   addEventListener("resize", misuraTesta); setTimeout(misuraTesta, 0);
   $("r-qr").onclick = () => { if (attuale) mostraQr(attuale); };
   $("imp-privacy").onclick = mostraPrivacy;
+  $("imp-guida").onclick = () => { mostraHome(); setTimeout(() => apriGuida("inizio"), 250); };
   $("imp-lingua").onclick = mostraLingue;
   $("imp-stranieri").onclick = mostraStranieri;
   $("vai-stranieri").onclick = mostraStranieri;
@@ -3744,6 +3748,52 @@
   function avviso(t) {
     const el = $("toast"); el.textContent = t; el.classList.remove("nascosto");
     clearTimeout(timerAvviso); timerAvviso = setTimeout(() => el.classList.add("nascosto"), 3500);
+  }
+
+
+  // =====================================================================
+  // Guida con Nuvi, la nuvoletta (nuvi.js): visite guidate alle funzioni
+  // =====================================================================
+  const tab = t => '#nav [data-tab="' + t + '"]';
+  const GUIDE = {
+    inizio: () => [
+      { titolo: "Ciao, sono Nuvi!", testo: "Sono la nuvoletta di Cedolino Chiaro. In un minuto ti faccio vedere cosa sa fare l'app.", bottone: "Fammi vedere" },
+      { dove: "#card-principale", titolo: "Il tuo documento", testo: "Da qui aggiungi la busta paga o il cedolino della pensione: apri il PDF o fai una foto al foglio. Te lo spiego voce per voce, in parole semplici." },
+      { dove: "#vai-domande", titolo: "Fammi una domanda", testo: "Hai un dubbio? Chiedimelo a voce o per iscritto. Per esempio: perché questo mese ho preso meno?" },
+      { dove: tab("documenti"), titolo: "I tuoi documenti", testo: "Qui trovi i documenti salvati. Salvo solo i dati, non i PDF, e li chiudo a chiave con il tuo PIN. Se ho letto male un importo, puoi correggerlo." },
+      { dove: tab("sezione-novita"), titolo: "Novità e regole", testo: "Qui trovi le novità dell'anno: aumenti, tasse, date di pagamento della pensione." },
+      { dove: tab("impostazioni"), titolo: "Tanti strumenti", testo: "In Altro trovi il simulatore Cosa succede se, il controllo della Certificazione Unica e lo scudo contro i messaggi truffa." },
+      { dove: tab("impostazioni"), titolo: "Non ti convince la busta?", testo: "Inserisci il cartellino o le timbrature con una foto, un PDF o a mano. Io calcolo ore, ferie, permessi e malattia e li confronto con la busta paga, voce per voce, in euro.", umore: "pensa" },
+      { dove: "#vai-stranieri", titolo: "Lavori in Italia da un altro paese?", testo: "Qui trovi le parole della busta tradotte, colf e badanti, permesso di soggiorno, contributi e aiuto gratuito." },
+      { titolo: "La tua privacy", testo: "I tuoi dati restano solo sul telefono. Gli importi nella pagina iniziale sono nascosti: tocca l'occhio per vederli. E l'app funziona anche senza internet." },
+      { titolo: "Buon lavoro!", testo: "Puoi cambiare lingua quando vuoi da Altro. Se ti servo, mi ritrovi in Altro, alla voce Guida con Nuvi." }
+    ],
+    documento: () => [
+      { dove: "#r-netto", titolo: "Il netto", testo: "Questa è la cifra che ti arriva davvero sul conto." },
+      { dove: "#leggi", titolo: "Te lo leggo io", testo: "Tocca qui e ti leggo la spiegazione ad alta voce." },
+      { dove: "#r-segmenti", titolo: "Dettaglio, confronti, stime", testo: "Nelle schede trovi tutte le voci, cosa è cambiato rispetto ai mesi prima e le stime." },
+      { dove: "#r-voci", titolo: "Le voci", testo: "Tocca una voce per capire cos'è. Se ho letto male un importo, puoi correggerlo tu o aggiungere una voce che manca." },
+      { dove: "#vai-cartellino", titolo: "Non ti convince?", testo: "Confronta la busta con il cartellino delle ore: ti dico se manca qualcosa e quanto vale in euro.", umore: "pensa" }
+    ],
+    cartellino: () => [
+      { dove: "#dia-entra", titolo: "Le timbrature", testo: "Tocca qui quando entri e quando esci dal lavoro: segno io l'orario." },
+      { dove: '#pagina-corpo label[for="file-cartellino"]', titolo: "Importa il cartellino", testo: "Hai il cartellino in PDF o su carta? Importalo con una foto: riempio io i giorni." },
+      { dove: "#pagina-corpo .giornata", titolo: "Ogni giorno", testo: "Tocca un giorno per segnare ferie, permesso, malattia, infortunio, festività o riposo." },
+      { titolo: "I calcoli del mese", testo: "In fondo trovi le ore lavorate, gli straordinari, le ferie e i permessi. Se hai salvato la busta paga dello stesso mese, li confronto voce per voce, in euro." }
+    ]
+  };
+  function apriGuida(nome) { if (window.Nuvi) Nuvi.avvia(nome, GUIDE[nome]()); }
+  function guidaPrimaVolta(nome) {
+    if (!window.Nuvi || Nuvi.vista(nome) || Nuvi.attivo()) return;
+    setTimeout(() => {
+      const dove = { inizio: "home", documento: "risultato", cartellino: "pagina" }[nome];
+      if (schermata === dove && !Nuvi.attivo()) Nuvi.primaVolta(nome, GUIDE[nome]());
+    }, 700);
+  }
+  if (window.Nuvi) {
+    Nuvi.parla = t => leggi(t);
+    Nuvi.ferma = () => fermaLettura();
+    const t = document.querySelector("#imp-guida .nuvi-tondo"); if (t) t.innerHTML = Nuvi.disegno();
   }
 
   // =====================================================================

@@ -571,6 +571,45 @@
   .differenza:empty { display: none; }
   .giorno-diario .g-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; text-align: left; min-height: 46px; cursor: pointer; }
   .giorno-diario .giornata { grid-column: span 2; min-height: 46px; border-radius: 10px; border: 2px dashed var(--bordo); background: var(--sfondo); font: inherit; font-weight: 700; color: var(--testo); display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+  /* ===== Nuvi, la nuvoletta guida ===== */
+  .nuvi-velo { position: fixed; inset: 0; z-index: 9000; }
+  .nuvi-velo.nascosto { display: none; }
+  .nuvi-buco { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(15,25,40,.62); transition: all .3s ease; pointer-events: none;
+    outline: 3px solid #ffd85c; outline-offset: 2px; }
+  .nuvi-velo.vuoto-velo { background: rgba(15,25,40,.62); }
+  .nuvi-fumetto { position: fixed; left: 12px; right: 12px; max-width: 460px; margin: 0 auto; background: var(--carta); color: var(--testo);
+    border-radius: 20px; padding: 12px 16px 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); transition: top .3s ease; }
+  .nuvi-testa { display: flex; align-items: center; gap: 8px; margin: 0 36px 6px 0; }
+  .nuvi-fumetto::after { content: ""; position: absolute; left: calc(var(--freccia, 50%) - 10px); width: 0; height: 0; border: 10px solid transparent; }
+  .nuvi-fumetto.sotto::after { top: -19px; border-bottom-color: var(--carta); }
+  .nuvi-fumetto.sopra::after { bottom: -19px; border-top-color: var(--carta); }
+  .nuvi-fumetto.centro::after, .nuvi-fumetto.basso::after { display: none; }
+  .nuvi-mascotte { width: 76px; height: 61px; flex: none; }
+  .nuvi-fumetto.centro .nuvi-testa { flex-direction: column; margin: 0 0 8px; text-align: center; }
+  .nuvi-fumetto.centro .nuvi-mascotte { width: 130px; height: 104px; }
+  .nuvi-svg { width: 100%; height: 100%; overflow: visible; }
+  .nuvi-corpo { animation: nuvi-galleggia 3s ease-in-out infinite; transform-origin: 60px 60px; }
+  .nuvi-ombra { animation: nuvi-ombra 3s ease-in-out infinite; transform-origin: 60px 90px; }
+  .nuvi-occhi { animation: nuvi-blink 4.5s infinite; transform-origin: 60px 50px; }
+  @keyframes nuvi-galleggia { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) rotate(-1.5deg) } }
+  @keyframes nuvi-ombra { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(.85) } }
+  @keyframes nuvi-blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+  @media (prefers-reduced-motion: reduce) { .nuvi-corpo, .nuvi-ombra, .nuvi-occhi { animation: none; } }
+  .nuvi-chiudi { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; background: none; color: var(--tenue); font-size: 20px; border-radius: 50%; }
+  .nuvi-titolo { font-weight: 700; font-size: 1.15em; }
+  .nuvi-testo { font-size: 1.05em; line-height: 1.45; }
+  .nuvi-piede { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .nuvi-voce { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--bordo, #ccc); background: var(--carta); font-size: 20px; }
+  .nuvi-puntini { flex: 1; display: flex; gap: 4px; justify-content: center; min-width: 0; }
+  .nuvi-puntini i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--bordo, #ccc); }
+  .nuvi-puntini i.on { background: var(--blu); width: 14px; border-radius: 4px; }
+  .nuvi-btn { width: auto !important; margin: 0 !important; padding: 10px 16px !important; min-height: 44px; flex: none; }
+  .nuvi-btn.nascosto { display: none; }
+  html.nuvi-attivo body { overflow: hidden; }
+  html[dir="rtl"] .nuvi-chiudi { right: auto; left: 6px; }
+  html[dir="rtl"] .nuvi-testa { margin: 0 0 6px 36px; }
+  .nuvi-riga-ico { width: 40px; height: 32px; display: inline-block; }
 </style>
 </head>
 <body>
@@ -693,6 +732,7 @@
 
     <div class="sezione-titolo">Sicurezza e persone</div>
     <div class="lista">
+        <button class="riga" id="imp-guida"><span class="tondo t-acqua nuvi-tondo"></span><span class="testi"><span class="t1">Guida con Nuvi</span><span class="t2">La nuvoletta ti mostra cosa sa fare l'app</span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-privacy"><span class="tondo t-verde">🔒</span><span class="testi"><span class="t1">La tua privacy</span><span class="t2">Dove stanno i tuoi dati e quando l'app usa internet</span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-nascondi"><span class="tondo t-viola">🙈</span><span class="testi"><span class="t1">Importi nella pagina iniziale</span><span class="t2"></span></span><span class="freccia">›</span></button>
         <button class="riga nascosto" id="imp-impronta"><span class="tondo t-viola">👆</span><span class="testi"><span class="t1">Impronta digitale</span><span class="t2"></span></span><span class="freccia">›</span></button>
@@ -961,6 +1001,7 @@
 <script src="icone.js"></script>
 <script src="lingue/tutte.js"></script>
 <script src="lingua.js"></script>
+<script src="nuvi.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
