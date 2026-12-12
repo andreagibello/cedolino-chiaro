@@ -147,7 +147,7 @@
   .archivio-voce .spunta { display: none; flex: 0 0 auto !important; font-size: 1.3rem; }
   .in-scelta .archivio-voce .spunta { display: inline; }
   .velo { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 20; }
-  .foglio { background: var(--sfondo); width: 100%; padding: 22px 16px 26px; border-radius: 22px 22px 0 0; }
+  .foglio { background: var(--sfondo); width: 100%; padding: 22px 16px 26px; border-radius: 22px 22px 0 0; max-height: 94vh; overflow-y: auto; overscroll-behavior: contain; }
   button:disabled { opacity: .5; }
 
   /* --- Profili, impostazioni, modali --- */
@@ -585,7 +585,7 @@
   .nuvi-fumetto.sotto::after { top: -19px; border-bottom-color: var(--carta); }
   .nuvi-fumetto.sopra::after { bottom: -19px; border-top-color: var(--carta); }
   .nuvi-fumetto.centro::after, .nuvi-fumetto.basso::after { display: none; }
-  .nuvi-mascotte { width: 76px; height: 61px; flex: none; }
+  .nuvi-mascotte { width: 64px; height: 51px; flex: none; }
   .nuvi-fumetto.centro .nuvi-testa { flex-direction: column; margin: 0 0 8px; text-align: center; }
   .nuvi-fumetto.centro .nuvi-mascotte { width: 130px; height: 104px; }
   .nuvi-svg { width: 100%; height: 100%; overflow: visible; }
@@ -607,11 +607,17 @@
   .nuvi-btn { width: auto !important; margin: 0 !important; padding: 10px 16px !important; min-height: 44px; flex: none; }
   .nuvi-btn.nascosto { display: none; }
   html.nuvi-attivo body { overflow: hidden; }
+  html.nuvi-attivo main { padding-bottom: 75vh !important; }   /* spazio per far scorrere in alto anche gli ultimi elementi */
   html[dir="rtl"] .nuvi-chiudi { right: auto; left: 6px; }
   html[dir="rtl"] .nuvi-testa { margin: 0 0 6px 36px; }
   .nuvi-home { width: 72px !important; height: 58px; min-height: 0 !important; flex: none; margin: 0 !important; padding: 0 !important;
     border: 0 !important; background: none !important; box-shadow: none !important; }
   .nuvi-home .nuvi-svg { width: 72px; height: 58px; }
+  .nuvi-fumetto.compatto { padding: 8px 12px 8px 10px; }
+  .nuvi-fumetto.compatto .nuvi-mascotte { width: 40px; height: 32px; }
+  .nuvi-fumetto.compatto .nuvi-titolo { font-size: 1em; }
+  .nuvi-fumetto.compatto .nuvi-testo { font-size: .95em; line-height: 1.35; }
+  .nuvi-fumetto.compatto .nuvi-piede { margin-top: 8px; }
   .nuvi-riga-ico { width: 40px; height: 32px; display: inline-block; }
 </style>
 </head>

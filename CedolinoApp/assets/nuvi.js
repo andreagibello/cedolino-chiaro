@@ -79,6 +79,12 @@
       if (p && Nuvi.parla) { Nuvi.parla((p.titolo ? p.titolo + ". " : "") + p.testo); parlando = true; }
     };
     window.addEventListener("resize", () => { if (corrente) posiziona(); });
+    // se la pagina o un foglio scorre o si muove (animazioni), il fumetto segue l'elemento
+    let inAttesa = false;
+    document.addEventListener("scroll", () => {
+      if (!corrente || inAttesa) return;
+      inAttesa = true; requestAnimationFrame(() => { inAttesa = false; if (corrente) posiziona(); });
+    }, true);
     return v;
   }
   function ferma() { parlando = false; if (Nuvi.ferma) try { Nuvi.ferma(); } catch (e) { } }
@@ -88,7 +94,7 @@
     const buco = document.getElementById("nuvi-buco"), f = document.getElementById("nuvi-fumetto");
     const el = bersaglio(p);
     const H = window.innerHeight, W = window.innerWidth;
-    f.classList.remove("sotto", "sopra", "centro", "basso");
+    f.classList.remove("sotto", "sopra", "centro", "basso", "compatto");
     if (!el) {
       buco.classList.add("nascosto"); document.getElementById("nuvi-velo").classList.add("vuoto-velo");
       document.getElementById("nuvi-velo").classList.add("scuro");
@@ -96,21 +102,37 @@
       f.style.top = Math.max(16, (H - f.offsetHeight) / 2) + "px";
       return;
     }
-    const r = el.getBoundingClientRect(), m = 6;
+    const m = 6, SU = 72, SPAZIO = 18;   // SU: sotto la testata dell'app
     buco.classList.remove("nascosto"); document.getElementById("nuvi-velo").classList.remove("vuoto-velo");
-    document.getElementById("nuvi-velo").classList.remove("scuro");
-    buco.style.left = (r.left - m) + "px"; buco.style.top = (r.top - m) + "px";
-    buco.style.width = (r.width + 2 * m) + "px"; buco.style.height = (r.height + 2 * m) + "px";
-    const alto = f.offsetHeight;
-    // Il fumetto va dove c'è più spazio; la freccia punta all'elemento
-    if (r.top + r.height / 2 < H / 2 && r.bottom + 18 + alto < H) {
-      f.classList.add("sotto"); f.style.top = (r.bottom + 18) + "px";
-    } else if (r.top - 18 - alto > 0) {
-      f.classList.add("sopra"); f.style.top = (r.top - 18 - alto) + "px";
-    } else {
-      // elemento molto alto: il fumetto sta in basso, sopra la barra, senza freccia
-      f.classList.add("basso"); f.style.top = Math.max(16, H - alto - 84) + "px";
+    f.classList.remove("compatto");
+    let alto = f.offsetHeight, serve = alto + SPAZIO + 10;
+    let r = el.getBoundingClientRect();
+    const sottoCi = () => r.bottom + serve < H - 4, sopraCi = () => r.top - serve > 2;
+    // Il fumetto non deve mai coprire l'elemento spiegato: se non c'è posto, scorre la pagina
+    if (!sottoCi() && !sopraCi()) {
+      el.scrollIntoView({ block: "start" });   // scorre anche i fogli che si aprono dal basso
+      r = el.getBoundingClientRect();
+      if (r.top < SU) { window.scrollBy(0, r.top - SU); r = el.getBoundingClientRect(); }
     }
+    // ancora niente posto (per esempio un foglio fisso): fumetto più piccolo
+    if (!sottoCi() && !sopraCi()) {
+      f.classList.add("compatto");
+      alto = f.offsetHeight; serve = alto + SPAZIO + 10;
+    }
+    let alto0 = r.top, basso0 = r.bottom;
+    if (sottoCi() && (r.top + r.height / 2 < H / 2 || !sopraCi())) {
+      f.classList.add("sotto"); f.style.top = (r.bottom + SPAZIO) + "px";
+    } else if (sopraCi()) {
+      f.classList.add("sopra"); f.style.top = (r.top - SPAZIO - alto) + "px";
+    } else {
+      // elemento più alto dello schermo: si evidenzia solo la parte visibile sopra il fumetto
+      const top = H - alto - 8;
+      f.classList.add("sotto"); f.style.top = top + "px";
+      basso0 = Math.max(alto0 + 40, top - SPAZIO - m);
+    }
+    alto0 = Math.max(alto0, 4);
+    buco.style.left = (r.left - m) + "px"; buco.style.top = (alto0 - m) + "px";
+    buco.style.width = (r.width + 2 * m) + "px"; buco.style.height = (basso0 - alto0 + 2 * m) + "px";
     const x = Math.min(Math.max(r.left + r.width / 2, 34), W - 34);
     f.style.setProperty("--freccia", (x - f.getBoundingClientRect().left) + "px");
   }
@@ -134,7 +156,8 @@
     }
     // aspetta traduzione e scorrimento prima di misurare
     requestAnimationFrame(() => requestAnimationFrame(posiziona));
-    setTimeout(posiziona, 120);
+    setTimeout(() => { if (corrente) posiziona(); }, 120);
+    setTimeout(() => { if (corrente) posiziona(); }, 450);
     document.getElementById("nuvi-dopo").focus({ preventScroll: true });
   }
 
