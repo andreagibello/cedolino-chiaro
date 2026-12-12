@@ -262,6 +262,7 @@
     if (id !== "risultato") fermaLettura();
     if (id !== "camera") spegniCamera();
     if (id !== "pin" && Android && Android.annullaImpronta) Android.annullaImpronta();
+    guidaSchermata(id);
   }
   // Per ogni schermata interna: il pulsante "indietro" che c'è già in fondo alla pagina.
   // Il pulsante in alto e il tasto Indietro del telefono fanno la stessa cosa.
@@ -354,7 +355,7 @@
     disegnaDocumenti();
     disegnaNovita();
   }
-  function mostraHome() { aggiornaSchede(); mostra("home"); guidaPrimaVolta("inizio"); }
+  function mostraHome() { aggiornaSchede(); mostra("home"); }
   function mostraDocumenti() { aggiornaSchede(); mostra("documenti"); }
   function schedaDocumenti(id) {
     for (const b of $("doc-segmenti").children) {
@@ -1073,7 +1074,7 @@
     if (t === "home") mostraHome(); else if (t === "documenti") mostraDocumenti();
     else if (t === "sezione-novita") mostraNovita(); else mostraImpostazioni();
   };
-  function apriAggiungi() { $("velo-aggiungi").classList.remove("nascosto"); }
+  function apriAggiungi() { $("velo-aggiungi").classList.remove("nascosto"); guidaPrimaVolta("aggiungi", () => !$("velo-aggiungi").classList.contains("nascosto")); }
   function chiudiAggiungi() { $("velo-aggiungi").classList.add("nascosto"); }
   $("nav-aggiungi").onclick = apriAggiungi;
   $("agg-annulla").onclick = chiudiAggiungi;
@@ -1856,7 +1857,6 @@
     testoDaLeggere = parti.join(" ");
     aggiornaPulsanteLettura(false);
     mostra("risultato");
-    guidaPrimaVolta("documento");
   }
 
 
@@ -3239,7 +3239,6 @@
       $("pagina-indietro").onclick = tornaAllaScheda;
       if (schermata !== "pagina") mostra("pagina");
       else $("titolo-app").textContent = "Cartellino e timbrature";
-      guidaPrimaVolta("cartellino");
     }, tornaAllaScheda);
   }
 
@@ -3756,17 +3755,22 @@
   // =====================================================================
   const tab = t => '#nav [data-tab="' + t + '"]';
   const GUIDE = {
+    // All'apertura: solo la pagina iniziale. Le altre funzioni si spiegano la prima volta che si aprono.
     inizio: () => [
-      { titolo: "Ciao, sono Nuvi!", testo: "Sono la nuvoletta di Cedolino Chiaro. In un minuto ti faccio vedere cosa sa fare l'app.", bottone: "Fammi vedere" },
+      { titolo: "Ciao, sono Nuvi!", testo: "Sono la nuvoletta di Cedolino Chiaro. Ora ti spiego questa pagina. Poi, la prima volta che apri una funzione, arrivo io a spiegartela.", bottone: "Fammi vedere" },
+      { dove: "#scelta-tipo .scelta-tipo", titolo: "Cosa vuoi controllare?", testo: "Dimmi se ti interessa la busta paga, la pensione o entrambe: così ti mostro solo quello che ti serve." },
       { dove: "#card-principale", titolo: "Il tuo documento", testo: "Da qui aggiungi la busta paga o il cedolino della pensione: apri il PDF o fai una foto al foglio. Te lo spiego voce per voce, in parole semplici." },
+      { dove: "#servizi", titolo: "I tuoi servizi", testo: "Qui trovi in breve le cose più utili, come ferie, TFR, data della pensione e aumenti. Toccane una per aprirla." },
       { dove: "#vai-domande", titolo: "Fammi una domanda", testo: "Hai un dubbio? Chiedimelo a voce o per iscritto. Per esempio: perché questo mese ho preso meno?" },
-      { dove: tab("documenti"), titolo: "I tuoi documenti", testo: "Qui trovi i documenti salvati. Salvo solo i dati, non i PDF, e li chiudo a chiave con il tuo PIN. Se ho letto male un importo, puoi correggerlo." },
-      { dove: tab("sezione-novita"), titolo: "Novità e regole", testo: "Qui trovi le novità dell'anno: aumenti, tasse, date di pagamento della pensione." },
-      { dove: tab("impostazioni"), titolo: "Tanti strumenti", testo: "In Altro trovi il simulatore Cosa succede se, il controllo della Certificazione Unica e lo scudo contro i messaggi truffa." },
-      { dove: tab("impostazioni"), titolo: "Non ti convince la busta?", testo: "Inserisci il cartellino o le timbrature con una foto, un PDF o a mano. Io calcolo ore, ferie, permessi e malattia e li confronto con la busta paga, voce per voce, in euro.", umore: "pensa" },
       { dove: "#vai-stranieri", titolo: "Lavori in Italia da un altro paese?", testo: "Qui trovi le parole della busta tradotte, colf e badanti, permesso di soggiorno, contributi e aiuto gratuito." },
+      { dove: "#campanella-app", titolo: "I promemoria", testo: "La campanella ti avvisa delle cose da fare: una busta che manca, la tredicesima in arrivo, le scadenze." },
+      { dove: "#nav", titolo: "Le sezioni", testo: "Qui in basso passi da una sezione all'altra: Inizio, Documenti, Novità e Altro." },
       { titolo: "La tua privacy", testo: "I tuoi dati restano solo sul telefono. Gli importi nella pagina iniziale sono nascosti: tocca l'occhio per vederli. E l'app funziona anche senza internet." },
-      { titolo: "Buon lavoro!", testo: "Puoi cambiare lingua quando vuoi da Altro. Se ti servo, mi ritrovi in Altro, alla voce Guida con Nuvi." }
+      { titolo: "Buon lavoro!", testo: "La prima volta che apri una funzione, ti spiego io come si usa. Se ti servo di nuovo, mi trovi in Altro, alla voce Guida con Nuvi." }
+    ],
+    aggiungi: () => [
+      { dove: '#velo-aggiungi label[for="file"]', titolo: "Il PDF", testo: "È il modo più preciso: apri il PDF della busta paga o il cedolino scaricato dall'INPS. Anche tanti mesi in un solo file." },
+      { dove: "#apri-camera", titolo: "La foto", testo: "Hai solo il foglio di carta? Fotografalo: leggo io i numeri." }
     ],
     documento: () => [
       { dove: "#r-netto", titolo: "Il netto", testo: "Questa è la cifra che ti arriva davvero sul conto." },
@@ -3776,18 +3780,78 @@
       { dove: "#vai-cartellino", titolo: "Non ti convince?", testo: "Confronta la busta con il cartellino delle ore: ti dico se manca qualcosa e quanto vale in euro.", umore: "pensa" }
     ],
     cartellino: () => [
+      { titolo: "Non ti convince la busta?", testo: "Inserisci il cartellino o le timbrature con una foto, un PDF o a mano. Io calcolo ore, ferie, permessi e malattia e li confronto con la busta paga, voce per voce, in euro.", umore: "pensa" },
       { dove: "#dia-entra", titolo: "Le timbrature", testo: "Tocca qui quando entri e quando esci dal lavoro: segno io l'orario." },
       { dove: '#pagina-corpo label[for="file-cartellino"]', titolo: "Importa il cartellino", testo: "Hai il cartellino in PDF o su carta? Importalo con una foto: riempio io i giorni." },
       { dove: "#pagina-corpo .giornata", titolo: "Ogni giorno", testo: "Tocca un giorno per segnare ferie, permesso, malattia, infortunio, festività o riposo." },
       { titolo: "I calcoli del mese", testo: "In fondo trovi le ore lavorate, gli straordinari, le ferie e i permessi. Se hai salvato la busta paga dello stesso mese, li confronto voce per voce, in euro." }
-    ]
+    ],
+    documenti: () => [
+      { titolo: "I tuoi documenti", testo: "Qui trovi i documenti salvati. Salvo solo i dati, non i PDF, e li chiudo a chiave con il tuo PIN. Se ho letto male un importo, puoi correggerlo." },
+      { dove: "#sblocca", titolo: "Apri i documenti", testo: "I documenti sono chiusi a chiave: inserisci il PIN per vederli." },
+      { dove: "#doc-cerca", titolo: "Cerca", testo: "Scrivi un mese, un anno o il nome di una voce per trovare subito un documento." },
+      { dove: "#nav-aggiungi", titolo: "Aggiungi", testo: "Con questo pulsante aggiungi altre buste o cedolini." }
+    ],
+    "sezione-novita": () => [
+      { titolo: "Novità e regole", testo: "Qui trovi le novità dell'anno: aumenti, tasse, date di pagamento della pensione." },
+      { dove: "#vai-regole", titolo: "Le regole dell'anno", testo: "Qui trovi tasse, aumenti, minimi e date di pagamento, spiegati in modo semplice." }
+    ],
+    impostazioni: () => [
+      { titolo: "Tanti strumenti", testo: "In Altro trovi gli strumenti, le impostazioni e il backup. Ogni strumento te lo spiego la prima volta che lo apri." },
+      { dove: "#imp-diario", titolo: "Non ti convince la busta?", testo: "Inserisci il cartellino o le timbrature con una foto, un PDF o a mano. Io calcolo ore, ferie, permessi e malattia e li confronto con la busta paga, voce per voce, in euro.", umore: "pensa" },
+      { dove: "#imp-lingua", titolo: "Lingua", testo: "Qui cambi la lingua dell'app. Le buste paga restano in italiano, ma te le spiego nella tua lingua." },
+      { dove: "#imp-backup", titolo: "Il backup", testo: "Se cambi telefono, crea un backup protetto da una password: così non perdi i tuoi documenti." }
+    ],
+    regole: () => [{ titolo: "Le regole", testo: "Sono le regole di quest'anno. Si aggiornano da internet quando serve, ma non viene mai inviato nulla di tuo." }],
+    camera: () => [{ dove: "#scatta", titolo: "Fotografa il foglio", testo: "Appoggia il foglio su un tavolo con buona luce, tieni il telefono dritto e tocca Scatta. La foto non viene salvata." }],
+    pacchetto: () => [
+      { titolo: "Ho trovato più documenti", testo: "Nel file c'erano più buste o cedolini. Controlla l'elenco: poi li salvi tutti insieme." },
+      { dove: "#pacchetto-salva", titolo: "Salva tutto", testo: "Tocca qui per salvarli tutti nell'archivio protetto." }
+    ],
+    domande: () => [
+      { dove: "#dom-testo", titolo: "Scrivi o parla", testo: "Scrivi qui la tua domanda, oppure tocca il microfono e parla." },
+      { dove: "#dom-esempi", titolo: "Esempi", testo: "Non sai cosa chiedere? Tocca uno di questi esempi." }
+    ],
+    stranieri: () => [{ titolo: "Lavori in Italia da un altro paese?", testo: "Qui trovi le parole della busta tradotte, colf e badanti, permesso di soggiorno, contributi e aiuto gratuito." }],
+    parole: () => [{ titolo: "Le parole della busta paga", testo: "Ogni parola è in italiano e nella tua lingua. Tocca l'altoparlante per sentire come si pronuncia." }],
+    chiedi: () => [{ dove: "#ch-motivo", titolo: "Chiedi spiegazioni", testo: "Scegli cosa non ti torna: preparo io un messaggio in italiano da mandare al datore di lavoro o al consulente." }],
+    domestico: () => [{ titolo: "Colf, badanti e baby-sitter", testo: "Inserisci livello, ore e paga: ti dico se rispetta il minimo del contratto nazionale." }],
+    permesso: () => [{ titolo: "Reddito per il permesso", testo: "Inserisci il reddito e le persone della famiglia: ti dico se basta per il permesso di soggiorno o per il ricongiungimento." }],
+    familiari: () => [{ titolo: "Figli e familiari", testo: "Qui trovi l'assegno unico e gli aiuti per la famiglia, e cosa serve per chiederli." }],
+    ritorno: () => [{ titolo: "Se torni nel tuo paese", testo: "Cosa succede ai contributi e alla pensione se lasci l'Italia, e a chi chiedere." }],
+    aiuto: () => [{ titolo: "Dove chiedere aiuto gratis", testo: "Patronati, sindacati e numeri utili dove ti aiutano gratis." }],
+    simulatore: () => [{ titolo: "Cosa succede se…", testo: "Prova a cambiare stipendio, straordinari o part-time: ti mostro quanto cambia il netto." }],
+    cu: () => [{ titolo: "Certificazione Unica", testo: "Confronto la CU con le buste paga salvate dello stesso anno e ti dico se i totali tornano." }],
+    truffa: () => [{ dove: "#scudo-testo", titolo: "È una truffa?", testo: "Incolla qui il messaggio sospetto: ti dico se ha i segnali tipici delle truffe." }],
+    qr: () => [{ titolo: "Documento di un familiare", testo: "Inquadra il QR che ti mostra un familiare: vedi il suo documento cifrato, senza passare da internet." }],
+    persone: () => [{ titolo: "Persone e profili", testo: "Puoi tenere i documenti di più persone, per esempio di un genitore. Ognuna ha il suo archivio separato." }],
+    correggi: () => [{ titolo: "Correggi la voce", testo: "Scrivi l'importo giusto come lo vedi sul foglio: ricalcolo io il resto." }],
+    "importa-cartellino": () => [{ titolo: "Importa il cartellino", testo: "Controlla gli orari che ho letto e il mese giusto, poi salva." }]
   };
+  // Pagina aperta → visita guidata. Le pagine generiche si riconoscono dal titolo (ancora in italiano)
+  const GUIDA_SCHERMATA = { documenti: "documenti", "sezione-novita": "sezione-novita", impostazioni: "impostazioni",
+    regole: "regole", camera: "camera", pacchetto: "pacchetto", risultato: "documento" };
+  const GUIDA_TITOLO = { "Cartellino e timbrature": "cartellino", "Fai una domanda": "domande", "Lavori in Italia da un altro paese?": "stranieri",
+    "Le parole della busta paga": "parole", "Chiedi spiegazioni": "chiedi", "Colf, badanti e baby-sitter": "domestico",
+    "Reddito per il permesso": "permesso", "Figli e familiari": "familiari", "Se torni nel tuo paese": "ritorno",
+    "Dove chiedere aiuto gratis": "aiuto", "Cosa succede se…": "simulatore", "Certificazione Unica": "cu", "È una truffa?": "truffa",
+    "Documento di un familiare": "qr", "Persone": "persone", "Correggi la voce": "correggi", "Aggiungi una voce": "correggi",
+    "Importa il cartellino": "importa-cartellino" };
+  function guidaSchermata(id) {
+    if (!window.Nuvi) return;
+    if (id === "home") { guidaPrimaVolta("inizio", () => schermata === "home"); return; }
+    if (id !== "pagina") { if (GUIDA_SCHERMATA[id]) guidaPrimaVolta(GUIDA_SCHERMATA[id], () => schermata === id); return; }
+    const titolo = $("pagina-titolo").textContent.replace(/^[^\p{L}]+/u, "").replace(/ \(.*$/, "").trim();
+    const nome = GUIDA_TITOLO[titolo];
+    if (nome) guidaPrimaVolta(nome, () => schermata === "pagina" && $("pagina-titolo").dataset.guida === nome);
+    $("pagina-titolo").dataset.guida = nome || "";
+  }
   function apriGuida(nome) { if (window.Nuvi) Nuvi.avvia(nome, GUIDE[nome]()); }
-  function guidaPrimaVolta(nome) {
-    if (!window.Nuvi || Nuvi.vista(nome) || Nuvi.attivo()) return;
+  // La prima volta che si apre una funzione: Nuvi la spiega (poco dopo, se si è ancora lì)
+  function guidaPrimaVolta(nome, ancoraLi) {
+    if (!window.Nuvi || !GUIDE[nome] || Nuvi.vista(nome) || Nuvi.attivo()) return;
     setTimeout(() => {
-      const dove = { inizio: "home", documento: "risultato", cartellino: "pagina" }[nome];
-      if (schermata === dove && !Nuvi.attivo()) Nuvi.primaVolta(nome, GUIDE[nome]());
+      if ((!ancoraLi || ancoraLi()) && !Nuvi.attivo() && !(schermata === "attesa" || schermata === "pin")) Nuvi.primaVolta(nome, GUIDE[nome]());
     }, 700);
   }
   if (window.Nuvi) {
