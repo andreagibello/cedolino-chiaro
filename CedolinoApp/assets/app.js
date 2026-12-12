@@ -3798,11 +3798,30 @@
       { titolo: "Novità e regole", testo: "Qui trovi le novità dell'anno: aumenti, tasse, date di pagamento della pensione." },
       { dove: "#vai-regole", titolo: "Le regole dell'anno", testo: "Qui trovi tasse, aumenti, minimi e date di pagamento, spiegati in modo semplice." }
     ],
-    impostazioni: () => [
-      { titolo: "Tanti strumenti", testo: "In Altro trovi gli strumenti, le impostazioni e il backup. Ogni strumento te lo spiego la prima volta che lo apri." },
+    impostazioni2: () => [
+      { titolo: "Tanti strumenti", testo: "In Altro trovi gli strumenti, le impostazioni e il backup. Ti mostro tutto, una cosa alla volta." },
+      { dove: "#imp-stranieri", titolo: "Lavori in Italia da un altro paese?", testo: "Qui trovi le parole della busta tradotte, colf e badanti, permesso di soggiorno, contributi e aiuto gratuito." },
+      { dove: "#imp-domande", titolo: "Fammi una domanda", testo: "Hai un dubbio? Chiedimelo a voce o per iscritto. Per esempio: perché questo mese ho preso meno?" },
       { dove: "#imp-diario", titolo: "Non ti convince la busta?", testo: "Inserisci il cartellino o le timbrature con una foto, un PDF o a mano. Io calcolo ore, ferie, permessi e malattia e li confronto con la busta paga, voce per voce, in euro.", umore: "pensa" },
+      { dove: "#imp-simulatore", titolo: "Cosa succede se…", testo: "Prova a cambiare stipendio, straordinari o part-time: ti mostro quanto cambia il netto." },
+      { dove: "#imp-cu", titolo: "Certificazione Unica", testo: "Apri il PDF della CU: la confronto con le buste paga salvate dello stesso anno e ti dico se i totali tornano." },
+      { dove: "#imp-scudo", titolo: "È una truffa?", testo: "Ti è arrivato un SMS o un'email che sembra dell'INPS? Incollalo qui: ti dico se ha i segnali tipici delle truffe." },
+      { dove: "#imp-leggi-qr", titolo: "Documento di un familiare", testo: "Inquadra il QR che ti mostra un familiare: vedi il suo documento cifrato, senza passare da internet." },
+      { dove: "#imp-excel", titolo: "Esporta per Excel", testo: "Crea un file con tutti i tuoi documenti, da aprire con Excel o da dare al commercialista." },
+      { dove: "#imp-tipo", titolo: "Cosa vuoi controllare", testo: "Qui cambi la scelta tra busta paga, pensione o entrambe: così vedi solo i servizi che ti servono." },
+      { dove: "#imp-caratteri", titolo: "Caratteri più grandi", testo: "Se leggi a fatica, ingrandisci le scritte. Qui sopra scegli anche il tema chiaro o scuro." },
       { dove: "#imp-lingua", titolo: "Lingua", testo: "Qui cambi la lingua dell'app. Le buste paga restano in italiano, ma te le spiego nella tua lingua." },
-      { dove: "#imp-backup", titolo: "Il backup", testo: "Se cambi telefono, crea un backup protetto da una password: così non perdi i tuoi documenti." }
+      { dove: "#imp-contrasto", titolo: "Alto contrasto", testo: "Colori più decisi, per leggere meglio anche con poca vista o sotto il sole." },
+      { dove: "#imp-guida", titolo: "Guida con Nuvi", testo: "Se ti servo, mi richiami da qui. Oppure tocca la nuvoletta nella pagina iniziale." },
+      { dove: "#imp-privacy", titolo: "La tua privacy", testo: "Qui vedi dove stanno i tuoi dati e quando l'app usa internet. Puoi anche dirle di non usarlo mai." },
+      { dove: "#imp-nascondi", titolo: "Importi nascosti", testo: "Scegli se coprire le cifre nella pagina iniziale, così chi ti sta vicino non le vede." },
+      { dove: "#imp-impronta", titolo: "Impronta digitale", testo: "Apri l'archivio con il dito, senza scrivere il PIN." },
+      { dove: "#imp-persone", titolo: "Persone e profili", testo: "Puoi tenere i documenti di più persone, per esempio di un genitore. Ognuna ha il suo archivio separato." },
+      { dove: "#imp-backup", titolo: "Il backup", testo: "Se cambi telefono, crea un backup protetto da una password: così non perdi i tuoi documenti." },
+      { dove: "#imp-ripristina", titolo: "Ripristina", testo: "Sul telefono nuovo apri qui il file di backup e scrivi la password: ritrovi tutti i documenti." },
+      { dove: "#imp-blocco-pensione", titolo: "Quando arriva la pensione", testo: "Dimmi se la prendi in banca o alla Posta: la data di pagamento cambia e ti avviso il giorno giusto." },
+      { dove: "#imp-blocco-stipendio", titolo: "Quando arriva lo stipendio", testo: "Scegli il giorno del mese in cui ti pagano: così ti ricordo di controllare la busta." },
+      { dove: "#cancella", titolo: "Cancella", testo: "Cancella tutti i documenti di questa persona. Attenzione: poi non si possono più recuperare.", umore: "pensa" }
     ],
     regole: () => [{ titolo: "Le regole", testo: "Sono le regole di quest'anno. Si aggiornano da internet quando serve, ma non viene mai inviato nulla di tuo." }],
     camera: () => [{ dove: "#scatta", titolo: "Fotografa il foglio", testo: "Appoggia il foglio su un tavolo con buona luce, tieni il telefono dritto e tocca Scatta. La foto non viene salvata." }],
@@ -3831,7 +3850,7 @@
     "importa-cartellino": () => [{ titolo: "Importa il cartellino", testo: "Controlla gli orari che ho letto e il mese giusto, poi salva." }]
   };
   // Pagina aperta → visita guidata. Le pagine generiche si riconoscono dal titolo (ancora in italiano)
-  const GUIDA_SCHERMATA = { documenti: "documenti", "sezione-novita": "sezione-novita", impostazioni: "impostazioni",
+  const GUIDA_SCHERMATA = { documenti: "documenti", "sezione-novita": "sezione-novita", impostazioni: "impostazioni2",
     regole: "regole", camera: "camera", pacchetto: "pacchetto", risultato: "documento" };
   const GUIDA_TITOLO = { "Cartellino e timbrature": "cartellino", "Fai una domanda": "domande", "Lavori in Italia da un altro paese?": "stranieri",
     "Le parole della busta paga": "parole", "Chiedi spiegazioni": "chiedi", "Colf, badanti e baby-sitter": "domestico",
