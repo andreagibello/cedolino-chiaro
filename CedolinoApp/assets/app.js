@@ -3755,20 +3755,14 @@
   // Guida con Nuvi, la nuvoletta (nuvi.js): visite guidate alle funzioni
   // =====================================================================
   const tab = t => '#nav [data-tab="' + t + '"]';
-  const GUIDA_INIZIO = "inizio2";
+  const GUIDA_INIZIO = "inizio3";
   const GUIDE = {
     // All'apertura: solo la pagina iniziale. Le altre funzioni si spiegano la prima volta che si aprono.
     [GUIDA_INIZIO]: () => [
       { titolo: "Ciao, sono Nuvi!", testo: "Sono la nuvoletta di Cedolino Chiaro. Ora ti spiego questa pagina. Poi, la prima volta che apri una funzione, arrivo io a spiegartela.", bottone: "Fammi vedere" },
-      { dove: "#scelta-tipo .scelta-tipo", titolo: "Cosa vuoi controllare?", testo: "Dimmi se ti interessa la busta paga, la pensione o entrambe: così ti mostro solo quello che ti serve." },
       { dove: "#card-principale", titolo: "Il tuo documento", testo: "Da qui aggiungi la busta paga o il cedolino della pensione: apri il PDF o fai una foto al foglio. Te lo spiego voce per voce, in parole semplici." },
-      { dove: "#servizi", titolo: "I tuoi servizi", testo: "Qui trovi in breve le cose più utili, come ferie, TFR, data della pensione e aumenti. Toccane una per aprirla." },
-      { dove: "#vai-domande", titolo: "Fammi una domanda", testo: "Hai un dubbio? Chiedimelo a voce o per iscritto. Per esempio: perché questo mese ho preso meno?" },
-      { dove: "#vai-stranieri", titolo: "Lavori in Italia da un altro paese?", testo: "Qui trovi le parole della busta tradotte, colf e badanti, permesso di soggiorno, contributi e aiuto gratuito." },
-      { dove: "#campanella-app", titolo: "I promemoria", testo: "La campanella ti avvisa delle cose da fare: una busta che manca, la tredicesima in arrivo, le scadenze." },
-      { dove: "#nav", titolo: "Le sezioni", testo: "Qui in basso passi da una sezione all'altra: Inizio, Documenti, Novità e Altro." },
       { titolo: "La tua privacy", testo: "I tuoi dati restano solo sul telefono. Gli importi nella pagina iniziale sono nascosti: tocca l'occhio per vederli. E l'app funziona anche senza internet." },
-      { titolo: "Buon lavoro!", testo: "La prima volta che apri una funzione, ti spiego io come si usa. Se ti servo di nuovo, mi trovi in Altro, alla voce Guida con Nuvi." }
+      { dove: "#nuvi-home", titolo: "Buon lavoro!", testo: "La prima volta che tocchi un pulsante, ti spiego a cosa serve. Se ti servo, tocca la nuvoletta qui in alto." }
     ],
     aggiungi: () => [
       { dove: '#velo-aggiungi label[for="file"]', titolo: "Il PDF", testo: "È il modo più preciso: apri il PDF della busta paga o il cedolino scaricato dall'INPS. Anche tanti mesi in un solo file." },
@@ -3857,6 +3851,9 @@
   // Voci che fanno subito qualcosa (interruttori, scelte, file): la prima volta che si toccano
   // Nuvi spiega a cosa servono; con «Ho capito» l'azione parte. Col tasto Indietro no.
   const AL_PRIMO_TOCCO = [
+    ["#campanella-app", "campanella", "I promemoria", "La campanella ti avvisa delle cose da fare: una busta che manca, la tredicesima in arrivo, le scadenze."],
+    ["#occhio-app", "occhio", "Importi nascosti", "Tocca l'occhio per vedere o nascondere le cifre. Le copro per la tua privacy."],
+    ["#chip-profilo", "profilo", "Persone e profili", "Puoi tenere i documenti di più persone, per esempio di un genitore. Ognuna ha il suo archivio separato."],
     ["#imp-cu", "cu", "Certificazione Unica", "Apri il PDF della CU: la confronto con le buste paga salvate dello stesso anno e ti dico se i totali tornano."],
     ["#imp-leggi-qr", "qr", "Documento di un familiare", "Inquadra il QR che ti mostra un familiare: vedi il suo documento cifrato, senza passare da internet."],
     ["#imp-excel", "excel", "Esporta per Excel", "Crea un file con tutti i tuoi documenti, da aprire con Excel o da dare al commercialista."],

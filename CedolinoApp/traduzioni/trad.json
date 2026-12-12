@@ -17543,5 +17543,27 @@
 "uk": "Якщо важко читати, збільш текст.",
 "ar": "إذا كانت القراءة صعبة عليك، كبّر الخط.",
 "zh": "如果看不清，就把字放大。"
+},
+"La prima volta che tocchi un pulsante, ti spiego a cosa serve. Se ti servo, tocca la nuvoletta qui in alto.": {
+"en": "The first time you tap a button, I'll explain what it's for. If you need me, tap the little cloud up here.",
+"fr": "La première fois que tu touches un bouton, je t'explique à quoi il sert. Si tu as besoin de moi, touche le petit nuage ici en haut.",
+"de": "Wenn du zum ersten Mal auf einen Knopf tippst, erkläre ich dir, wozu er dient. Wenn du mich brauchst, tippe hier oben auf die kleine Wolke.",
+"es": "La primera vez que toques un botón, te explico para qué sirve. Si me necesitas, toca la nubecita aquí arriba.",
+"ro": "Prima dată când atingi un buton, îți explic la ce folosește. Dacă ai nevoie de mine, atinge norișorul de aici de sus.",
+"sq": "Herën e parë që prek një buton, të shpjegoj për çfarë shërben. Nëse të duhem, prek renë e vogël këtu lart.",
+"uk": "Коли вперше торкнешся кнопки, поясню, для чого вона. Якщо я потрібна, торкнись хмаринки тут угорі.",
+"ar": "عندما تلمس زرًا لأول مرة، سأشرح لك فائدته. وإذا احتجت إليّ، المس الغيمة الصغيرة هنا في الأعلى.",
+"zh": "你第一次点某个按钮时，我会告诉你它是做什么的。需要我时，点上面的小云朵。"
+},
+"Tocca l'occhio per vedere o nascondere le cifre. Le copro per la tua privacy.": {
+"en": "Tap the eye to show or hide the figures. I cover them for your privacy.",
+"fr": "Touche l'œil pour afficher ou masquer les chiffres. Je les cache pour protéger ta vie privée.",
+"de": "Tippe auf das Auge, um die Zahlen zu zeigen oder zu verbergen. Ich verdecke sie zum Schutz deiner Privatsphäre.",
+"es": "Toca el ojo para ver u ocultar las cifras. Las tapo para proteger tu privacidad.",
+"ro": "Atinge ochiul ca să vezi sau să ascunzi cifrele. Le acopăr pentru intimitatea ta.",
+"sq": "Prek syrin për t'i parë ose fshehur shifrat. I mbuloj për privatësinë tënde.",
+"uk": "Торкнись ока, щоб показати або приховати суми. Я приховую їх заради твоєї приватності.",
+"ar": "المس العين لإظهار الأرقام أو إخفائها. أخفيها حفاظًا على خصوصيتك.",
+"zh": "点眼睛图标可以显示或隐藏数字。我把它们遮起来是为了保护你的隐私。"
 }
 }
