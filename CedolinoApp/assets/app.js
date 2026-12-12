@@ -434,6 +434,12 @@
       <button class="opzione" data-t="pensionato"><span class="ico">🏛️</span><span><b>La mia pensione</b><br><span class="nota">Ricevo la pensione INPS</span></span></button>
       <button class="opzione" data-t="entrambi" style="margin-bottom:0"><span class="ico">👨‍👩‍👧</span><span><b>Entrambe</b><br><span class="nota">Per esempio aiuto anche un genitore</span></span></button></div>`;
     for (const b of $("scelta-tipo").querySelectorAll("[data-t]")) b.onclick = () => { scegliTipo(b.dataset.t); mostraHome(); };
+    // Dopo la scelta: proposta della modalità facile (una volta sola)
+    $("proposta-facile").innerHTML = tipo && !Pref.leggi("facile", "") ? `<div class="scheda scelta-tipo"><h2 style="margin:0 0 6px">Vuoi l'app più facile?</h2>
+      <p class="nota" style="text-align:left;margin:0 0 12px">Scritte più grandi, meno pulsanti, e quando apri un documento te lo leggo io ad alta voce. Puoi cambiarlo quando vuoi in «Altro».</p>
+      <button class="opzione" id="facile-si"><span class="ico">🌟</span><span><b>Sì, più facile</b></span></button>
+      <button class="opzione" id="facile-no" style="margin-bottom:0"><span class="ico">🧰</span><span><b>No, la voglio completa</b></span></button></div>` : "";
+    if ($("facile-si")) { $("facile-si").onclick = () => { scegliFacile(true); mostraHome(); }; $("facile-no").onclick = () => { scegliFacile(false); mostraHome(); }; }
 
     // Servizi divisi per chi lavora e per chi è in pensione
     const aperto = Arch.aperto();
@@ -1818,6 +1824,8 @@
     sezioneDipendente(c);
     analisi(c);
     aggiornaSchedeDocumento();
+    disegnaSemaforo(c, conf);
+    banner730(c);
 
     // Azioni sul documento
     $("r-condividi").onclick = () => chiediComeCondividere([c]);
@@ -1855,9 +1863,88 @@
     if (conf) { parti.push(perVoce(conf.riepilogo)); conf.variazioni.forEach(v => parti.push(perVoce(v.messaggio))); }
     else spiegazioni.filter(s => s.tipo === "Competenza" || s.tipo === "Trattenuta")
       .forEach(s => parti.push(s.titolo + ", " + perVoce(s.importo) + ". " + s.testo));
-    testoDaLeggere = parti.join(" ");
+    testoDaLeggere = (verdettoSemaforo ? verdettoSemaforo + ". " : "") + parti.join(" ");
     aggiornaPulsanteLettura(false);
+    paroleToccabili($("r-voci"));
     mostra("risultato");
+    // Modalità facile: un documento nuovo te lo leggo subito (se Nuvi non sta già spiegando)
+    if (facile() && opz.salvare && window.Nuvi && Nuvi.vista("documento")) setTimeout(() => { if (schermata === "risultato" && !Nuvi.attivo()) leggi(testoDaLeggere); }, 700);
+  }
+
+  // ---------- Semaforo: la risposta in una riga, prima dei dettagli ----------
+  let verdettoSemaforo = "";
+  function disegnaSemaforo(c, conf) {
+    const an = Motore.anomalie(c, storicoPrima(c));
+    const gravi = an.filter(a => a.livello === "attenzione");
+    const m = c.tipoDoc === "busta" ? Motore.confrontaMinimi(c) : null;
+    const sotto = m && m.stato === "sotto";
+    const altri = c.daFoto || (c.avvisi && c.avvisi.length) || an.length || (conf && conf.nonSpiegato !== 0);
+    let colore, titolo, testo;
+    if (!c.quadraturaOk || gravi.length || sotto) {
+      colore = "rosso"; titolo = "Qualcosa non torna";
+      testo = gravi.length ? gravi[0].testo : sotto ? "La paga sembra più bassa del minimo del contratto." : "I totali stampati non tornano con le voci: guarda gli avvisi.";
+    } else if (altri) {
+      colore = "giallo"; titolo = "Una cosa da guardare"; testo = "Niente di grave, ma c'è qualcosa da controllare.";
+    } else {
+      colore = "verde"; titolo = "Tutto regolare"; testo = "Non ho trovato niente di strano in questo documento.";
+    }
+    verdettoSemaforo = titolo;
+    $("r-semaforo").innerHTML = `<div class="semaforo ${colore}" role="status"><span class="luce" aria-hidden="true">${colore === "verde" ? "✓" : "!"}</span>
+      <div><div class="t1">${esc(titolo)}</div><div class="t2">${esc(testo)}</div>
+      ${colore === "verde" ? "" : `<button class="secondario" id="semaforo-vedi">Vedi cosa</button>`}</div></div>`;
+    if ($("semaforo-vedi")) $("semaforo-vedi").onclick = () => $("r-avvisi-btn").click();
+  }
+
+  // ---------- Conguaglio del 730 spiegato ----------
+  function banner730(c) {
+    const box = $("r-730"); box.innerHTML = "";
+    const voci = c.voci.filter(v => (v.tipo === "Competenza" || v.tipo === "Trattenuta") && v.importo &&
+      (/\b730\b|assist\w*\.?\s*fisc|ass\.\s*fisc|credito\s+irpef|rimborso\s+irpef/i.test((v.descrizione || "") + " " + (v.nome || ""))
+        || (v.cat === "ConguaglioFiscale" && c.mese >= 7 && c.mese <= 11)));
+    if (!voci.length) return;
+    const credito = voci.filter(v => v.tipo === "Competenza").reduce((t, v) => t + v.importo, 0);
+    const debito = voci.filter(v => v.tipo === "Trattenuta").reduce((t, v) => t + v.importo, 0);
+    const pens = c.tipoDoc === "pensione";
+    const righe = [];
+    if (credito) righe.push(`<div class="t1">Ti restituiscono ${esc(Motore.euro(credito))} di tasse</div>
+      <div class="t2">Dalla dichiarazione dei redditi (730) risulta che durante l'anno hai pagato più tasse del dovuto: ora ti vengono ridate. ${pens ? "Per i pensionati il rimborso arriva di solito ad agosto o settembre." : "Per i dipendenti il rimborso arriva di solito con la busta di luglio o agosto."}</div>`);
+    if (debito) righe.push(`<div class="t1">Ti trattengono ${esc(Motore.euro(debito))} per il 730</div>
+      <div class="t2">Dal 730 risulta che dovevi ancora delle tasse. Se nel 730 hai chiesto di pagare a rate, la trattenuta si ripete ogni mese fino a novembre. Il dettaglio è nel modello 730-4${pens ? " (su MyINPS: «Assistenza fiscale 730/4»)" : ", che ti dà il CAF o il datore di lavoro"}.</div>`);
+    box.innerHTML = `<div class="banner t-blu-n" style="margin:0 0 12px"><span class="tondo">🧾</span><div>${righe.join('<div style="height:10px"></div>')}</div></div>`;
+  }
+
+  // ---------- Parole difficili toccabili (in italiano) ----------
+  const GLOSSARIO = [
+    [/\bIRPEF\b/, "IRPEF"], [/\bconguagli[oi]\b/i, "Conguaglio"], [/\bimponibile\b/i, "Imponibile"], [/\bdetrazion[ei]\b/i, "Detrazioni"],
+    [/\baddizionale regionale\b/i, "Addizionale regionale"], [/\baddizionale comunale\b/i, "Addizionale comunale"],
+    [/\bcontributi\b/i, "Contributi INPS"], [/\bratei\b/i, "Ratei"], [/\bTFR\b/, "TFR (liquidazione)"], [/\btredicesima\b/i, "Tredicesima"],
+    [/\bquattordicesima\b/i, "Quattordicesima"], [/\bcompetenze\b/i, "Competenze"], [/\btrattenute\b/i, "Trattenute"], [/\blordo\b/i, "Lordo"],
+    [/\bCCNL\b/, "Contratto (CCNL)"], [/\bROL\b/, "Permessi (ROL)"], [/\bpaga base\b/i, "Paga base"], [/\bassegno unico\b/i, "Assegno unico"],
+    [/\bNASpI\b/i, "NASpI"], [/\b730\b/, "730"]];
+  function paroleToccabili(radice) {
+    if (window.LINGUA !== "it" || !radice) return;      // nelle altre lingue c'è il glossario tradotto
+    const def = n => (PAROLE.find(p => p[0] === n) || [n, ""])[1];
+    for (const box of radice.querySelectorAll(".testo")) {
+      const usate = new Set();
+      const nodi = []; const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let t;
+      while ((t = w.nextNode())) nodi.push(t);
+      for (const nodo of nodi) {
+        let n = nodo;
+        for (const [re, nome] of GLOSSARIO) {
+          if (usate.has(nome) || !n) continue;
+          const m = re.exec(n.data); if (!m) continue;
+          usate.add(nome);
+          const dopo = n.splitText(m.index); const resto = dopo.splitText(m[0].length);
+          const sp = document.createElement("span"); sp.className = "termine"; sp.textContent = dopo.data; sp.dataset.parola = nome;
+          sp.setAttribute("role", "button"); sp.tabIndex = 0;
+          dopo.replaceWith(sp); n = resto;
+        }
+      }
+    }
+    for (const sp of radice.querySelectorAll(".termine")) sp.onclick = e => {
+      e.stopPropagation();
+      if (window.Nuvi) Nuvi.avvia(null, [{ dove: () => sp, titolo: sp.dataset.parola, testo: def(sp.dataset.parola), bottone: "Ho capito" }]);
+    };
   }
 
 
@@ -2235,6 +2322,13 @@
   // =====================================================================
   // Preferenze di lettura: caratteri e contrasto
   // =====================================================================
+  const facile = () => Pref.leggi("facile", "") === "si";
+  function scegliFacile(si) {
+    Pref.scrivi("facile", si ? "si" : "no");
+    if (si && Pref.leggi("caratteri", "normali") === "normali") Pref.scrivi("caratteri", "grandi");
+    if (!si && Pref.leggi("caratteri", "normali") === "grandi") Pref.scrivi("caratteri", "normali");
+    applicaAspetto();
+  }
   const Pref = {
     leggi(k, d) { try { const v = localStorage.getItem("pref." + k); return v == null ? d : v; } catch (e) { return d; } },
     scrivi(k, v) { try { localStorage.setItem("pref." + k, v); } catch (e) { } }
@@ -2245,6 +2339,7 @@
     const c = Pref.leggi("caratteri", "normali");
     if (c === "grandi" || c === "enormi") h.classList.add(c);
     h.classList.toggle("contrasto", Pref.leggi("contrasto", "no") === "si");
+    h.classList.toggle("facile", Pref.leggi("facile", "") === "si");
     // Tema: automatico segue il telefono (l'app Android lo comunica con temaSistema)
     const tema = Pref.leggi("tema", "auto");
     const sistema = window.__sistemaScuro != null ? window.__sistemaScuro
@@ -2297,6 +2392,7 @@
     const sotto = (id, t) => { $(id).querySelector(".t2").textContent = t; };
     sotto("imp-contrasto", Pref.leggi("contrasto", "no") === "si" ? "Attivo: tocca per disattivarlo" : "Disattivo: tocca per attivarlo");
     for (const b of $("imp-tema").children) b.classList.toggle("scelto", b.dataset.v === Pref.leggi("tema", "auto"));
+    sotto("imp-facile", facile() ? "Attiva: scritte grandi, meno pulsanti, lettura automatica" : "Disattiva: tocca per avere l'app più semplice");
     sotto("imp-nascondi", nascondiAttivo() ? "Nascosti: tocca per mostrarli sempre" : "Visibili: tocca per nasconderli");
     const disp = !!(Android && Android.improntaDisponibile());
     $("imp-impronta").classList.toggle("nascosto", !disp || !Arch.esiste());
@@ -2311,6 +2407,7 @@
     $("imp-blocco-pensione").classList.toggle("nascosto", !perPensione(tipo));
     $("imp-blocco-stipendio").classList.toggle("nascosto", !perLavoro(tipo));
     $("imp-cu").classList.toggle("nascosto", !perLavoro(tipo));
+    $("imp-scatti").classList.toggle("nascosto", !perLavoro(tipo));
     $("imp-simulatore").classList.toggle("nascosto", !perLavoro(tipo));
     mostra("impostazioni");
   }
@@ -2592,18 +2689,66 @@
   // =====================================================================
   // Simulatore "cosa succede se"
   // =====================================================================
+  // ---------- Scatti di anzianità ----------
+  const chiaveScatti = () => "scatti." + (Arch.profilo || "io");
+  function datiScatti() { try { return JSON.parse(Pref.leggi(chiaveScatti(), "null")) || { ultimo: "", anni: 3 }; } catch (e) { return { ultimo: "", anni: 3 }; } }
+  function prossimoScatto(d, oggi) {
+    const m = /^(\d{4})-(\d{2})$/.exec(d.ultimo || ""); if (!m) return null;
+    oggi = oggi || new Date();
+    let x = new Date(+m[1], +m[2] - 1 + d.anni * 12, 1);
+    const inizioMese = new Date(oggi.getFullYear(), oggi.getMonth(), 1);
+    while (x < inizioMese) x = new Date(x.getFullYear() + d.anni, x.getMonth(), 1);
+    return x;
+  }
+  function mostraScatti() {
+    const b = ultimaBusta(), d = datiScatti();
+    const voce = b && b.voci.find(v => v.importo && /scatt|anzianit/i.test((v.descrizione || "") + " " + (v.nome || "")));
+    $("pagina-titolo").textContent = "Scatti di anzianità";
+    $("pagina-corpo").innerHTML = `
+      <div class="banner ${voce ? "t-verde" : "t-viola"}"><span class="tondo">🪜</span><div>
+        <div class="t1">${voce ? "Nella busta di " + esc(b.periodo) + " ci sono" : b ? "Nella busta di " + esc(b.periodo) + " non trovo scatti" : "Non ho ancora una tua busta paga"}</div>
+        <div class="t2">${voce ? "«" + esc(voce.descrizione || voce.nome) + "»: " + esc(Motore.euro(voce.importo)) + " al mese in più per gli anni di lavoro."
+          : b ? "Forse non li hai ancora maturati, oppure nella busta hanno un altro nome." : "Aggiungi una busta paga: cerco gli scatti già maturati."}</div></div></div>
+      <div class="scheda" style="margin-top:12px">
+        <label>Quando è arrivato l'ultimo scatto? (o quando hai iniziato a lavorare lì)<input id="sc-ultimo" class="campo" type="month" value="${esc(d.ultimo)}"></label>
+        <div class="nota" style="text-align:left;margin:10px 0 4px">Ogni quanti anni arriva uno scatto?</div>
+        <div class="chip-gruppo" id="sc-anni">${[2, 3, 4].map(v => `<button class="chip ${v === d.anni ? "scelto" : ""}" data-v="${v}">${v} anni</button>`).join("")}</div>
+        <p class="nota" style="text-align:left">Lo trovi nel tuo contratto. Per esempio: commercio ogni 3 anni, metalmeccanici ogni 2 anni. Gli scatti hanno un numero massimo.</p>
+      </div>
+      <div id="sc-esito" aria-live="polite"></div>`;
+    const calcola = () => {
+      const x = prossimoScatto(d);
+      Pref.scrivi(chiaveScatti(), JSON.stringify(d));
+      $("sc-esito").innerHTML = x ? `<div class="scheda netto"><div class="etichetta">Il prossimo scatto dovrebbe arrivare con la busta di</div>
+        <div class="cifra">${esc(maiuscola(Motore.nomeMese(x.getMonth() + 1)))} ${x.getFullYear()}</div>
+        <div class="etichetta">Te lo ricordo tra i promemoria della campanella.</div></div>
+        <button class="secondario" id="sc-cal">📅 Aggiungi al calendario</button>` : "";
+      if ($("sc-cal")) $("sc-cal").onclick = () => {
+        const t = "Controlla lo scatto di anzianità", testo = "Dovrebbe esserci un nuovo scatto di anzianità: controlla la busta paga con l'app Cedolino Chiaro.";
+        if (Android) Android.aggiungiAlCalendario(t, testo, iso(x)); else avviso("Sul telefono si apre il calendario");
+      };
+    };
+    $("sc-ultimo").onchange = () => { d.ultimo = $("sc-ultimo").value; calcola(); };
+    for (const c of $("sc-anni").children) c.onclick = () => { for (const y of $("sc-anni").children) y.classList.toggle("scelto", y === c); d.anni = +c.dataset.v; calcola(); };
+    calcola();
+    $("pagina-indietro").onclick = tornaAllaScheda;
+    mostra("pagina");
+  }
+
   function mostraSimulatore(c) {
     const buste = Arch.aperto() ? Arch.documenti().filter(d => d.tipoDoc === "busta") : [];
     const rif = c && c.tipoDoc === "busta" ? c : (buste.find(d => d.mese !== 12) || buste[0]);
     const lordoRif = rif ? ((rif.voci.find(v => v.cat === "TotaleLordo") || {}).importo || rif.totaleCompetenze) / 100 : 2000;
     const ct = rif && rif.extra && rif.extra.contratto;
     const orarioRif = ct && ct.orario && numeroIt(ct.orario) < 100 ? numeroIt(ct.orario) : Math.round(lordoRif / 173 * 100) / 100;
-    const stato = { tipo: "straordinari", mens: 13, lordo: Math.round(lordoRif), paga: orarioRif, magg: 25, ore: 10, aumento: 100, pt: 75 };
+    const stato = { tipo: "straordinari", mens: 13, lordo: Math.round(lordoRif), paga: orarioRif, magg: 25, ore: 10, aumento: 100, pt: 75,
+      ral: Math.round(lordoRif * 13 / 500) * 500 + 2000, mensOff: 13 };
     const e2 = n => Motore.euro(Math.round(n * 100));
     const DOMANDE = [
       ["straordinari", "⏱️", "Faccio degli straordinari", "Quanto mi resta in tasca?"],
       ["aumento", "📈", "Ricevo un aumento", "Quanto diventa al netto?"],
-      ["parttime", "⏳", "Passo al part-time", "Quanto prenderei?"]];
+      ["parttime", "⏳", "Passo al part-time", "Quanto prenderei?"],
+      ["offerta", "💼", "Mi offrono un altro lavoro", "Dal lordo annuo al netto, e il confronto"]];
     $("pagina-titolo").textContent = "Cosa succede se…";
     $("pagina-corpo").innerHTML = `
       <div class="scheda netto sim-esito" aria-live="polite">
@@ -2628,16 +2773,32 @@
       <div class="passo-riga"><button class="passo-btn" data-p="${id}" data-d="-${step}" aria-label="Meno">−</button>
       <output id="${id}" class="passo-val">${valore}${unita}</output>
       <button class="passo-btn" data-p="${id}" data-d="${step}" aria-label="Più">+</button></div></div>`;
-    const limiti = { ore: [0, 80], aumento: [0, 2000] };
+    const limiti = { ore: [0, 80], aumento: [0, 2000], ral: [5000, 200000] };
     const campi = () => stato.tipo === "straordinari"
       ? passo("ore", "Ore di straordinario al mese", stato.ore, 1, " ore") +
         `<div class="nota" style="text-align:left;margin:12px 0 4px">Maggiorazione (la trovi nel contratto)</div>
          <div class="chip-gruppo" id="sim-magg">${[15, 25, 30, 50].map(v => `<button class="chip ${v === stato.magg ? "scelto" : ""}" data-v="${v}">+${v}%</button>`).join("")}</div>`
       : stato.tipo === "aumento" ? passo("aumento", "Aumento lordo al mese", stato.aumento, 10, " €")
+      : stato.tipo === "offerta" ? passo("ral", "Stipendio lordo annuo offerto (RAL)", stato.ral, 500, " €") +
+        `<div class="nota" style="text-align:left;margin:12px 0 4px">In quante mensilità?</div>
+         <div class="chip-gruppo" id="sim-mens-off">${[12, 13, 14].map(v => `<button class="chip ${v === stato.mensOff ? "scelto" : ""}" data-v="${v}">${v}</button>`).join("")}</div>`
       : `<div class="passo-lbl">Percentuale di part-time</div><div class="chip-gruppo" id="sim-pt">${[50, 60, 75, 80, 90].map(v => `<button class="chip ${v === stato.pt ? "scelto" : ""}" data-v="${v}">${v}%</button>`).join("")}</div>`;
     const calcola = () => {
       const base = Motore.calcolaNettoAnnuo(stato.lordo * stato.mens);
       const nettoOggi = base.netto / stato.mens;
+      if (stato.tipo === "offerta") {
+        const n = Motore.calcolaNettoAnnuo(stato.ral), alMese = n.netto / stato.mensOff, annuo = n.netto - base.netto;
+        $("sim-titolo").textContent = "Con " + e2(stato.ral) + " lordi all'anno in " + stato.mensOff + " mensilità prenderesti";
+        $("sim-cifra").textContent = "circa " + e2(alMese) + " al mese";
+        $("sim-da-a").textContent = "Rispetto a oggi: " + (annuo >= 0 ? "+" : "−") + e2(Math.abs(annuo)) + " netti all'anno (oggi " + e2(nettoOggi) + " al mese)";
+        const riga = (i, t, l, v) => `<div class="riga"><span class="tondo ${t}">${i}</span><span class="testi"><span class="t1">${l}</span></span><span class="valore">${v}</span></div>`;
+        const tasse = n.irpef + n.addizionali - n.sommaEsente - n.trattamentoIntegrativo;
+        $("sim-dettaglio").innerHTML = `<div class="dentro" style="font-weight:700">L'offerta in un anno</div>` +
+          riga("💶", "", "Lordo", e2(n.lordo)) + riga("🌱", "t-acqua", "Contributi (per la tua pensione)", "− " + e2(n.contributi)) +
+          riga("🧾", "t-rosso", "Tasse", "− " + e2(tasse)) + riga("✅", "t-verde", "Netto", e2(n.netto));
+        $("sim-partenza-sotto").textContent = "Oggi: lordo " + e2(stato.lordo) + " al mese · " + stato.mens + " mensilità" + (rif ? " (dalla busta di " + rif.periodo + ")" : "") + " · tocca per cambiare";
+        return;
+      }
       let r, titolo;
       if (stato.tipo === "straordinari") { r = Motore.scenario(stato.lordo, stato.mens, "straordinari", { ore: stato.ore, pagaOraria: stato.paga, maggiorazione: stato.magg }); titolo = `Con ${stato.ore} ore di straordinario al mese`; }
       else if (stato.tipo === "aumento") { r = Motore.scenario(stato.lordo, stato.mens, "aumento", { euroMese: stato.aumento }); titolo = `Con ${e2(stato.aumento)} lordi in più al mese`; }
@@ -2665,9 +2826,9 @@
         stato[k] = Math.max(mn, Math.min(mx, stato[k] + Number(b.dataset.d)));
         $(k).textContent = stato[k] + (k === "ore" ? " ore" : " €"); calcola();
       };
-      for (const id of ["sim-magg", "sim-pt"]) if ($(id)) for (const b of $(id).children) b.onclick = () => {
+      for (const id of ["sim-magg", "sim-pt", "sim-mens-off"]) if ($(id)) for (const b of $(id).children) b.onclick = () => {
         for (const x of $(id).children) x.classList.toggle("scelto", x === b);
-        if (id === "sim-magg") stato.magg = +b.dataset.v; else stato.pt = +b.dataset.v; calcola();
+        if (id === "sim-magg") stato.magg = +b.dataset.v; else if (id === "sim-pt") stato.pt = +b.dataset.v; else stato.mensOff = +b.dataset.v; calcola();
       };
       calcola();
     };
@@ -2716,6 +2877,20 @@
       out.push({ icona: "🏛️", testo: (d.getTime() === oggi.getTime() ? "Oggi" : "Prossima pensione: ") + (d.getTime() === oggi.getTime() ? " arriva la pensione" : dataLunga(d)) + (poste ? " (Poste)" : " (banca)") + ".",
         nota: "Calcolata con la regola INPS del primo giorno bancabile (a gennaio il secondo).",
         cal: { titolo: "Arriva la pensione", data: iso(d), testo: "Controlla l'accredito e apri il cedolino con l'app Cedolino Chiaro." } });
+    }
+    if (perPensione(tipo)) {
+      // l'INPS pubblica il cedolino nell'ultima settimana del mese prima
+      const fine = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0).getDate();
+      const mm = oggi.getMonth() === 11 ? 1 : oggi.getMonth() + 2, aa = oggi.getMonth() === 11 ? oggi.getFullYear() + 1 : oggi.getFullYear();
+      if (oggi.getDate() >= fine - 7 && !docs.some(d => d.tipoDoc === "pensione" && d.mese === mm && d.anno === aa))
+        out.push({ icona: "📬", testo: "Il cedolino della pensione di " + Motore.nomeMese(mm) + " è già disponibile su MyINPS e nell'app INPS Mobile: scaricalo e aprilo qui per controllarlo.",
+          nota: "L'INPS lo pubblica di solito nell'ultima settimana del mese prima." });
+    }
+    if (perLavoro(tipo)) {
+      const x = prossimoScatto(datiScatti(), oggi);
+      if (x && (x - oggi) / 86400000 <= 60)
+        out.push({ icona: "🪜", testo: "Con la busta di " + Motore.nomeMese(x.getMonth() + 1) + " " + x.getFullYear() + " dovrebbe arrivare un nuovo scatto di anzianità: controlla che ci sia.",
+          cal: { titolo: "Controlla lo scatto di anzianità", data: iso(x), testo: "Dovrebbe esserci un nuovo scatto di anzianità: controlla la busta paga con l'app Cedolino Chiaro." } });
     }
     const gp = parseInt(Pref.leggi("giornoPaga", ""), 10);
     if (perLavoro(tipo) && gp >= 1 && gp <= 31) {
@@ -3675,6 +3850,23 @@
   addEventListener("resize", misuraTesta); setTimeout(misuraTesta, 0);
   $("r-qr").onclick = () => { if (attuale) mostraQr(attuale); };
   $("imp-privacy").onclick = mostraPrivacy;
+  $("imp-facile").onclick = () => { scegliFacile(!facile()); mostraImpostazioni(); avviso(facile() ? "Modalità facile attiva" : "Modalità completa"); };
+  $("imp-scatti").onclick = () => mostraScatti();
+  // In Altro restano in vista le voci più usate; le altre sotto «Altre opzioni»
+  (function () {
+    const segna = el => el && el.classList.add("avanzata");
+    for (const id of ["imp-cu", "imp-leggi-qr", "imp-excel", "imp-contrasto", "imp-nascondi", "imp-impronta", "imp-ripristina"]) segna($(id));
+    segna($("imp-tema") && $("imp-tema").closest(".dentro"));
+    for (const t of $("impostazioni").querySelectorAll(".sezione-titolo"))
+      if (/^(Cosa vuoi controllare|Promemoria)$/.test(t.textContent.trim())) { segna(t); segna(t.nextElementSibling); }
+    const ultima = $("cancella").closest(".lista"); segna(ultima);
+    ultima.insertAdjacentHTML("beforebegin", `<button class="secondario" id="imp-altre" style="margin-top:18px">Altre opzioni</button>`);
+    $("imp-altre").onclick = () => {
+      const tutte = $("impostazioni").classList.toggle("tutte");
+      $("imp-altre").textContent = tutte ? "Meno opzioni" : "Altre opzioni";
+      if (tutte) setTimeout(() => $("imp-altre").scrollIntoView({ block: "start", behavior: "smooth" }), 50);
+    };
+  })();
   $("imp-guida").onclick = () => { mostraHome(); setTimeout(() => apriGuida(GUIDA_INIZIO), 250); };
   $("imp-lingua").onclick = mostraLingue;
   $("imp-stranieri").onclick = mostraStranieri;
@@ -3819,6 +4011,7 @@
     qr: () => [{ titolo: "Documento di un familiare", testo: "Inquadra il QR che ti mostra un familiare: vedi il suo documento cifrato, senza passare da internet." }],
     persone: () => [{ titolo: "Persone e profili", testo: "Puoi tenere i documenti di più persone, per esempio di un genitore. Ognuna ha il suo archivio separato." }],
     correggi: () => [{ titolo: "Correggi la voce", testo: "Scrivi l'importo giusto come lo vedi sul foglio: ricalcolo io il resto." }],
+    scatti: () => [{ titolo: "Scatti di anzianità", testo: "Ogni due, tre o quattro anni nella stessa azienda la paga aumenta un po'. Dimmi quando è arrivato l'ultimo scatto: ti dico quando arriva il prossimo e te lo ricordo." }],
     "importa-cartellino": () => [{ titolo: "Importa il cartellino", testo: "Controlla gli orari che ho letto e il mese giusto, poi salva." }]
   };
   // Pagina aperta → visita guidata. Le pagine generiche si riconoscono dal titolo (ancora in italiano)
@@ -3829,7 +4022,7 @@
     "Reddito per il permesso": "permesso", "Figli e familiari": "familiari", "Se torni nel tuo paese": "ritorno",
     "Dove chiedere aiuto gratis": "aiuto", "Cosa succede se…": "simulatore", "Certificazione Unica": "cu", "È una truffa?": "truffa",
     "Documento di un familiare": "qr", "Persone": "persone", "Correggi la voce": "correggi", "Aggiungi una voce": "correggi",
-    "Importa il cartellino": "importa-cartellino" };
+    "Importa il cartellino": "importa-cartellino", "Scatti di anzianità": "scatti" };
   function guidaSchermata(id) {
     if (!window.Nuvi) return;
     if (id === "home") { guidaPrimaVolta(GUIDA_INIZIO, () => schermata === "home"); return; }
@@ -3851,6 +4044,7 @@
   // Voci che fanno subito qualcosa (interruttori, scelte, file): la prima volta che si toccano
   // Nuvi spiega a cosa servono; con «Ho capito» l'azione parte. Col tasto Indietro no.
   const AL_PRIMO_TOCCO = [
+    ["#imp-facile", "facile", "Modalità facile", "Scritte più grandi, meno pulsanti e lettura automatica dei documenti. Per chi vuole solo l'essenziale."],
     ["#campanella-app", "campanella", "I promemoria", "La campanella ti avvisa delle cose da fare: una busta che manca, la tredicesima in arrivo, le scadenze."],
     ["#occhio-app", "occhio", "Importi nascosti", "Tocca l'occhio per vedere o nascondere le cifre. Le copro per la tua privacy."],
     ["#chip-profilo", "profilo", "Persone e profili", "Puoi tenere i documenti di più persone, per esempio di un genitore. Ognuna ha il suo archivio separato."],

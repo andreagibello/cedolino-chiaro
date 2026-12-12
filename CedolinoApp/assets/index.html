@@ -619,6 +619,25 @@
   .nuvi-fumetto.compatto .nuvi-testo { font-size: .95em; line-height: 1.35; }
   .nuvi-fumetto.compatto .nuvi-piede { margin-top: 8px; }
   .nuvi-riga-ico { width: 40px; height: 32px; display: inline-block; }
+
+  /* ===== Semaforo del documento ===== */
+  .semaforo { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; margin: 12px 0; border: 2px solid transparent; }
+  .semaforo .luce { width: 46px; height: 46px; border-radius: 50%; flex: none; box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
+  .semaforo .t1 { font-weight: 800; font-size: 1.15em; }
+  .semaforo .t2 { margin-top: 2px; }
+  .semaforo button { margin: 8px 0 0 !important; width: auto !important; padding: 8px 14px !important; min-height: 40px; }
+  .semaforo.verde { background: #e4f4ea; border-color: #2e9d57; } .semaforo.verde .luce { background: #2e9d57; }
+  .semaforo.giallo { background: #fff6d6; border-color: #d9a400; } .semaforo.giallo .luce { background: #e0a800; }
+  .semaforo.rosso { background: #fde6e4; border-color: #c8372d; } .semaforo.rosso .luce { background: #c8372d; }
+  html.scuro .semaforo { color: #111; }
+  /* ===== Altro: opzioni avanzate nascoste ===== */
+  #impostazioni:not(.tutte) .avanzata { display: none !important; }
+  /* ===== Modalità facile ===== */
+  html.facile #servizi, html.facile #blocco-promemoria { display: none !important; }
+  html.facile .card-netto .cifra { font-size: 2.6rem; }
+  html.facile #leggi { font-size: 1.15em; min-height: 64px; }
+  /* ===== Parole toccabili ===== */
+  .termine { border-bottom: 2px dotted currentColor; cursor: help; }
 </style>
 </head>
 <body>
@@ -640,6 +659,7 @@
     <div class="saluto" id="saluto"></div>
     <div id="proteggi-vecchi" class="nascosto"></div>
     <div id="scelta-tipo"></div>
+    <div id="proposta-facile"></div>
     <div id="card-principale"></div>
     <div class="lista" style="margin-top:12px"><button class="riga nascosto" id="vai-stranieri"><span class="tondo t-acqua">🌍</span><span class="testi"><span class="t1">Lavori in Italia da un altro paese?</span><span class="t2">Parole della busta, colf e badanti, permesso, contributi</span></span><span class="freccia">›</span></button><button class="riga" id="vai-domande"><span class="tondo">🎤</span><span class="testi"><span class="t1">Fai una domanda</span><span class="t2">Parla o scrivi</span></span><span class="freccia">›</span></button></div>
     <div id="servizi"></div>
@@ -712,7 +732,8 @@
         <button class="riga" id="imp-stranieri"><span class="tondo t-acqua">🌍</span><span class="testi"><span class="t1">Lavori in Italia da un altro paese?</span><span class="t2">Parole della busta, colf e badanti, permesso, contributi</span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-domande"><span class="tondo ">🎤</span><span class="testi"><span class="t1">Fai una domanda</span><span class="t2">A voce o scritta</span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-diario"><span class="tondo t-acqua">🕒</span><span class="testi"><span class="t1">Cartellino e timbrature</span><span class="t2">Non ti convince la busta? Calcolo le ore e le confronto io</span></span><span class="freccia">›</span></button>
-        <button class="riga" id="imp-simulatore"><span class="tondo t-acqua">🧮</span><span class="testi"><span class="t1">Cosa succede se…</span><span class="t2">Aumenti, straordinari, part-time</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-simulatore"><span class="tondo t-acqua">🧮</span><span class="testi"><span class="t1">Cosa succede se…</span><span class="t2">Aumenti, straordinari, part-time, un'altra offerta di lavoro</span></span><span class="freccia">›</span></button>
+        <button class="riga" id="imp-scatti"><span class="tondo t-acqua">🪜</span><span class="testi"><span class="t1">Scatti di anzianità</span><span class="t2">Quando arriva il prossimo aumento per gli anni di lavoro</span></span><span class="freccia">›</span></button>
         <label class="riga" id="imp-cu" for="file-cu"><span class="tondo t-acqua">📑</span><span class="testi"><span class="t1">Controlla la Certificazione Unica</span><span class="t2">Confronta la CU con le buste</span></span><span class="freccia">›</span></label>
         <button class="riga" id="imp-scudo"><span class="tondo t-rosso">🛡️</span><span class="testi"><span class="t1">È una truffa?</span><span class="t2">Controlla SMS ed email «dell'INPS»</span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-leggi-qr"><span class="tondo t-verde">📷</span><span class="testi"><span class="t1">Leggi il QR di un familiare</span><span class="t2">Vedi il suo documento, cifrato</span></span><span class="freccia">›</span></button>
@@ -735,6 +756,7 @@
         <div class="chip-gruppo" id="imp-caratteri">
           <button class="chip" data-v="normali">Normali</button><button class="chip" data-v="grandi">Grandi</button><button class="chip" data-v="enormi">Molto grandi</button>
         </div></div>
+        <button class="riga" id="imp-facile"><span class="tondo t-verde">🌟</span><span class="testi"><span class="t1">Modalità facile</span><span class="t2"></span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-lingua"><span class="tondo t-viola">🌐</span><span class="testi"><span class="t1">Lingua</span><span class="t2 no-trad" id="imp-lingua-nome"></span></span><span class="freccia">›</span></button>
         <button class="riga" id="imp-contrasto"><span class="tondo t-viola">🌓</span><span class="testi"><span class="t1">Alto contrasto</span><span class="t2"></span></span><span class="freccia">›</span></button>
     </div>
@@ -830,6 +852,8 @@
       <div class="differenza" id="r-diff"></div>
     </div>
 
+    <div id="r-semaforo"></div>
+    <div id="r-730"></div>
     <button class="primario" id="leggi"><span class="icona">🔊</span> <span id="leggi-testo">Leggimelo ad alta voce</span></button>
     <div id="r-mese-box"></div>
     <div id="r-proposta"></div>
