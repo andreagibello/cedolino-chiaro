@@ -388,7 +388,8 @@
     $("chip-profilo").setAttribute("aria-label", "Documenti di " + io.nome + ": tocca per cambiare persona");
     const oggi = new Date();
     const nome = io.nome && io.nome !== "Io" ? ", " + io.nome : "";
-    $("saluto").innerHTML = `<div class="riga-saluto"><div><div class="ciao">Ciao${esc(nome)}, ecco il tuo riepilogo</div><div class="data">${esc(maiuscola(dataLunga(oggi).replace(/ \d{4}$/, "")))}</div></div></div>`;
+    $("saluto").innerHTML = `<div class="riga-saluto"><div><div class="ciao">Ciao${esc(nome)}, ecco il tuo riepilogo</div><div class="data">${esc(maiuscola(dataLunga(oggi).replace(/ \d{4}$/, "")))}</div></div>${window.Nuvi ? `<button class="nuvi-home" id="nuvi-home" aria-label="Guida con Nuvi">${Nuvi.disegno()}</button>` : ""}</div>`;
+    if ($("nuvi-home")) $("nuvi-home").onclick = () => apriGuida(GUIDA_INIZIO);
 
     // Scheda principale: ultimo documento, archivio chiuso o benvenuto
     const docs = Arch.documenti(), card = $("card-principale");
@@ -3674,7 +3675,7 @@
   addEventListener("resize", misuraTesta); setTimeout(misuraTesta, 0);
   $("r-qr").onclick = () => { if (attuale) mostraQr(attuale); };
   $("imp-privacy").onclick = mostraPrivacy;
-  $("imp-guida").onclick = () => { mostraHome(); setTimeout(() => apriGuida("inizio"), 250); };
+  $("imp-guida").onclick = () => { mostraHome(); setTimeout(() => apriGuida(GUIDA_INIZIO), 250); };
   $("imp-lingua").onclick = mostraLingue;
   $("imp-stranieri").onclick = mostraStranieri;
   $("vai-stranieri").onclick = mostraStranieri;
@@ -3754,9 +3755,10 @@
   // Guida con Nuvi, la nuvoletta (nuvi.js): visite guidate alle funzioni
   // =====================================================================
   const tab = t => '#nav [data-tab="' + t + '"]';
+  const GUIDA_INIZIO = "inizio2";
   const GUIDE = {
     // All'apertura: solo la pagina iniziale. Le altre funzioni si spiegano la prima volta che si aprono.
-    inizio: () => [
+    [GUIDA_INIZIO]: () => [
       { titolo: "Ciao, sono Nuvi!", testo: "Sono la nuvoletta di Cedolino Chiaro. Ora ti spiego questa pagina. Poi, la prima volta che apri una funzione, arrivo io a spiegartela.", bottone: "Fammi vedere" },
       { dove: "#scelta-tipo .scelta-tipo", titolo: "Cosa vuoi controllare?", testo: "Dimmi se ti interessa la busta paga, la pensione o entrambe: così ti mostro solo quello che ti serve." },
       { dove: "#card-principale", titolo: "Il tuo documento", testo: "Da qui aggiungi la busta paga o il cedolino della pensione: apri il PDF o fai una foto al foglio. Te lo spiego voce per voce, in parole semplici." },
@@ -3839,7 +3841,7 @@
     "Importa il cartellino": "importa-cartellino" };
   function guidaSchermata(id) {
     if (!window.Nuvi) return;
-    if (id === "home") { guidaPrimaVolta("inizio", () => schermata === "home"); return; }
+    if (id === "home") { guidaPrimaVolta(GUIDA_INIZIO, () => schermata === "home"); return; }
     if (id !== "pagina") { if (GUIDA_SCHERMATA[id]) guidaPrimaVolta(GUIDA_SCHERMATA[id], () => schermata === id); return; }
     const titolo = $("pagina-titolo").textContent.replace(/^[^\p{L}]+/u, "").replace(/ \(.*$/, "").trim();
     const nome = GUIDA_TITOLO[titolo];
