@@ -156,9 +156,9 @@ public sealed partial class DocumentsViewModel(
             Status = await export.SaveCsvAsync(report.ToCsv()) ? "Riepilogo CSV salvato." : "Esportazione annullata.";
     });
 
-    partial void OnSelectedMonthChanged(MonthChartRow? selected)
+    partial void OnSelectedMonthChanged(MonthChartRow? value)
     {
-        Comparison = selected is null ? "" : currentReport?.ComparePreviousMonth(selected.Month) is { } difference
+        Comparison = value is null ? "" : currentReport?.ComparePreviousMonth(value.Month) is { } difference
             ? $"Variazione rispetto al mese precedente: {difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}"
             : "Mese precedente non presente per questo tipo di documento.";
     }
