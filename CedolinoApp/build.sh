@@ -16,5 +16,12 @@ dalvik-exchange --dex --output=build/apk/classes.dex build/obj
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -F build/unsigned.apk
 (cd build/apk && aapt add ../unsigned.apk classes.dex)
 zipalign -f -p 4 build/unsigned.apk build/aligned.apk
-apksigner sign --ks "$KEYSTORE" --ks-key-alias "${ALIAS:-cedolinochiaro}" --out CedolinoChiaro.apk build/aligned.apk
+if [ ! -f "$KEYSTORE" ]; then
+  echo "Nessuna chiave ($KEYSTORE): APK compilata ma NON firmata in build/aligned.apk"
+  exit 0
+fi
+# Password da variabile d'ambiente (GitHub Actions) oppure chiesta a voce
+if [ -n "$KS_PASS" ]; then PASSARG="--ks-pass env:KS_PASS --key-pass env:KS_PASS"; else PASSARG=""; fi
+apksigner sign --ks "$KEYSTORE" --ks-key-alias "${ALIAS:-cedolinochiaro}" $PASSARG --out CedolinoChiaro.apk build/aligned.apk
+rm -f CedolinoChiaro.apk.idsig
 echo "Pronto: CedolinoChiaro.apk"
