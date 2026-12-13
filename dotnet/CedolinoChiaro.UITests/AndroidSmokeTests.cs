@@ -15,7 +15,7 @@ public sealed class AndroidSmokeTests
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
         await TapTextAsync("Simula lo stipendio");
-        await TapTextAsync("Esempio 32000");
+        await TapAsync(await WaitForNodeAsync("CurrentGross", "Retribuzione annua lorda attuale", "Esempio 32000"));
         await AdbAsync("shell", "input", "text", "32000");
         await AdbAsync("shell", "input", "keyevent", "4");
 
@@ -44,22 +44,33 @@ public sealed class AndroidSmokeTests
         Assert.Fail("Calculate button is missing from the simulator.");
     }
 
-    private static async Task TapTextAsync(string text) => await TapAsync(await WaitForTextAsync(text));
+    private static async Task TapTextAsync(string text) => await TapAsync(await WaitForNodeAsync(text));
 
-    private static async Task<XElement> WaitForTextAsync(string text)
+    private static Task<XElement> WaitForTextAsync(string text) => WaitForNodeAsync(text);
+
+    private static async Task<XElement> WaitForNodeAsync(params string[] labels)
     {
+        XDocument? tree = null;
         for (var attempt = 0; attempt < 12; attempt++)
         {
-            if (FindNode(await CaptureTreeAsync(), text) is { } node)
+            tree = await CaptureTreeAsync();
+            if (FindNode(tree, labels) is { } node)
                 return node;
             await Task.Delay(TimeSpan.FromMilliseconds(250));
         }
 
-        throw new Xunit.Sdk.XunitException($"Missing UI text: {text}");
+        var visible = tree?.Descendants("node").SelectMany(node =>
+            new[] { (string?)node.Attribute("text"), (string?)node.Attribute("content-desc"), (string?)node.Attribute("resource-id") })
+            .Where(value => !string.IsNullOrEmpty(value)).Distinct().Take(35) ?? [];
+        throw new Xunit.Sdk.XunitException(
+            $"Missing UI element: {string.Join(" or ", labels)}. Visible values: {string.Join(" | ", visible)}");
     }
 
-    private static XElement? FindNode(XDocument? tree, string text) => tree?.Descendants("node").FirstOrDefault(node =>
-        ((string?)node.Attribute("text"))?.Contains(text, StringComparison.Ordinal) == true);
+    private static XElement? FindNode(XDocument? tree, params string[] labels) => tree?.Descendants("node").FirstOrDefault(node =>
+        labels.Any(label =>
+            ((string?)node.Attribute("text"))?.Contains(label, StringComparison.Ordinal) == true ||
+            ((string?)node.Attribute("content-desc"))?.Contains(label, StringComparison.Ordinal) == true ||
+            ((string?)node.Attribute("resource-id"))?.EndsWith(label, StringComparison.Ordinal) == true));
 
     private static async Task<XDocument?> CaptureTreeAsync()
     {

@@ -4,7 +4,7 @@ public partial class HomePage : ContentPage
 {
     public HomePage() => InitializeComponent();
 
-    private async void OpenDocuments(object? sender, EventArgs args) => await Shell.Current.GoToAsync("//documenti");
-    private async void OpenSimulator(object? sender, EventArgs args) => await Shell.Current.GoToAsync("//simula");
-    private async void OpenGuide(object? sender, EventArgs args) => await Shell.Current.GoToAsync("//nuvi");
+    private void OpenDocuments(object? sender, EventArgs args) => App.ShowTab("documenti");
+    private void OpenSimulator(object? sender, EventArgs args) => App.ShowTab("simula");
+    private void OpenGuide(object? sender, EventArgs args) => App.ShowTab("nuvi");
 }

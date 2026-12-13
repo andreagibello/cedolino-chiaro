@@ -27,6 +27,13 @@ public partial class App : Microsoft.Maui.Controls.Application
         return new Window(shell);
     }
 
+    internal static void ShowTab(string route)
+    {
+        if (Shell.Current?.CurrentItem is { } tabBar &&
+            tabBar.Items.FirstOrDefault(tab => tab.Items.Any(page => page.Route == route)) is { } target)
+            tabBar.CurrentItem = target;
+    }
+
     private void AddTab<TPage>(TabBar tabs, string title, string route) where TPage : ContentPage
     {
         tabs.Items.Add(new ShellContent
