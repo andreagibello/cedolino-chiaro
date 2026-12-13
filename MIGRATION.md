@@ -10,7 +10,7 @@ La versione MAUI usa l’identificativo di anteprima `it.cedolino.spiegato.previ
 
 Il formato `CEDB1` usa AES-256-GCM e PBKDF2-SHA256. L’importazione conserva i dati JSON della busta, le voci e il diario nel payload cifrato, anche quando il contenuto è assente dall’interfaccia attuale. Ogni backup distinto resta separato. La ripetizione di un backup con lo stesso payload è idempotente. Il riepilogo include i soli documenti con periodo valido e netto esplicitamente dichiarato. Il file di origine rimane disponibile per un nuovo tentativo.
 
-La compatibilità dell’archivio interno `CED1`, le preferenze, la biometria precedente e i dati salvati localmente prima della funzione backup richiedono un aggiornamento in-place collaudato. La migrazione attuale agisce tramite backup esportato dall’utente. Il database SQLite contiene identificativi casuali, impronte HMAC e dati cifrati con AES-GCM. La chiave viene conservata tramite MAUI SecureStorage. Lo sblocco usa la protezione del dispositivo.
+Il lettore importa anche una copia disponibile dell’archivio interno `CED1` usando il PIN originale. Il test usa un archivio sintetico generato con la classe Java Cassaforte della 1.12. Il package di anteprima non ha accesso alla cartella privata della 1.12, quindi il percorso ordinario è il backup esportabile. Trasferimento automatico in-place, preferenze, profili e biometria precedente richiedono ancora un aggiornamento collaudato. Il database SQLite contiene identificativi casuali, impronte HMAC e dati cifrati con AES-GCM. La chiave viene conservata tramite MAUI SecureStorage. Lo sblocco usa la protezione del dispositivo.
 
 ## Sorgenti e verifiche
 
