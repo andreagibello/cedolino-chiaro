@@ -70,6 +70,8 @@ public sealed class ArchiveReports(IArchiveStore archive)
 
             var type = document.TryGetProperty("tipoDoc", out var kind) && kind.ValueKind == JsonValueKind.String
                 ? kind.GetString() : item.Name.Split('-')[0];
+            if (item.Name.All(char.IsAsciiDigit) && (type is null || type == item.Name))
+                type = "pensione";
             type = type switch
             {
                 "busta" => "Busta paga",

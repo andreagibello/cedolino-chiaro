@@ -39,6 +39,27 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
+    {
+        var path = Path.Combine(directory, "archive.sqlite3");
+        var store = new EncryptedArchiveStore(path, new TestKeys());
+        var importer = new ArchiveImport(new LegacyBackupReader(), store);
+        var fixture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "java-archive.base64");
+        using var source = new MemoryStream(Convert.FromBase64String(await File.ReadAllTextAsync(fixture)));
+
+        await Assert.ThrowsAsync<AuthenticationTagMismatchException>(() => importer.ImportAsync(source, "999999"));
+        source.Position = 0;
+        Assert.Equal(ArchiveImportStatus.Imported, await importer.ImportAsync(source, "127849"));
+
+        var archive = Assert.Single(await store.ListAsync(default));
+        Assert.Equal(1, archive.DiaryEntries);
+        var report = await new ArchiveReports(store).ReadAsync(archive.Id);
+        Assert.Equal(1001m, Assert.Single(report.Years).DeclaredNet);
+        Assert.Equal("Pensione", Assert.Single(report.Months).DocumentType);
+        Assert.DoesNotContain("Nota sintetica", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+    }
+
+    [Fact]
     public async Task ConcurrentDuplicateImportsProduceOneArchive()
     {
         var store = new EncryptedArchiveStore(Path.Combine(directory, "archive.sqlite3"), new TestKeys());

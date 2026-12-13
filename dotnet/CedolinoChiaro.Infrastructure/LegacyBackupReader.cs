@@ -1,11 +1,14 @@
 using CedolinoChiaro.Application;
+using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace CedolinoChiaro.Infrastructure;
 
 public sealed class LegacyBackupReader : ILegacyBackupReader
 {
     private static ReadOnlySpan<byte> Magic => "CEDB1"u8;
+    private static ReadOnlySpan<byte> ArchiveMagic => "CED1"u8;
     private const int SaltSize = 16;
     private const int NonceSize = 12;
     private const int TagSize = 16;
@@ -13,6 +16,9 @@ public sealed class LegacyBackupReader : ILegacyBackupReader
 
     public byte[] Decrypt(ReadOnlySpan<byte> backup, string password)
     {
+        if (backup.StartsWith(ArchiveMagic))
+            return DecryptJavaArchive(backup, password);
+
         if (backup.Length <= PayloadOffset + TagSize || backup.Length > ArchiveImport.MaximumBytes ||
             !backup.StartsWith(Magic))
             throw new InvalidDataException("Unsupported or truncated backup.");
@@ -38,4 +44,52 @@ public sealed class LegacyBackupReader : ILegacyBackupReader
             CryptographicOperations.ZeroMemory(key);
         }
     }
+
+    private static byte[] DecryptJavaArchive(ReadOnlySpan<byte> archive, string pin)
+    {
+        const int offset = 4 + sizeof(int) + SaltSize + NonceSize;
+        if (archive.Length <= offset + TagSize || archive.Length > ArchiveImport.MaximumBytes)
+            throw new InvalidDataException("Unsupported or truncated archive.");
+        if (pin.Length is < 4 or > 6 || !pin.All(char.IsAsciiDigit))
+            throw new AuthenticationTagMismatchException();
+
+        var iterations = BinaryPrimitives.ReadInt32BigEndian(archive[4..]);
+        if (iterations is < 10_000 or > 10_000_000)
+            throw new InvalidDataException("Unsupported archive work factor.");
+
+        var payload = new byte[archive.Length - offset - TagSize];
+        Span<byte> key = stackalloc byte[32];
+        try
+        {
+            // SHA-1 is required solely for reading the original Java PBKDF2 format.
+            Rfc2898DeriveBytes.Pbkdf2(pin, archive.Slice(8, SaltSize), key, iterations, HashAlgorithmName.SHA1);
+            using var aes = new AesGcm(key, TagSize);
+            aes.Decrypt(archive.Slice(8 + SaltSize, NonceSize), archive.Slice(offset, payload.Length),
+                archive[^TagSize..], payload, ArchiveMagic);
+
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("Unsupported archive content.");
+            using var buffer = new MemoryStream();
+            using (var json = new Utf8JsonWriter(buffer))
+            {
+                json.WriteStartObject();
+                json.WriteString("app", "il-mio-cedolino");
+                foreach (var field in document.RootElement.EnumerateObject())
+                    if (!field.NameEquals("app"))
+                        field.WriteTo(json);
+
+                json.WriteEndObject();
+            }
+
+            try { return buffer.ToArray(); }
+            finally { CryptographicOperations.ZeroMemory(buffer.GetBuffer()); }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(payload);
+            CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
 }

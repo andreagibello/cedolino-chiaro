@@ -36,10 +36,10 @@
             <Border>
                 <VerticalStackLayout Spacing="12">
                     <Label Style="{StaticResource Section}" Text="Backup della versione precedente" />
-                    <Entry Text="{Binding BackupPassword}" Placeholder="Password del backup" IsPassword="True"
+                    <Entry Text="{Binding BackupPassword}" Placeholder="Password del backup o PIN" IsPassword="True"
                            IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
-                           SemanticProperties.Description="Password del backup" />
-                    <Button Text="Scegli il file .cedolino" Command="{Binding ImportBackupCommand}" />
+                           SemanticProperties.Description="Password del backup o PIN" />
+                    <Button Text="Scegli il file dell’archivio" Command="{Binding ImportBackupCommand}" />
                 </VerticalStackLayout>
             </Border>
             <Border>
