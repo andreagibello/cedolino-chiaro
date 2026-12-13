@@ -24,6 +24,9 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string backupPassword = "";
     [ObservableProperty] private string previewText = "";
+    [ObservableProperty] private bool hasPreviewDetails;
+    [ObservableProperty] private bool showPreviewDetails;
+    [ObservableProperty] private IReadOnlyList<ReportRow> previewDetails = [];
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool canSavePreview;
     [ObservableProperty] private bool hasReport;
@@ -55,6 +58,12 @@ public sealed partial class DocumentsViewModel(
         }
 
         PreviewText = string.Join("\n\n", review.Documents.EnumerateArray().Select(DescribeDocument));
+        PreviewDetails = review.Documents.EnumerateArray().SelectMany(document =>
+            PayrollDetails.Read(document).Select(detail => new ReportRow(
+                document.GetProperty("periodo").GetString() + " · " + detail.Name,
+                detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian))))
+            .ToArray();
+        HasPreviewDetails = PreviewDetails.Count > 0;
         if (review.PagesWithoutText > 0)
             Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
         else if (review.OcrPages > 0)
@@ -158,6 +167,9 @@ public sealed partial class DocumentsViewModel(
     {
         review = null;
         PreviewText = "";
+        PreviewDetails = [];
+        HasPreviewDetails = false;
+        ShowPreviewDetails = false;
         CanSavePreview = false;
     }
 
@@ -206,6 +218,9 @@ public sealed partial class DocumentsViewModel(
         var mismatch = !document.GetProperty("quadraturaOk").GetBoolean()
             ? "\nLe voci lette e il netto indicato differiscono. Controlla il cedolino."
             : "";
-        return $"{type} · {period}\nNetto dichiarato {amount}{mismatch}";
+        var warnings = document.GetProperty("avvisi").EnumerateArray().Select(warning => warning.GetString())
+            .Where(warning => !string.IsNullOrWhiteSpace(warning)).ToArray();
+        var note = warnings.Length == 0 ? "" : "\n" + string.Join("\n", warnings);
+        return $"{type} · {period}\nNetto dichiarato {amount}{mismatch}{note}";
     }
 }
