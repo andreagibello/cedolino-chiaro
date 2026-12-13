@@ -1,0 +1,32 @@
+# Avanzamento al 13 dicembre 2026
+
+Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `499306679d3318c4583641ee1f0919d86d3d25fb`. Gli interventi sono incrementali. La cronologia remota contiene:
+
+| Commit | Intervento |
+| --- | --- |
+| `e86b571` | Importazione e archiviazione cifrata dei backup legacy |
+| `fb52b3f` | Lettura dei PDF, simulazione fiscale e report |
+| `191092d` | Schermate MAUI Android e collegamenti ai casi d’uso |
+| `84af2b7` | CI Android aggiunta in parallelo e preservata nella cronologia |
+| `372c598` | Avvio iOS e Windows, sblocco ed esportazione nativi, OCR Android |
+| `3a35417` | Ampliamento CI e test xUnit d’interfaccia Android |
+| `d19ff9e` | Selezione SDK .NET 10 e restore separato per piattaforma |
+| `cd5416a` | Dettaglio delle voci riconosciute, ferie, TFR e avvisi |
+| `aa11a3a` | Toolchain Android e Xcode allineate a WaveAir |
+| `c15fd0c` | Grafico e confronto del netto con il mese precedente |
+
+Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
+
+## Riferimenti fiscali
+
+La simulazione 2026 applica gli scaglioni al 23%, 33% e 43%. Contributi e addizionali sono stime configurabili. Il modello considera un solo reddito da lavoro dipendente per l’intero anno. La media su 12, 13 o 14 rate serve a confrontare offerte e non rappresenta la composizione delle singole mensilità.
+
+- [Legge 30 dicembre 2025, n. 199, art. 1 comma 3](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199)
+- [Legge 30 dicembre 2024, n. 207, art. 1 commi 2–7](https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticoloDefault/originario?atto.codiceRedazionale=24G00229&atto.dataPubblicazioneGazzetta=2024-12-31&atto.tipoProvvedimento=LEGGE)
+- [TUIR art. 13, detrazione per lavoro dipendente](https://def.finanze.it/DocTribFrontend/getAttoNormativoDetail.do?ACTION=getArticolo&codiceOrdinamento=0000000000000130000000000000000000000000000000000000000000000000000000000000000000000000000000000000&id=%7B31D694E8-4398-4030-873B-FEAF5A6647F9%7D)
+- [Agenzia delle Entrate, accesso alla dichiarazione precompilata](https://infoprecompilata.agenziaentrate.gov.it/portale/accedere-alla-dichiarazione)
+- [INPS, guida per consultare i cedolini della pensione](https://www.inps.it/docallegatiNP/Mig/InpsComunica/guide/Documents/guida_in_7_passi_per_pensionati.pdf)
+
+## Residuo
+
+I casi di migrazione completi, le dieci lingue, il calendario, il riconoscimento vocale, l’analisi approfondita del cedolino e la parità con l’app 1.12 restano aperti. Il dettaglio dei criteri per area è in [ROADMAP.md](ROADMAP.md).
