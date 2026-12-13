@@ -49,7 +49,7 @@ public sealed partial class SimulatorViewModel : ObservableObject
     }
 
     private static bool TryAmount(string text, decimal max, out decimal amount) =>
-        decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, Italian, out amount) && amount >= 0m && amount <= max;
+        decimal.TryParse(text?.Trim(), NumberStyles.AllowDecimalPoint, Italian, out amount) && amount >= 0m && amount <= max;
 
     private static string Money(decimal amount) => amount.ToString("C", Italian);
 }

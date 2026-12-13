@@ -17,8 +17,11 @@ public static class MauiProgram
             new EncryptedArchiveStore(archivePath, services.GetRequiredService<IArchiveKeyProvider>()));
         builder.Services.AddSingleton<ILegacyBackupReader, LegacyBackupReader>();
         builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
-        builder.Services.AddSingleton<IDeviceUnlock, AndroidDeviceUnlock>();
-        builder.Services.AddSingleton<IReportExport, AndroidReportExport>();
+#if ANDROID
+        builder.Services.AddSingleton<IPayrollImageReader, AndroidPayrollOcr>();
+#endif
+        builder.Services.AddSingleton<IDeviceUnlock, PlatformDeviceUnlock>();
+        builder.Services.AddSingleton<IReportExport, PlatformReportExport>();
         builder.Services.AddSingleton<ArchiveImport>();
         builder.Services.AddSingleton<ArchiveReports>();
         builder.Services.AddTransient<DocumentsViewModel>();

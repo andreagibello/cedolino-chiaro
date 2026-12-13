@@ -5,7 +5,7 @@ using UglyToad.PdfPig;
 
 namespace CedolinoChiaro.Infrastructure;
 
-public sealed class PdfPayrollReader : IPdfPayrollReader
+public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : IPdfPayrollReader
 {
     private const int MaximumBytes = 24 * 1024 * 1024;
     private const int MaximumPages = 48;
@@ -34,7 +34,7 @@ public sealed class PdfPayrollReader : IPdfPayrollReader
             cancellationToken).ConfigureAwait(false);
     }
 
-    private static PdfReview Read(byte[] data, CancellationToken cancellationToken)
+    private async Task<PdfReview> Read(byte[] data, CancellationToken cancellationToken)
     {
         using var pdf = PdfDocument.Open(data);
         if (pdf.NumberOfPages > MaximumPages)
@@ -42,6 +42,7 @@ public sealed class PdfPayrollReader : IPdfPayrollReader
 
         var textPages = new List<List<TextPiece>>();
         var pagesWithoutText = 0;
+        var ocrPages = 0;
         foreach (var page in pdf.GetPages())
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -50,6 +51,20 @@ public sealed class PdfPayrollReader : IPdfPayrollReader
 
             var pieces = GroupWords(page.GetWords().Select(word => new TextPiece(word.Text.Trim(),
                 word.BoundingBox.Left, word.Letters[0].StartBaseLine.Y, word.BoundingBox.Width)));
+            if (pieces.Count == 0 && imageReader is not null && GetScan(page) is { } encoded)
+            {
+                var text = await imageReader.RecognizeAsync(encoded, cancellationToken).ConfigureAwait(false);
+                if (text is { Width: > 0, Height: > 0 } && text.Words.Count <= MaximumLettersPerPage)
+                {
+                    var scale = page.Width / text.Width;
+                    pieces = GroupWords(text.Words.Select(word =>
+                        new TextPiece(word.Text, word.Left * scale, page.Height - word.Bottom * scale,
+                            (word.Right - word.Left) * scale)));
+                    if (pieces.Count > 0)
+                        ocrPages++;
+                }
+            }
+
             if (pieces.Count == 0)
                 pagesWithoutText++;
             else
@@ -60,18 +75,60 @@ public sealed class PdfPayrollReader : IPdfPayrollReader
         var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(8))
             .LimitMemory(96_000_000).CancellationToken(cancellationToken));
         engine.Execute(Motor.Value);
-        engine.SetValue("payrollPagesJson", JsonSerializer.Serialize(textPages));
+        engine.SetValue("payrollPagesJson", SerializePieces(textPages));
         engine.SetValue("payrollKnowledgeJson", Knowledge.Value);
+        engine.SetValue("includesOcr", ocrPages > 0);
         var result = engine.Evaluate("""
             Motore.usaConoscenze(JSON.parse(payrollKnowledgeJson));
             const pages = JSON.parse(payrollPagesJson)
                 .filter(p => !Motore.eCartellino(Motore.righeDaPezzi(p)));
-            JSON.stringify(Motore.leggiPacchetto(pages, {})
+            JSON.stringify(Motore.leggiPacchetto(pages, { daFoto: includesOcr })
                 .filter(d => d.nettoDichiarato != null ||
                     d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta")));
             """).AsString();
         using var json = JsonDocument.Parse(result);
-        return new PdfReview(json.RootElement.Clone(), pagesWithoutText, pdf.NumberOfPages);
+        return new PdfReview(json.RootElement.Clone(), pagesWithoutText, pdf.NumberOfPages, ocrPages);
+    }
+
+    private static string SerializePieces(List<List<TextPiece>> pages)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartArray();
+            foreach (var page in pages)
+            {
+                writer.WriteStartArray();
+                foreach (var piece in page)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("s", piece.s);
+                    writer.WriteNumber("x", piece.x);
+                    writer.WriteNumber("y", piece.y);
+                    writer.WriteNumber("w", piece.w);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+            }
+            writer.WriteEndArray();
+        }
+        return System.Text.Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+    }
+
+    private static byte[]? GetScan(UglyToad.PdfPig.Content.Page page)
+    {
+        // A single large embedded scan can be read locally without writing a temporary PDF.
+        var image = page.GetImages().Where(image =>
+                image.BoundingBox.Width * image.BoundingBox.Height >= page.Width * page.Height * .70 &&
+                (long)image.WidthInSamples * image.HeightInSamples <= 20_000_000)
+            .MaxBy(image => image.BoundingBox.Width * image.BoundingBox.Height);
+        if (image is null)
+            return null;
+
+        var raw = image.RawBytes;
+        if (raw.Length >= 3 && raw[0] == 0xff && raw[1] == 0xd8 && raw[2] == 0xff)
+            return raw.ToArray();
+        return image.TryGetPng(out var png) ? png : null;
     }
 
     private static List<TextPiece> GroupWords(IEnumerable<TextPiece> words)

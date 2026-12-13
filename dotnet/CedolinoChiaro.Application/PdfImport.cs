@@ -7,7 +7,7 @@ public interface IPdfPayrollReader
     Task<PdfReview> ReadAsync(Stream source, CancellationToken cancellationToken);
 }
 
-public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int TotalPages)
+public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int TotalPages, int OcrPages = 0)
 {
     public int RecognizedCount => Documents.GetArrayLength();
 
@@ -34,11 +34,21 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
             saved.Add(id, document);
         }
 
-        return JsonSerializer.SerializeToUtf8Bytes(new
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
         {
-            app = "il-mio-cedolino",
-            versione = 1,
-            cedolini = saved
-        });
+            writer.WriteStartObject();
+            writer.WriteString("app", "il-mio-cedolino");
+            writer.WriteNumber("versione", 1);
+            writer.WriteStartObject("cedolini");
+            foreach (var (id, document) in saved)
+            {
+                writer.WritePropertyName(id);
+                document.WriteTo(writer);
+            }
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+        }
+        return buffer.ToArray();
     }
 }

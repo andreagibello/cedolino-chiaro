@@ -4,13 +4,13 @@ using CedolinoChiaro.App.Services;
 
 namespace CedolinoChiaro.App;
 
-public sealed class AndroidDeviceUnlock : IDeviceUnlock
+public sealed class PlatformDeviceUnlock : IDeviceUnlock
 {
     public async Task<bool> ConfirmAsync()
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(30))
-            return false;
         var activity = Platform.CurrentActivity;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+            return activity is MainActivity main && await main.ConfirmDeviceCredentialAsync();
         if (activity?.MainExecutor is not { } executor)
             return false;
 

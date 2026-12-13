@@ -57,6 +57,8 @@ public sealed partial class DocumentsViewModel(
         PreviewText = string.Join("\n\n", review.Documents.EnumerateArray().Select(DescribeDocument));
         if (review.PagesWithoutText > 0)
             Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
+        else if (review.OcrPages > 0)
+            Status = "Testo ricavato da scansione. Confronta gli importi con il PDF prima di salvare.";
         CanSavePreview = review.PagesWithoutText == 0 && review.Documents.EnumerateArray().All(
             d => d.GetProperty("chiave").ValueKind == JsonValueKind.Number &&
                 d.GetProperty("nettoDichiarato").ValueKind == JsonValueKind.Number);

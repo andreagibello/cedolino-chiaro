@@ -9,7 +9,9 @@ namespace CedolinoChiaro.App;
 public sealed class MainActivity : MauiAppCompatActivity
 {
     private const int CreateCsvRequestCode = 701;
+    private const int ConfirmCredentialRequestCode = 702;
     private TaskCompletionSource<Android.Net.Uri?>? pendingCsv;
+    private TaskCompletionSource<bool>? pendingCredential;
 
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
@@ -46,16 +48,43 @@ public sealed class MainActivity : MauiAppCompatActivity
         }
     }
 
+    [System.Runtime.Versioning.UnsupportedOSPlatform("android30.0")]
+    public async Task<bool> ConfirmDeviceCredentialAsync()
+    {
+        if (pendingCredential is not null ||
+            GetSystemService(KeyguardService) is not KeyguardManager { IsDeviceSecure: true } keyguard)
+            return false;
+
+#pragma warning disable CA1422 // Device credential fallback on Android 10; the unified prompt requires API 30.
+        using var intent = keyguard.CreateConfirmDeviceCredentialIntent("Cedolino Chiaro", "Apri l’archivio");
+#pragma warning restore CA1422
+        if (intent is null)
+            return false;
+        pendingCredential = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            StartActivityForResult(intent, ConfirmCredentialRequestCode);
+            return await pendingCredential.Task;
+        }
+        finally
+        {
+            pendingCredential = null;
+        }
+    }
+
     protected override void OnActivityResult(int requestCode, Result resultCode, Android.Content.Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode == CreateCsvRequestCode)
             pendingCsv?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
+        else if (requestCode == ConfirmCredentialRequestCode)
+            pendingCredential?.TrySetResult(resultCode == Result.Ok);
     }
 
     protected override void OnDestroy()
     {
         pendingCsv?.TrySetCanceled();
+        pendingCredential?.TrySetResult(false);
         base.OnDestroy();
     }
 }
