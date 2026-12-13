@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels"
+             x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
+            <Label Style="{StaticResource Title}" Text="Documenti" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding Status}" AutomationId="DocumentsStatus" />
+            <Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" Text="Cedolino PDF" />
+                    <Button Text="Scegli un PDF" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
+                    <Label Text="{Binding PreviewText}" />
+                    <Button Text="Salva nell’archivio" IsVisible="{Binding CanSavePreview}" Command="{Binding SavePreviewCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" Text="Backup della versione precedente" />
+                    <Entry Text="{Binding BackupPassword}" Placeholder="Password del backup" IsPassword="True"
+                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                           SemanticProperties.Description="Password del backup" />
+                    <Button Text="Scegli il file .cedolino" Command="{Binding ImportBackupCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" Text="Archivio protetto" />
+                    <Button Text="Apri l’archivio" Command="{Binding OpenArchiveCommand}" />
+                    <Picker Title="Scegli un archivio" ItemsSource="{Binding Archives}"
+                            SelectedItem="{Binding SelectedArchive}"
+                            ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchiveRow}" />
+                    <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
+                    <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">
+                        <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AnnualRows}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReportRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <Label Text="{Binding Label}" />
+                                        <Label Grid.Column="1" Text="{Binding Value}" FontAttributes="Bold" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReportRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                                        <Label Grid.Column="1" Text="{Binding Value}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Text="Esporta CSV" Command="{Binding ExportReportCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels" x:DataType="vm:SimulatorViewModel"
+             x:Class="CedolinoChiaro.App.Views.SimulatorPage" Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
+            <Label Style="{StaticResource Title}" Text="Simula lo stipendio" />
+            <Label Style="{StaticResource Muted}" Text="Stima per il 2026 con un solo reddito da lavoro dipendente per l’intero anno. La media può differire dalla singola busta paga." />
+            <Border>
+                <VerticalStackLayout Spacing="10">
+                    <Label Style="{StaticResource Section}" Text="Stipendio attuale" />
+                    <Label Text="Retribuzione annua lorda (euro)" />
+                    <Entry Text="{Binding CurrentGross}" Keyboard="Numeric" AutomationId="CurrentGross"
+                           Placeholder="Esempio 32000" SemanticProperties.Description="Retribuzione annua lorda attuale" />
+                    <Label Text="Mensilità" />
+                    <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding CurrentPayments}"
+                            SemanticProperties.Description="Mensilità attuali" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="10">
+                    <Label Style="{StaticResource Section}" Text="Nuova offerta" />
+                    <Label Text="Retribuzione annua lorda facoltativa (euro)" />
+                    <Entry Text="{Binding OfferGross}" Keyboard="Numeric" AutomationId="OfferGross"
+                           Placeholder="Esempio 36000" SemanticProperties.Description="Retribuzione annua lorda dell’offerta" />
+                    <Label Text="Mensilità dell’offerta" />
+                    <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding OfferPayments}"
+                            SemanticProperties.Description="Mensilità dell’offerta" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Modalità avanzata" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="Modalità avanzata" />
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
+                        <Label Text="Contributi dipendente (%)" />
+                        <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="Contributi dipendente in percentuale" />
+                        <Label Text="Addizionali regionali e comunali stimate (%)" />
+                        <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="Addizionali stimate in percentuale" />
+                    </VerticalStackLayout>
+                    <Button Text="Calcola la stima" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
+                    <Label Text="{Binding Result}" AutomationId="SalaryEstimateResult" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

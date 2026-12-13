@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18" HorizontalOptions="Fill" MaximumWidthRequest="760">
+            <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />
+            <Border BackgroundColor="{AppThemeBinding Light=#105F54, Dark=#214D46}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" TextColor="White" Text="Leggi il tuo cedolino" />
+                    <Label TextColor="White" Text="Apri un PDF e verifica periodo, netto e quadratura delle voci." />
+                    <Button Text="Apri documenti" Clicked="OpenDocuments" BackgroundColor="#CDFAEE" TextColor="#112A2A" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" Text="Quanto cambia il netto?" />
+                    <Label Style="{StaticResource Muted}" Text="Confronta la tua RAL con una nuova offerta." />
+                    <Button Text="Simula lo stipendio" Clicked="OpenSimulator" />
+                </VerticalStackLayout>
+            </Border>
+            <Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource Section}" Text="Ti aiuta Nuvi" />
+                    <Label Style="{StaticResource Muted}" Text="Scopri come leggere gli importi e recuperare l’archivio della versione precedente." />
+                    <Button Text="Apri la guida" Clicked="OpenGuide" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

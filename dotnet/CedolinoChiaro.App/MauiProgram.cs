@@ -1,0 +1,32 @@
+using CedolinoChiaro.App.Services;
+using CedolinoChiaro.App.ViewModels;
+using CedolinoChiaro.App.Views;
+using CedolinoChiaro.Application;
+using CedolinoChiaro.Infrastructure;
+
+namespace CedolinoChiaro.App;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder().UseMauiApp<App>();
+        var archivePath = Path.Combine(FileSystem.AppDataDirectory, "archives.sqlite3");
+        builder.Services.AddSingleton<IArchiveKeyProvider>(_ => new DeviceArchiveKey(archivePath));
+        builder.Services.AddSingleton<IArchiveStore>(services =>
+            new EncryptedArchiveStore(archivePath, services.GetRequiredService<IArchiveKeyProvider>()));
+        builder.Services.AddSingleton<ILegacyBackupReader, LegacyBackupReader>();
+        builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
+        builder.Services.AddSingleton<IDeviceUnlock, AndroidDeviceUnlock>();
+        builder.Services.AddSingleton<IReportExport, AndroidReportExport>();
+        builder.Services.AddSingleton<ArchiveImport>();
+        builder.Services.AddSingleton<ArchiveReports>();
+        builder.Services.AddTransient<DocumentsViewModel>();
+        builder.Services.AddTransient<SimulatorViewModel>();
+        builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<DocumentsPage>();
+        builder.Services.AddTransient<SimulatorPage>();
+        builder.Services.AddTransient<GuidePage>();
+        return builder.Build();
+    }
+}
