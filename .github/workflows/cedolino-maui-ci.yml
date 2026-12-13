@@ -57,15 +57,15 @@ jobs:
       - name: Install MAUI workload
         run: dotnet workload install maui-android
       - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - run: dotnet restore dotnet/CedolinoChiaro.App
       - run: dotnet list dotnet/CedolinoChiaro.App package --vulnerable --include-transitive --format json > audit-app.json
       - run: jq -e '[.projects[] | (.frameworks // [])[] | (.topLevelPackages // [])[], (.transitivePackages // [])[]] | all(.vulnerabilities | length == 0)' audit-app.json
       - name: Verify the Android release build
         run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Release -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-arm64
       - name: Build a local emulator package
-        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Debug -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-x64
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Debug -m:1 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-x64
       - name: Enable the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -85,10 +85,12 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - run: echo "DOTNET_INSTALL_DIR=$RUNNER_TEMP/cedolino-dotnet-ios" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
-      - run: dotnet workload install maui-ios
+          dotnet-version: '10.0.401'
+      - run: sudo xcode-select --switch /Applications/Xcode_26.6.app
+      - run: dotnet workload install maui-ios --version 10.0.401
       - name: Compile the iOS app for the simulator
         run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64 -p:CedolinoTargetFramework=net10.0-ios -p:EnableCodeSigning=false
 
