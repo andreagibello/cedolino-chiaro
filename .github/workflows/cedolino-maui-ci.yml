@@ -1,35 +1,50 @@
 name: Cedolino MAUI CI
+
 on:
   push:
     branches: [feature/cedolino-2.0]
-    paths: ['dotnet/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
+    paths: ['dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
+  pull_request:
+    branches: [feature/cedolino-2.0]
+    paths: ['dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
+
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: cedolino-maui-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  tests:
-    if: github.ref == 'refs/heads/feature/cedolino-2.0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  portable:
+    if: github.ref == 'refs/heads/feature/cedolino-2.0' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet test dotnet/CedolinoChiaro.Tests/CedolinoChiaro.Tests.csproj --configuration Release --logger trx --results-directory "${{ runner.temp }}/test-results"
+      - run: dotnet test dotnet/CedolinoChiaro.Tests -c Release -warnaserror --logger trx --results-directory "${{ runner.temp }}/test-results"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cedolino-test-results
           path: ${{ runner.temp }}/test-results/*.trx
           if-no-files-found: ignore
-  android-build:
-    if: github.ref == 'refs/heads/feature/cedolino-2.0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+      - run: dotnet list dotnet/CedolinoChiaro.Tests package --vulnerable --include-transitive --format json > audit.json
+      - run: jq -e '[.projects[] | (.frameworks // [])[] | (.topLevelPackages // [])[], (.transitivePackages // [])[]] | all(.vulnerabilities | length == 0)' audit.json
+      - run: python3 valida.py
+        working-directory: CedolinoApp/traduzioni
+      - run: |
+          for script in CedolinoApp/assets/{app,motore,lingua,nuvi}.js; do
+            node --check "$script" || exit
+          done
+
+  android:
+    if: github.ref == 'refs/heads/feature/cedolino-2.0' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -37,7 +52,53 @@ jobs:
           dotnet-version: '10.0.x'
       - uses: actions/setup-java@v4
         with:
-          distribution: microsoft
-          java-version: '17'
-      - run: dotnet workload restore dotnet/CedolinoChiaro.App/CedolinoChiaro.App.csproj
-      - run: dotnet build dotnet/CedolinoChiaro.App/CedolinoChiaro.App.csproj --configuration Debug
+          distribution: temurin
+          java-version: '21'
+      - name: Install MAUI workload
+        run: dotnet workload install maui-android
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - run: dotnet restore dotnet/CedolinoChiaro.App
+      - run: dotnet list dotnet/CedolinoChiaro.App package --vulnerable --include-transitive --format json > audit-app.json
+      - run: jq -e '[.projects[] | (.frameworks // [])[] | (.topLevelPackages // [])[], (.transitivePackages // [])[]] | all(.vulnerabilities | length == 0)' audit-app.json
+      - name: Verify the Android release build
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Release -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-arm64
+      - name: Build a local emulator package
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Debug -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-x64
+      - name: Enable the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r dotnet/CedolinoChiaro.App/bin/Debug/net10.0-android/android-x64/it.cedolino.spiegato.preview-Signed.apk
+            dotnet test dotnet/CedolinoChiaro.UITests -c Release
+
+  apple:
+    if: github.ref == 'refs/heads/feature/cedolino-2.0' || github.event_name == 'pull_request'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet workload install maui-ios
+      - name: Compile the iOS app for the simulator
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:EnableCodeSigning=false
+
+  windows:
+    if: github.ref == 'refs/heads/feature/cedolino-2.0' || github.event_name == 'pull_request'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet workload install maui-windows
+      - name: Compile the WinUI app
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-windows10.0.22621.0 -c Release -p:TargetFrameworks=net10.0-windows10.0.22621.0 -p:RuntimeIdentifier=win-x64

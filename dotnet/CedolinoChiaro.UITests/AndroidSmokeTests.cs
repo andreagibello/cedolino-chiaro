@@ -1,0 +1,121 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Xml.Linq;
+using Xunit;
+
+namespace CedolinoChiaro.UITests;
+
+public sealed class AndroidSmokeTests
+{
+    private const string Package = "it.cedolino.spiegato.preview";
+
+    [Fact]
+    public async Task DashboardNavigatesToSimulatorAndCalculatesNetSalary()
+    {
+        await AdbAsync("shell", "am", "force-stop", Package);
+        await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
+        await TapTextAsync("Simula lo stipendio");
+        await TapTextAsync("Esempio 32000");
+        await AdbAsync("shell", "input", "text", "32000");
+        await AdbAsync("shell", "input", "keyevent", "4");
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            var tree = await CaptureTreeAsync();
+            if (FindNode(tree, "Calcola la stima") is { } calculate)
+            {
+                await TapAsync(calculate);
+                await WaitForTextAsync("Netto annuo stimato");
+                return;
+            }
+
+            var root = tree?.Descendants("node").FirstOrDefault();
+            if (root is not null)
+            {
+                var bounds = ParseBounds(root);
+                var x = ((bounds[0] + bounds[2]) / 2).ToString(CultureInfo.InvariantCulture);
+                var top = bounds[1] + (bounds[3] - bounds[1]) / 4;
+                var bottom = bounds[3] - (bounds[3] - bounds[1]) / 4;
+                await AdbAsync("shell", "input", "swipe", x, bottom.ToString(CultureInfo.InvariantCulture),
+                    x, top.ToString(CultureInfo.InvariantCulture), "350");
+            }
+        }
+
+        Assert.Fail("Calculate button is missing from the simulator.");
+    }
+
+    private static async Task TapTextAsync(string text) => await TapAsync(await WaitForTextAsync(text));
+
+    private static async Task<XElement> WaitForTextAsync(string text)
+    {
+        for (var attempt = 0; attempt < 12; attempt++)
+        {
+            if (FindNode(await CaptureTreeAsync(), text) is { } node)
+                return node;
+            await Task.Delay(TimeSpan.FromMilliseconds(250));
+        }
+
+        throw new Xunit.Sdk.XunitException($"Missing UI text: {text}");
+    }
+
+    private static XElement? FindNode(XDocument? tree, string text) => tree?.Descendants("node").FirstOrDefault(node =>
+        ((string?)node.Attribute("text"))?.Contains(text, StringComparison.Ordinal) == true);
+
+    private static async Task<XDocument?> CaptureTreeAsync()
+    {
+        try
+        {
+            await AdbAsync("shell", "uiautomator", "dump", "/sdcard/cedolino-uitest.xml");
+            var content = await AdbAsync("shell", "cat", "/sdcard/cedolino-uitest.xml");
+            return XDocument.Parse(content);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static async Task TapAsync(XElement node)
+    {
+        var bounds = ParseBounds(node);
+        await AdbAsync("shell", "input", "tap",
+            ((bounds[0] + bounds[2]) / 2).ToString(CultureInfo.InvariantCulture),
+            ((bounds[1] + bounds[3]) / 2).ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static int[] ParseBounds(XElement node) => ((string?)node.Attribute("bounds") ?? "")
+        .Split(['[', ']', ','], StringSplitOptions.RemoveEmptyEntries)
+        .Select(part => int.Parse(part, CultureInfo.InvariantCulture)).ToArray();
+
+    private static async Task<string> AdbAsync(params string[] args)
+    {
+        var startInfo = new ProcessStartInfo("adb")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false
+        };
+        foreach (var argument in args)
+            startInfo.ArgumentList.Add(argument);
+
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("ADB is unavailable.");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        var stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
+        var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+            throw;
+        }
+
+        var error = await stderr;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"ADB command failed with {process.ExitCode}: {error}");
+        return await stdout;
+    }
+}
