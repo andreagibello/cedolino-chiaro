@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="Jint" Version="4.18.2" />
+    <EmbeddedResource Include="../../CedolinoApp/assets/motore.js" LogicalName="cedolino.motore.js" />
+    <EmbeddedResource Include="../../CedolinoApp/conoscenze.json" LogicalName="cedolino.conoscenze.json" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
     <ProjectReference Include="../CedolinoChiaro.Application/CedolinoChiaro.Application.csproj" />
   </ItemGroup>

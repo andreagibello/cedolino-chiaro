@@ -1,0 +1,119 @@
+using CedolinoChiaro.Application;
+using Jint;
+using System.Text.Json;
+using UglyToad.PdfPig;
+
+namespace CedolinoChiaro.Infrastructure;
+
+public sealed class PdfPayrollReader : IPdfPayrollReader
+{
+    private const int MaximumBytes = 24 * 1024 * 1024;
+    private const int MaximumPages = 48;
+    private const int MaximumLettersPerPage = 25_000;
+    private static readonly Lazy<string> Motor = new(() => ReadResource("cedolino.motore.js"));
+    private static readonly Lazy<string> Knowledge = new(() => ReadResource("cedolino.conoscenze.json"));
+
+    public async Task<PdfReview> ReadAsync(Stream source, CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        while (true)
+        {
+            var count = await source.ReadAsync(chunk, cancellationToken).ConfigureAwait(false);
+            if (count == 0)
+                break;
+            if (buffer.Length + count > MaximumBytes)
+                throw new InvalidDataException("PDF size exceeds the import limit.");
+            buffer.Write(chunk, 0, count);
+        }
+
+        if (!buffer.GetBuffer().AsSpan(0, (int)buffer.Length).StartsWith("%PDF-"u8))
+            throw new InvalidDataException("Unsupported PDF header.");
+
+        return await Task.Run(() => Read(buffer.ToArray(), cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private static PdfReview Read(byte[] data, CancellationToken cancellationToken)
+    {
+        using var pdf = PdfDocument.Open(data);
+        if (pdf.NumberOfPages > MaximumPages)
+            throw new InvalidDataException("PDF page count exceeds the import limit.");
+
+        var textPages = new List<List<TextPiece>>();
+        var pagesWithoutText = 0;
+        foreach (var page in pdf.GetPages())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (page.Letters.Count > MaximumLettersPerPage)
+                throw new InvalidDataException("PDF text exceeds the import limit.");
+
+            var pieces = GroupWords(page.GetWords().Select(word => new TextPiece(word.Text.Trim(),
+                word.BoundingBox.Left, word.Letters[0].StartBaseLine.Y, word.BoundingBox.Width)));
+            if (pieces.Count == 0)
+                pagesWithoutText++;
+            else
+                textPages.Add(pieces);
+        }
+
+        // Only existing bundled code executes. Text and knowledge enter as JSON strings.
+        var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(8))
+            .LimitMemory(96_000_000).CancellationToken(cancellationToken));
+        engine.Execute(Motor.Value);
+        engine.SetValue("payrollPagesJson", JsonSerializer.Serialize(textPages));
+        engine.SetValue("payrollKnowledgeJson", Knowledge.Value);
+        var result = engine.Evaluate("""
+            Motore.usaConoscenze(JSON.parse(payrollKnowledgeJson));
+            const pages = JSON.parse(payrollPagesJson)
+                .filter(p => !Motore.eCartellino(Motore.righeDaPezzi(p)));
+            JSON.stringify(Motore.leggiPacchetto(pages, {})
+                .filter(d => d.nettoDichiarato != null ||
+                    d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta")));
+            """).AsString();
+        using var json = JsonDocument.Parse(result);
+        return new PdfReview(json.RootElement.Clone(), pagesWithoutText, pdf.NumberOfPages);
+    }
+
+    private static List<TextPiece> GroupWords(IEnumerable<TextPiece> words)
+    {
+        var lines = new List<List<TextPiece>>();
+        foreach (var word in words.Where(w => w.s.Length > 0).OrderByDescending(w => w.y))
+        {
+            if (lines.Count == 0 || lines[^1][0].y - word.y > 1.25)
+                lines.Add([]);
+            lines[^1].Add(word);
+        }
+
+        var pieces = new List<TextPiece>();
+        foreach (var line in lines)
+        {
+            TextPiece? current = null;
+            foreach (var word in line.OrderBy(w => w.x))
+            {
+                if (current is not null && word.x - (current.x + current.w) is >= -0.5 and <= 3.2)
+                {
+                    current = current with { s = current.s + " " + word.s, w = word.x + word.w - current.x };
+                    continue;
+                }
+
+                if (current is not null)
+                    pieces.Add(current);
+                current = word;
+            }
+
+            if (current is not null)
+                pieces.Add(current);
+        }
+        return pieces;
+    }
+
+    private static string ReadResource(string name)
+    {
+        using var stream = typeof(PdfPayrollReader).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException("Required payroll resource is missing.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private sealed record TextPiece(string s, double x, double y, double w);
+}
