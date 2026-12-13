@@ -1,0 +1,32 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def pin(pg, cifre):
+    for c in cifre: await pg.click(f"#tastierino button:text-is('{c}')")
+    await pg.click("#tastierino button.ok")
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={"width":390,"height":844},device_scale_factor=2, locale="it-IT")
+        pg=await ctx.new_page(); log=[]; pg.on("pageerror",lambda e:log.append(str(e))); pg.on("dialog",lambda d:asyncio.ensure_future(d.accept()))
+        await pg.goto("http://127.0.0.1:8765/index.html"); await pg.add_style_tag(content=".toast{display:none!important}")
+        await pg.click("#scelta-tipo [data-t=lavoratore]")
+        await pg.set_input_files("#file","/tmp/busta-nov2025.pdf"); await pg.wait_for_selector("#risultato:not(.nascosto)")
+        await pg.click("#p-crea"); await pin(pg,"1234"); await pin(pg,"1234"); await pg.wait_for_timeout(500)
+        await pg.click("#nav button[data-tab=home]"); await pg.wait_for_timeout(300)
+        await pg.locator("#servizi .riga", has_text="Cosa succede se").click(); await pg.wait_for_timeout(300)
+        print("straord:", (await pg.inner_text(".sim-esito")).replace("\n"," | "))
+        await pg.screenshot(path="/tmp/s1.png")
+        await pg.click(".passo-btn[data-d='1']"); await pg.click(".passo-btn[data-d='1']")
+        print("+2 ore:", (await pg.inner_text(".sim-esito")).replace("\n"," | "))
+        await pg.click("#sim-tipo [data-v=aumento]"); print("aumento:", (await pg.inner_text(".sim-esito")).replace("\n"," | "))
+        await pg.click("#sim-tipo [data-v=parttime]"); print("pt:", (await pg.inner_text(".sim-esito")).replace("\n"," | "))
+        await pg.evaluate("scrollTo(0,500)"); await pg.screenshot(path="/tmp/s2.png")
+        await pg.click("#su-indietro"); await pg.wait_for_timeout(300)
+        print("indietro → home?", await pg.is_visible("#home"))
+        await pg.click("#nav button[data-tab=documenti]"); await pg.click("#archivio .riga >> nth=0"); await pg.wait_for_timeout(300)
+        await pg.click("#su-indietro"); await pg.wait_for_timeout(300); print("documento → documenti?", await pg.is_visible("#documenti"))
+        await pg.click("#nav button[data-tab=home]"); await pg.click("#vai-domande"); await pg.wait_for_timeout(200); await pg.click("#su-indietro"); await pg.wait_for_timeout(200)
+        print("domande → home?", await pg.is_visible("#home"))
+        await pg.click("#nav button[data-tab=impostazioni]"); await pg.click("#imp-scudo"); await pg.evaluate("indietro()"); await pg.wait_for_timeout(200)
+        print("scudo → altro?", await pg.is_visible("#impostazioni"))
+        print(log); await b.close()
+asyncio.run(main())
