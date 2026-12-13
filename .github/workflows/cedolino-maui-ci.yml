@@ -3,10 +3,10 @@ name: Cedolino MAUI CI
 on:
   push:
     branches: [feature/cedolino-2.0]
-    paths: ['dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
+    paths: ['global.json', 'dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
   pull_request:
     branches: [feature/cedolino-2.0]
-    paths: ['dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
+    paths: ['global.json', 'dotnet/**', 'CedolinoApp/**', 'test/pdf/**', '.github/workflows/cedolino-maui-ci.yml']
 
   workflow_dispatch:
 
@@ -56,6 +56,7 @@ jobs:
           java-version: '21'
       - name: Install MAUI workload
         run: dotnet workload install maui-android
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK 36
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - run: dotnet restore dotnet/CedolinoChiaro.App
@@ -89,7 +90,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet workload install maui-ios
       - name: Compile the iOS app for the simulator
-        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:EnableCodeSigning=false
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64 -p:CedolinoTargetFramework=net10.0-ios -p:EnableCodeSigning=false
 
   windows:
     if: github.ref == 'refs/heads/feature/cedolino-2.0' || github.event_name == 'pull_request'
@@ -101,4 +102,4 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet workload install maui-windows
       - name: Compile the WinUI app
-        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-windows10.0.22621.0 -c Release -p:TargetFrameworks=net10.0-windows10.0.22621.0 -p:RuntimeIdentifier=win-x64
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-windows10.0.22621.0 -c Release -p:CedolinoTargetFramework=net10.0-windows10.0.22621.0 -p:RuntimeIdentifier=win-x64
