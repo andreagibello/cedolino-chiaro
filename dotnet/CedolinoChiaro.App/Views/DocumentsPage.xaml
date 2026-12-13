@@ -62,12 +62,18 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="8">
+                        <Picker Title="Confronta un mese" ItemsSource="{Binding MonthlyRows}"
+                                SelectedItem="{Binding SelectedMonth}" ItemDisplayBinding="{Binding Label, x:DataType=vm:MonthChartRow}" />
+                        <Label Text="{Binding Comparison}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="10">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ReportRow">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <DataTemplate x:DataType="vm:MonthChartRow">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
                                         <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
-                                        <Label Grid.Column="1" Text="{Binding Value}" />
+                                        <Label Grid.Column="1" Text="{Binding Amount}" />
+                                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding Share}"
+                                                     ProgressColor="{AppThemeBinding Light={StaticResource Brand}, Dark={StaticResource BrandLight}}"
+                                                     AutomationProperties.IsInAccessibleTree="False" />
                                     </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>

@@ -12,6 +12,7 @@ namespace CedolinoChiaro.App.ViewModels;
 
 public sealed record ArchiveRow(Guid Id, string Title, string Detail);
 public sealed record ReportRow(string Label, string Value);
+public sealed record MonthChartRow(string Label, string Amount, double Share, MonthlyNet Month);
 
 public sealed partial class DocumentsViewModel(
     ArchiveImport import, IArchiveStore store, ArchiveReports reports, IPdfPayrollReader pdf,
@@ -32,7 +33,9 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private bool hasReport;
     [ObservableProperty] private ArchiveRow? selectedArchive;
     [ObservableProperty] private IReadOnlyList<ArchiveRow> archives = [];
-    [ObservableProperty] private IReadOnlyList<ReportRow> monthlyRows = [];
+    [ObservableProperty] private IReadOnlyList<MonthChartRow> monthlyRows = [];
+    [ObservableProperty] private MonthChartRow? selectedMonth;
+    [ObservableProperty] private string comparison = "";
     [ObservableProperty] private IReadOnlyList<ReportRow> annualRows = [];
 
     [RelayCommand]
@@ -133,9 +136,12 @@ public sealed partial class DocumentsViewModel(
             return;
 
         currentReport = await reports.ReadAsync(selected.Id);
-        MonthlyRows = currentReport.Months.Select(m => new ReportRow(
+        var largest = currentReport.Months.Select(m => Math.Abs(m.DeclaredNet)).DefaultIfEmpty().Max();
+        MonthlyRows = currentReport.Months.Select(m => new MonthChartRow(
             new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", Italian) + " · " + m.DocumentType,
-            m.DeclaredNet.ToString("C", Italian))).ToArray();
+            m.DeclaredNet.ToString("C", Italian), largest == 0 ? 0 : (double)(Math.Abs(m.DeclaredNet) / largest), m))
+            .ToArray();
+        SelectedMonth = MonthlyRows.FirstOrDefault();
         AnnualRows = currentReport.Years.Select(y => new ReportRow(
             $"{y.Year} · {y.DocumentType} · {y.Months} mesi", y.DeclaredNet.ToString("C", Italian))).ToArray();
         HasReport = true;
@@ -150,6 +156,13 @@ public sealed partial class DocumentsViewModel(
             Status = await export.SaveCsvAsync(report.ToCsv()) ? "Riepilogo CSV salvato." : "Esportazione annullata.";
     });
 
+    partial void OnSelectedMonthChanged(MonthChartRow? selected)
+    {
+        Comparison = selected is null ? "" : currentReport?.ComparePreviousMonth(selected.Month) is { } difference
+            ? $"Variazione rispetto al mese precedente: {difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}"
+            : "Mese precedente non presente per questo tipo di documento.";
+    }
+
     public void Clear()
     {
         Status = "";
@@ -158,6 +171,7 @@ public sealed partial class DocumentsViewModel(
         Archives = [];
         SelectedArchive = null;
         MonthlyRows = [];
+        SelectedMonth = null;
         AnnualRows = [];
         HasReport = false;
         currentReport = null;

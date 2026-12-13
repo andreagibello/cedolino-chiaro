@@ -10,6 +10,17 @@ public sealed record AnnualNet(int Year, string DocumentType, int Months, int Do
 public sealed record ArchiveReport(IReadOnlyList<MonthlyNet> Months, IReadOnlyList<AnnualNet> Years,
     int DocumentsWithoutVerifiedPeriodOrNet)
 {
+    public decimal? ComparePreviousMonth(MonthlyNet selected)
+    {
+        if (selected.Year == 1900 && selected.Month == 1)
+            return null;
+
+        var priorPeriod = new DateTime(selected.Year, selected.Month, 1).AddMonths(-1);
+        var previous = Months.FirstOrDefault(month => month.Year == priorPeriod.Year &&
+            month.Month == priorPeriod.Month && month.DocumentType == selected.DocumentType);
+        return previous is null ? null : selected.DeclaredNet - previous.DeclaredNet;
+    }
+
     public string ToCsv()
     {
         var culture = CultureInfo.GetCultureInfo("it-IT");
