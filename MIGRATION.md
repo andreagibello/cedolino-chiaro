@@ -12,6 +12,10 @@ Il formato `CEDB1` usa AES-256-GCM e PBKDF2-SHA256. L’importazione conserva i 
 
 Il lettore importa anche una copia disponibile dell’archivio interno `CED1` usando il PIN originale. Il test usa un archivio sintetico generato con la classe Java Cassaforte della 1.12. Il package di anteprima non ha accesso alla cartella privata della 1.12, quindi il percorso ordinario è il backup esportabile. Trasferimento automatico in-place, preferenze, profili e biometria precedente richiedono ancora un aggiornamento collaudato. Il database SQLite contiene identificativi casuali, impronte HMAC e dati cifrati con AES-GCM. La chiave viene conservata tramite MAUI SecureStorage. Lo sblocco usa la protezione del dispositivo.
 
+### Esportare da 2.0
+
+In **Vedi cedolini e diario**, aprire **Backup cifrato**, scegliere una password di almeno otto caratteri, ripeterla ed esportare il file `.cedolino`. Il backup contiene i dati dell’archivio selezionato e il diario con le note aggiornate. Il formato rimane CEDB1 per spostare l’archivio tra le installazioni e per usare il lettore legacy.
+
 ## Sorgenti e verifiche
 
 - `CedolinoApp/` conserva l’app Java/WebView, gli asset di traduzione, OCR e Nuvi e il workflow legacy.

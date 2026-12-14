@@ -3,7 +3,7 @@
 | Area | Stato | Criterio di completamento |
 | --- | --- | --- |
 | App MAUI e core C# | App condivisa con target Android, iOS e Windows | Build Android, simulatore iOS e Windows, test di avvio e navigazione sui tre sistemi |
-| Backup e archivio | Lettura CEDB1 e CED1, importazione SQLite cifrata, consultazione di cedolini e diario | Collaudo dei flussi su dispositivo, revisione del recupero delle chiavi, migrazione in-place, migrazione di profili e impostazioni |
+| Backup e archivio | Lettura CEDB1 e CED1, SQLite cifrato, consultazione di cedolini e diario, esportazione CEDB1 | Collaudo dei flussi su dispositivo, revisione del recupero delle chiavi, migrazione in-place, migrazione di profili e impostazioni |
 | Buste paga e pensioni PDF | Motore legacy condiviso, prove sintetiche e correzione del periodo in anteprima | Coprire pensione MyINPS, CU, cartellini, PDF multipagina e formati misti e correzione delle voci riconosciute |
 | Scansioni | Pipeline in memoria su Android e iOS per PDF con una grande immagine per pagina | Provare OCR reale su corpus sintetico, fotografie e pagine ruotate, quindi aggiungere un adattatore Windows |
 | Simulazione fiscale | Stima dipendente 2026, confronto offerte, mensilità 12/13/14 | Coprire periodo parziale, più redditi, componenti contrattuali, trattamento integrativo fuori dal caso base e addizionali territoriali |

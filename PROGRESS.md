@@ -20,6 +20,7 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `caa7470` | Correzione del periodo dei singoli cedolini PDF prima del salvataggio |
 | `323e806` | Modifica delle note giornaliere nell’archivio cifrato |
 | `ab1906b` | Adattatore Vision per l’OCR locale su iOS |
+| `097cf22` | Esportazione CEDB1 protetta da password con i selettori nativi |
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 
