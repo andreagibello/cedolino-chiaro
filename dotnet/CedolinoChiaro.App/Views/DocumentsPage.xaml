@@ -97,6 +97,14 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+                        <VerticalStackLayout IsVisible="{Binding CanExportCalendar}" Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <Label Text="Promemoria 30 minuti prima del turno" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding IncludeCalendarReminder}"
+                                        SemanticProperties.Description="Promemoria 30 minuti prima del turno" />
+                            </Grid>
+                            <Button Text="Esporta i turni del mese nel calendario" Command="{Binding ExportDiaryCalendarCommand}" />
+                        </VerticalStackLayout>
                         <Label Text="Giornata da modificare" FontAttributes="Bold" />
                         <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="Data del diario" />
                         <Picker Title="Tipo di giornata" ItemsSource="{Binding DiaryKinds}"

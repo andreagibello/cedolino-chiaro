@@ -14,7 +14,7 @@ namespace CedolinoChiaro.App.ViewModels;
 public sealed record ArchiveRow(Guid Id, string Title, string Detail);
 public sealed record PdfPeriodRow(int Index, string Title);
 public sealed record ArchivedPayrollRow(string Title, ArchivedPayroll Document);
-public sealed record DiaryMonthRow(string Title, IReadOnlyList<ReportRow> Days, string WorkedTime);
+public sealed record DiaryMonthRow(DateOnly Period, string Title, IReadOnlyList<ReportRow> Days, string WorkedTime);
 public sealed record DiaryKindRow(string Code, string Title);
 public sealed record ReportRow(string Label, string Value);
 public sealed record MonthChartRow(string Label, string Amount, double Share, MonthlyNet Month);
@@ -64,6 +64,8 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private string attendanceBreak = "";
     [ObservableProperty] private string attendanceLeaveHours = "";
     [ObservableProperty] private string diaryMonthTotal = "";
+    [ObservableProperty] private bool canExportCalendar;
+    [ObservableProperty] private bool includeCalendarReminder;
 
     public DiaryKindRow[] DiaryKinds { get; } =
     [
@@ -391,7 +393,7 @@ public sealed partial class DocumentsViewModel(
     {
         loadedDiary = days;
         DiaryMonths = days.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
-            .Select(month => new DiaryMonthRow(month.Key.ToString("MMMM yyyy", Italian),
+            .Select(month => new DiaryMonthRow(month.Key, month.Key.ToString("MMMM yyyy", Italian),
                 month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray(),
                 FormatDuration(TimeSpan.FromTicks(month.Sum(day => day.Attendance.WorkedTime.Ticks)))))
             .ToArray();
@@ -430,7 +432,27 @@ public sealed partial class DocumentsViewModel(
     {
         DiaryDays = value?.Days ?? [];
         DiaryMonthTotal = value is null ? "" : "Ore registrate · " + value.WorkedTime;
+        CanExportCalendar = value is not null && GetDiaryMonth(value.Period).Any(DiaryCalendar.IsScheduledShift);
     }
+
+    private IEnumerable<ArchivedDiaryDay> GetDiaryMonth(DateOnly period) =>
+        loadedDiary.Where(day => day.Date.Year == period.Year && day.Date.Month == period.Month);
+
+    [RelayCommand]
+    private Task ExportDiaryCalendarAsync() => ExecuteAsync("diary_calendar_export", async () =>
+    {
+        if (!CanExportCalendar || SelectedArchive is not { } selected || SelectedDiaryMonth is not { } month)
+            return;
+
+        if (!await ConfirmAsync() || SelectedArchive != selected || SelectedDiaryMonth != month)
+            return;
+
+        var calendar = DiaryCalendar.Export(selected.Id, GetDiaryMonth(month.Period), IncludeCalendarReminder, DateTimeOffset.UtcNow);
+        Status = await export.SaveAsync(
+            FormattableString.Invariant($"turni-{month.Period:yyyy-MM}.ics"), "text/calendar", Encoding.UTF8.GetBytes(calendar))
+            ? "File calendario salvato. Aprilo nell’app Calendario per importare i turni."
+            : "Esportazione annullata.";
+    });
 
     private static string FormatDuration(TimeSpan value) =>
         $"{(int)value.TotalHours} h {value.Minutes:00} min";
@@ -444,6 +466,7 @@ public sealed partial class DocumentsViewModel(
         SelectedDiaryMonth = null;
         ArchivedDocuments = [];
         DiaryMonths = [];
+        IncludeCalendarReminder = false;
         loadedDiary = [];
         DiaryDate = DateTime.Today;
         LoadDiaryDate();

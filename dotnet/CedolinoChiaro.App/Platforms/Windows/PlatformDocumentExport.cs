@@ -13,7 +13,13 @@ public sealed class PlatformDocumentExport : IDocumentExport
             return false;
 
         var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(fileName) };
-        picker.FileTypeChoices.Add(contentType == "text/csv" ? "CSV" : "Backup cifrato", [Path.GetExtension(fileName)]);
+        var label = contentType switch
+        {
+            "text/csv" => "CSV",
+            "text/calendar" => "Calendario iCalendar",
+            _ => "Backup cifrato"
+        };
+        picker.FileTypeChoices.Add(label, [Path.GetExtension(fileName)]);
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
         var file = await picker.PickSaveFileAsync();
         if (file is null)
