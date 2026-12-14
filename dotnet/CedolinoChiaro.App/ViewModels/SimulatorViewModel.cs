@@ -1,3 +1,4 @@
+using CedolinoChiaro.App.Services;
 using CedolinoChiaro.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -5,18 +6,21 @@ using System.Globalization;
 
 namespace CedolinoChiaro.App.ViewModels;
 
-public sealed partial class SimulatorViewModel : ObservableObject
+public sealed partial class SimulatorViewModel(PresentationPreferences presentation) : ObservableObject
 {
     private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
+    private const string DefaultContributionRate = "9,19";
+    private const string DefaultLocalRate = "2";
 
+    public PresentationPreferences Presentation { get; } = presentation;
     public IReadOnlyList<int> PaymentOptions { get; } = [12, 13, 14];
 
     [ObservableProperty] private string currentGross = "";
     [ObservableProperty] private string offerGross = "";
     [ObservableProperty] private int currentPayments = 13;
     [ObservableProperty] private int offerPayments = 13;
-    [ObservableProperty] private string contributionRate = "9,19";
-    [ObservableProperty] private string localRate = "2";
+    [ObservableProperty] private string contributionRate = DefaultContributionRate;
+    [ObservableProperty] private string localRate = DefaultLocalRate;
     [ObservableProperty] private bool advanced;
     [ObservableProperty] private string result = "";
     [ObservableProperty] private string details = "";
@@ -26,8 +30,8 @@ public sealed partial class SimulatorViewModel : ObservableObject
     {
         Details = "";
         if (!TryAmount(CurrentGross, 10_000_000m, out var current) ||
-            !TryAmount(ContributionRate, 100m, out var contributions) ||
-            !TryAmount(LocalRate, 100m, out var local) ||
+            !TryAmount(Presentation.EasyMode ? DefaultContributionRate : ContributionRate, 100m, out var contributions) ||
+            !TryAmount(Presentation.EasyMode ? DefaultLocalRate : LocalRate, 100m, out var local) ||
             (!string.IsNullOrWhiteSpace(OfferGross) && !TryAmount(OfferGross, 10_000_000m, out _)))
         {
             Result = "Controlla RAL e percentuali. Usa la virgola per i decimali.";

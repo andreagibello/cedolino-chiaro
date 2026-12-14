@@ -23,12 +23,14 @@ public sealed record MonthChartRow(string Label, string Amount, double Share, Mo
 
 public sealed partial class DocumentsViewModel(
     ArchiveImport import, IArchiveStore store, ArchiveReports reports, ArchiveContentsReader contentsReader, IPdfPayrollReader pdf,
-    IArchiveDiary diary, IDeviceUnlock device, IDocumentExport export, ArchiveExport archiveExport, ILogger<DocumentsViewModel> log) : ObservableObject
+    IArchiveDiary diary, IDeviceUnlock device, IDocumentExport export, ArchiveExport archiveExport,
+    PresentationPreferences presentation, ILogger<DocumentsViewModel> log) : ObservableObject
 {
     private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
     private PdfReview? review;
     private ArchiveReport? currentReport;
     private IReadOnlyList<ArchivedDiaryDay> loadedDiary = [];
+    public PresentationPreferences Presentation { get; } = presentation;
 
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string backupPassword = "";

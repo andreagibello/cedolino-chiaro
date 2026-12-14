@@ -14,22 +14,24 @@
                     <Button Text="Scatta una foto" IsVisible="{Binding CanCapturePhoto}" Command="{Binding CapturePhotoCommand}" />
                     <Button Text="Scegli una foto" IsVisible="{Binding CanReadPhoto}" Command="{Binding PickPhotoCommand}" />
                     <Label Text="{Binding PreviewText}" />
-                    <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Dettaglio dei dati letti" VerticalOptions="Center" />
-                            <Switch Grid.Column="1" IsToggled="{Binding ShowPreviewDetails}"
-                                    SemanticProperties.Description="Dettaglio dei dati letti" />
-                        </Grid>
-                        <VerticalStackLayout IsVisible="{Binding ShowPreviewDetails}"
-                                             BindableLayout.ItemsSource="{Binding PreviewDetails}" Spacing="6">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ReportRow">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
-                                        <Label Text="{Binding Value}" Grid.Column="1" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
+                        <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Dettaglio dei dati letti" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding ShowPreviewDetails}"
+                                        SemanticProperties.Description="Dettaglio dei dati letti" />
+                            </Grid>
+                            <VerticalStackLayout IsVisible="{Binding ShowPreviewDetails}"
+                                                 BindableLayout.ItemsSource="{Binding PreviewDetails}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReportRow">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                                            <Label Text="{Binding Value}" Grid.Column="1" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                     <VerticalStackLayout IsVisible="{Binding CanCorrectPeriod}" Spacing="8">
@@ -139,36 +141,38 @@
                                SemanticProperties.Description="Ripeti la password del backup" />
                         <Button Text="Esporta il backup" Command="{Binding ExportBackupCommand}" />
                     </VerticalStackLayout>
-                    <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
-                    <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">
-                        <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AnnualRows}" Spacing="8">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ReportRow">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <Label Text="{Binding Label}" />
-                                        <Label Grid.Column="1" Text="{Binding Value}" FontAttributes="Bold" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="10">
+                        <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
+                        <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">
+                            <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AnnualRows}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReportRow">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <Label Text="{Binding Label}" />
+                                            <Label Grid.Column="1" Text="{Binding Value}" FontAttributes="Bold" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Picker Title="Confronta un mese" ItemsSource="{Binding MonthlyRows}"
+                                    SelectedItem="{Binding SelectedMonth}" ItemDisplayBinding="{Binding Label, x:DataType=vm:MonthChartRow}" />
+                            <Label Text="{Binding Comparison}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="10">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MonthChartRow">
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                                            <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                                            <Label Grid.Column="1" Text="{Binding Amount}" />
+                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding Share}"
+                                                         ProgressColor="{AppThemeBinding Light={StaticResource Brand}, Dark={StaticResource BrandLight}}"
+                                                         AutomationProperties.IsInAccessibleTree="False" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Button Text="Esporta CSV" Command="{Binding ExportReportCommand}" />
                         </VerticalStackLayout>
-                        <Picker Title="Confronta un mese" ItemsSource="{Binding MonthlyRows}"
-                                SelectedItem="{Binding SelectedMonth}" ItemDisplayBinding="{Binding Label, x:DataType=vm:MonthChartRow}" />
-                        <Label Text="{Binding Comparison}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="10">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:MonthChartRow">
-                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
-                                        <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
-                                        <Label Grid.Column="1" Text="{Binding Amount}" />
-                                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding Share}"
-                                                     ProgressColor="{AppThemeBinding Light={StaticResource Brand}, Dark={StaticResource BrandLight}}"
-                                                     AutomationProperties.IsInAccessibleTree="False" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                        <Button Text="Esporta CSV" Command="{Binding ExportReportCommand}" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

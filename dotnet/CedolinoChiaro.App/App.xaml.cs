@@ -1,3 +1,4 @@
+using CedolinoChiaro.App.Services;
 using CedolinoChiaro.App.Views;
 
 namespace CedolinoChiaro.App;
@@ -6,10 +7,22 @@ public partial class App : Microsoft.Maui.Controls.Application
 {
     private readonly IServiceProvider services;
 
-    public App(IServiceProvider services)
+    public App(IServiceProvider services, PresentationPreferences presentation)
     {
         InitializeComponent();
         this.services = services;
+        ApplyTypeScale();
+        presentation.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(PresentationPreferences.EasyMode))
+                ApplyTypeScale();
+        };
+
+        void ApplyTypeScale()
+        {
+            Resources["BodyFontSize"] = presentation.BodyFontSize;
+            Resources["SectionFontSize"] = presentation.SectionFontSize;
+        }
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

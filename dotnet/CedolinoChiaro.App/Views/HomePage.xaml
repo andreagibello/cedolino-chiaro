@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:settings="clr-namespace:CedolinoChiaro.App.Services" x:DataType="settings:PresentationPreferences"
              x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="18" HorizontalOptions="Fill" MaximumWidthRequest="760">
@@ -25,6 +26,14 @@
                     <Button Text="Apri la guida" Clicked="OpenGuide" />
                 </VerticalStackLayout>
             </Border>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Label Text="Modalità facile" FontAttributes="Bold" />
+                    <Label Text="Testi più grandi e meno comandi a schermo." Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" IsToggled="{Binding EasyMode}"
+                        SemanticProperties.Description="Modalità facile" VerticalOptions="Center" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

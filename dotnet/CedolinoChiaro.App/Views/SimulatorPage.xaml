@@ -30,19 +30,23 @@
             </Border>
             <Border>
                 <VerticalStackLayout Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Modalità avanzata" VerticalOptions="Center" />
-                        <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="Modalità avanzata" />
-                    </Grid>
-                    <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
-                        <Label Text="Contributi dipendente (%)" />
-                        <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="Contributi dipendente in percentuale" />
-                        <Label Text="Addizionali regionali e comunali stimate (%)" />
-                        <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="Addizionali stimate in percentuale" />
+                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Modalità avanzata" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="Modalità avanzata" />
+                        </Grid>
+                        <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
+                            <Label Text="Contributi dipendente (%)" />
+                            <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="Contributi dipendente in percentuale" />
+                            <Label Text="Addizionali regionali e comunali stimate (%)" />
+                            <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="Addizionali stimate in percentuale" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
                     <Button Text="Calcola la stima" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
                     <Label Text="{Binding Result}" AutomationId="SalaryEstimateResult" FontSize="20" FontAttributes="Bold" />
-                    <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />
+                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
+                        <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
