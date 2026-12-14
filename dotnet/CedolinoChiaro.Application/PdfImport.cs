@@ -29,6 +29,16 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
         return this with { AttendanceSheets = sheets };
     }
 
+    public IReadOnlyDictionary<DateOnly, DiaryAttendance> GetAttendance()
+    {
+        if (PagesWithoutText != 0 || !TryCollectAttendance(out var attendance))
+            throw new InvalidDataException("A saved attendance sheet needs valid, unambiguous records.");
+        return attendance;
+    }
+
+    public bool CanArchiveAttendance => PagesWithoutText == 0 &&
+        TryCollectAttendance(out var attendance) && attendance.Count > 0;
+
     private bool TryCollectAttendance(out SortedDictionary<DateOnly, DiaryAttendance> attendance)
     {
         attendance = [];

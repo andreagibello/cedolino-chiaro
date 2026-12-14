@@ -44,6 +44,7 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private string pdfYear = "";
     public string[] MonthNames { get; } = Italian.DateTimeFormat.MonthNames.Take(12).ToArray();
     [ObservableProperty] private bool canSavePreview;
+    [ObservableProperty] private bool canImportAttendance;
     [ObservableProperty] private bool hasReport;
     [ObservableProperty] private ArchiveRow? selectedArchive;
     [ObservableProperty] private IReadOnlyList<ArchiveRow> archives = [];
@@ -168,6 +169,7 @@ public sealed partial class DocumentsViewModel(
         SelectedPdfPeriod = PdfPeriods[selectedIndex];
         CanCorrectPeriod = true;
         CanSavePreview = preview.CanArchive;
+        CanImportAttendance = preview.CanArchiveAttendance;
     }
 
     private static string FormatPeriod(DateOnly? period) =>
@@ -192,6 +194,59 @@ public sealed partial class DocumentsViewModel(
         {
             CryptographicOperations.ZeroMemory(payload);
         }
+    });
+
+    [RelayCommand]
+    private Task ImportPreviewAttendanceAsync() => ExecuteAsync("pdf_attendance_save", async () =>
+    {
+        if (!CanImportAttendance || review is not { } preview)
+            return;
+        if (SelectedArchive is not { } selected)
+        {
+            Status = "Apri l’archivio protetto e scegli il diario di destinazione.";
+            return;
+        }
+
+        if (!await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        var result = await diary.ImportAttendanceAsync(selected.Id, preview.GetAttendance(), default);
+        if (SelectedArchive != selected)
+            return;
+
+        if (HasArchiveContents)
+        {
+            var updated = await contentsReader.ReadAsync(selected.Id);
+            if (SelectedArchive != selected)
+                return;
+            SetDiary(updated.Diary, null);
+        }
+
+        if (preview.RecognizedCount == 0)
+            ClearPreview();
+        else
+            CanImportAttendance = false;
+
+        Status = $"Presenze aggiunte {result.Added} · Giornate già registrate conservate {result.Preserved}";
+    });
+
+    [RelayCommand]
+    private Task StartDiaryAsync() => ExecuteAsync("diary_create", async () =>
+    {
+        if (!await ConfirmAsync())
+            return;
+
+        await store.ImportAsync(ArchiveImport.CreateEmptyDiaryPayload(), default);
+        await LoadRowsAsync();
+        Status = "Diario vuoto creato. Selezionalo per registrare la prima giornata.";
+    });
+        await store.ImportAsync(payload, default);
+        await LoadRowsAsync();
+        SelectedArchive = Archives.FirstOrDefault();
+        HasArchiveContents = true;
+        DiaryDate = DateTime.Today;
+        LoadDiaryDate();
+        Status = "Diario vuoto creato. Puoi registrare la prima giornata.";
     });
 
     [RelayCommand]
@@ -515,6 +570,7 @@ public sealed partial class DocumentsViewModel(
         HasPreviewDetails = false;
         ShowPreviewDetails = false;
         CanSavePreview = false;
+        CanImportAttendance = false;
     }
 
     private async Task<bool> ConfirmAsync()

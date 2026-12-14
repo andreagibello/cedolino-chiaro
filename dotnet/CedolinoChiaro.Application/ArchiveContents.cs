@@ -15,12 +15,16 @@ public sealed record ArchivedDiaryDay(DateOnly Date, string? Kind, TimeOnly? Sta
 
 public sealed record ArchiveContents(IReadOnlyList<ArchivedPayroll> Documents, IReadOnlyList<ArchivedDiaryDay> Diary);
 
+public sealed record DiaryImportResult(int Added, int Preserved);
+
 public interface IArchiveDiary
 {
     const int MaximumNoteLength = 1000;
 
     Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken);
     Task SetAttendanceAsync(Guid id, DateOnly date, DiaryAttendance attendance, CancellationToken cancellationToken);
+    Task<DiaryImportResult> ImportAttendanceAsync(Guid id, IReadOnlyDictionary<DateOnly, DiaryAttendance> attendance,
+        CancellationToken cancellationToken);
 }
 
 public sealed class ArchiveContentsReader(IArchiveStore archive)

@@ -14,27 +14,71 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
         if (note?.Length > IArchiveDiary.MaximumNoteLength)
             throw new InvalidDataException("Diary note exceeds the length limit.");
 
-        return UpdateDiaryAsync(id, date, entry => entry["nota"] = note, cancellationToken);
+        return UpdateDiaryAsync(id, snapshot => UpdateEntry(snapshot, FormatDay(date), entry => entry["nota"] = note),
+            cancellationToken);
     }
 
     public Task SetAttendanceAsync(Guid id, DateOnly date, DiaryAttendance attendance,
         CancellationToken cancellationToken)
     {
-        if (attendance.GetValidationError() is { } error)
-            throw new InvalidDataException(error);
-
-        return UpdateDiaryAsync(id, date, entry =>
-        {
-            entry["t"] = string.IsNullOrEmpty(attendance.Kind) ? null : attendance.Kind;
-            entry["e"] = attendance.Start?.ToString("HH:mm", CultureInfo.InvariantCulture);
-            entry["u"] = attendance.End?.ToString("HH:mm", CultureInfo.InvariantCulture);
-            entry["p"] = attendance.BreakMinutes;
-            entry["po"] = attendance.LeaveHours;
-        }, cancellationToken);
+        ValidateAttendance(attendance);
+        return UpdateDiaryAsync(id, snapshot =>
+            UpdateEntry(snapshot, FormatDay(date), entry => WriteAttendance(entry, attendance)), cancellationToken);
     }
 
-    private async Task UpdateDiaryAsync(Guid id, DateOnly date, Action<JsonObject> update,
-        CancellationToken cancellationToken)
+    public async Task<DiaryImportResult> ImportAttendanceAsync(Guid id,
+        IReadOnlyDictionary<DateOnly, DiaryAttendance> attendance, CancellationToken cancellationToken)
+    {
+        var days = attendance.ToArray();
+        foreach (var day in days)
+            ValidateAttendance(day.Value);
+
+        var added = 0;
+        var preserved = 0;
+        if (days.Length == 0)
+            return new DiaryImportResult(added, preserved);
+
+        await UpdateDiaryAsync(id, snapshot =>
+        {
+            foreach (var day in days)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                UpdateEntry(snapshot, FormatDay(day.Key), entry =>
+                {
+                    if (AttendanceKeys.Any(key => entry[key] is not null))
+                    {
+                        preserved++;
+                        return;
+                    }
+
+                    WriteAttendance(entry, day.Value);
+                    added++;
+                });
+            }
+        }, cancellationToken).ConfigureAwait(false);
+        return new DiaryImportResult(added, preserved);
+    }
+
+    private static readonly string[] AttendanceKeys = ["t", "e", "u", "p", "po"];
+
+    private static void ValidateAttendance(DiaryAttendance attendance)
+    {
+        if (attendance.GetValidationError() is { } error)
+            throw new InvalidDataException(error);
+    }
+
+    private static string FormatDay(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static void WriteAttendance(JsonObject entry, DiaryAttendance attendance)
+    {
+        entry["t"] = string.IsNullOrEmpty(attendance.Kind) ? null : attendance.Kind;
+        entry["e"] = attendance.Start?.ToString("HH:mm", CultureInfo.InvariantCulture);
+        entry["u"] = attendance.End?.ToString("HH:mm", CultureInfo.InvariantCulture);
+        entry["p"] = attendance.BreakMinutes;
+        entry["po"] = attendance.LeaveHours;
+    }
+
+    private async Task UpdateDiaryAsync(Guid id, Action<JsonObject> update, CancellationToken cancellationToken)
     {
         var key = await keys.GetKeyAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -56,7 +100,7 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
                 {
                     var snapshot = JsonNode.Parse(payload)?.AsObject()
                         ?? throw new InvalidDataException("Unsupported archive content.");
-                    UpdateEntry(snapshot, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), update);
+                    update(snapshot);
                     using (var writer = new Utf8JsonWriter(buffer))
                         snapshot.WriteTo(writer);
 

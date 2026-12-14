@@ -182,6 +182,31 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task MergingAttendancePreservesExistingShiftsAndNotes()
+    {
+        var path = Path.Combine(directory, "attendance-merge.sqlite3");
+        var store = new EncryptedArchiveStore(path, new TestKeys());
+        await store.ImportAsync(ArchiveImport.CreateEmptyDiaryPayload(), default);
+        var single = Assert.Single(await store.ListAsync(default));
+        var existing = new DateOnly(2026, 12, 1);
+        var withNote = existing.AddDays(1);
+        var work = new DiaryAttendance("", new TimeOnly(8, 0), new TimeOnly(17, 0), 60, null);
+        var holiday = new DiaryAttendance("F", null, null, null, null);
+        await store.SetAttendanceAsync(single.Id, existing, holiday, default);
+        await store.SetNoteAsync(single.Id, withNote, "Nota da conservare", default);
+
+        var imported = new Dictionary<DateOnly, DiaryAttendance> { [existing] = work, [withNote] = work };
+        Assert.Equal(new DiaryImportResult(1, 1), await store.ImportAttendanceAsync(single.Id, imported, default));
+        Assert.Equal(new DiaryImportResult(0, 2), await store.ImportAttendanceAsync(single.Id, imported, default));
+        var loaded = await new ArchiveContentsReader(store).ReadAsync(single.Id);
+        Assert.Empty(loaded.Documents);
+        Assert.Equal(holiday, Assert.Single(loaded.Diary, day => day.Date == existing).Attendance);
+        var saved = Assert.Single(loaded.Diary, day => day.Date == withNote);
+        Assert.Equal(work, saved.Attendance);
+        Assert.Equal("Nota da conservare", saved.Note);
+    }
+
+    [Fact]
     public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
     {
         var path = Path.Combine(directory, "archive.sqlite3");

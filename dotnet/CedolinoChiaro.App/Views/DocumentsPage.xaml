@@ -44,6 +44,8 @@
                         <Button Text="Aggiorna il periodo" Command="{Binding ApplyPdfPeriodCommand}" />
                     </VerticalStackLayout>
                     <Button Text="Crea archivio dal PDF" IsVisible="{Binding CanSavePreview}" Command="{Binding SavePreviewCommand}" />
+                    <Button Text="Aggiungi presenze al diario scelto" IsVisible="{Binding CanImportAttendance}"
+                            Command="{Binding ImportPreviewAttendanceCommand}" />
                 </VerticalStackLayout>
             </Border>
             <Border>
@@ -62,6 +64,7 @@
                     <Picker Title="Scegli un archivio" ItemsSource="{Binding Archives}"
                             SelectedItem="{Binding SelectedArchive}"
                             ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchiveRow}" />
+                    <Button Text="Crea diario vuoto" Command="{Binding StartDiaryCommand}" />
                     <Button Text="Vedi cedolini e diario" Command="{Binding ViewArchiveCommand}" />
                     <VerticalStackLayout IsVisible="{Binding HasArchiveContents}" Spacing="8">
                         <Label Style="{StaticResource Section}" Text="Cedolini salvati" />

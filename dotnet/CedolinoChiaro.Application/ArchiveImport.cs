@@ -24,6 +24,22 @@ public sealed class ArchiveImport(ILegacyBackupReader backupReader, IArchiveStor
 {
     public const int MaximumBytes = 32 * 1024 * 1024;
 
+    public static byte[] CreateEmptyDiaryPayload()
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new System.Text.Json.Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("app", "il-mio-cedolino");
+            writer.WriteNumber("versione", 1);
+            writer.WriteString("idDiario", Guid.NewGuid());
+            writer.WriteStartObject("cedolini");
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+        }
+        return buffer.ToArray();
+    }
+
     public async Task<ArchiveImportStatus> ImportAsync(
         Stream source, string password, CancellationToken cancellationToken = default)
     {
