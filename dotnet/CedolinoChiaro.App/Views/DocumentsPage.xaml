@@ -99,6 +99,14 @@
                                 SemanticProperties.Description="Nota del diario" MaxLength="{Binding DiaryNoteLimit}"
                                 AutoSize="TextChanges" MinimumHeightRequest="64"/>
                         <Button Text="Salva la nota" Command="{Binding SaveDiaryNoteCommand}" />
+                        <Label Style="{StaticResource Section}" Text="Backup cifrato" />
+                        <Entry Text="{Binding ExportPassword}" Placeholder="Password del nuovo backup" IsPassword="True"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                               SemanticProperties.Description="Password del nuovo backup" />
+                        <Entry Text="{Binding ConfirmExportPassword}" Placeholder="Ripeti la password" IsPassword="True"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                               SemanticProperties.Description="Ripeti la password del backup" />
+                        <Button Text="Esporta il backup" Command="{Binding ExportBackupCommand}" />
                     </VerticalStackLayout>
                     <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
                     <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">

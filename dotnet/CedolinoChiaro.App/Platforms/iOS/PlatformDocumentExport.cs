@@ -4,9 +4,9 @@ using UIKit;
 
 namespace CedolinoChiaro.App;
 
-public sealed class PlatformReportExport : IReportExport
+public sealed class PlatformDocumentExport : IDocumentExport
 {
-    public async Task<bool> SaveCsvAsync(string csv)
+    public async Task<bool> SaveAsync(string fileName, string contentType, byte[] contents)
     {
         var host = Platform.GetCurrentUIViewController();
         if (host is null)
@@ -15,8 +15,8 @@ public sealed class PlatformReportExport : IReportExport
         var folder = Directory.CreateTempSubdirectory("cedolino-export-");
         try
         {
-            var path = Path.Combine(folder.FullName, "cedolino-chiaro-riepilogo.csv");
-            await File.WriteAllTextAsync(path, csv, new System.Text.UTF8Encoding(true));
+            var path = Path.Combine(folder.FullName, fileName);
+            await File.WriteAllBytesAsync(path, contents);
             using var url = NSUrl.FromFilename(path);
             using var picker = new UIDocumentPickerViewController([url], true);
             var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

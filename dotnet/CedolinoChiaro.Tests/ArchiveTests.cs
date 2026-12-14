@@ -117,6 +117,38 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task PortableExportRestoresEditedNotesAndUsesFreshSaltAndNonce()
+    {
+        const string password = "Backup sintetico è";
+        var firstPath = Path.Combine(directory, "source.sqlite3");
+        var secondPath = Path.Combine(directory, "destination.sqlite3");
+        var source = new EncryptedArchiveStore(firstPath, new TestKeys());
+        var destination = new EncryptedArchiveStore(secondPath, new TestKeys(42));
+        var codec = new LegacyBackupReader();
+        var importer = new ArchiveImport(codec, source);
+        using var original = new MemoryStream(Fixture());
+        await importer.ImportAsync(original, Password);
+        var selected = Assert.Single(await source.ListAsync(default)).Id;
+        await source.SetNoteAsync(selected, new DateOnly(2026, 1, 21), "Nuova nota sintetica", default);
+
+        var exporter = new ArchiveExport(source, codec);
+        await Assert.ThrowsAsync<ArgumentException>(() => exporter.ExportAsync(selected, "piccola"));
+        var exported = await exporter.ExportAsync(selected, password);
+        var duplicate = await exporter.ExportAsync(selected, password);
+        Assert.True(exported.AsSpan().StartsWith("CEDB1"u8));
+        Assert.False(exported.AsSpan(5, 28).SequenceEqual(duplicate.AsSpan(5, 28)));
+        Assert.DoesNotContain("Nuova nota sintetica", Encoding.UTF8.GetString(exported));
+        Assert.Throws<AuthenticationTagMismatchException>(() => codec.Decrypt(exported, "Password diversa"));
+
+        using var backup = new MemoryStream(exported);
+        Assert.Equal(ArchiveImportStatus.Imported, await new ArchiveImport(codec, destination).ImportAsync(backup, password));
+        var imported = Assert.Single(await destination.ListAsync(default));
+        Assert.Equal(2, imported.Documents);
+        var contents = await new ArchiveContentsReader(destination).ReadAsync(imported.Id);
+        Assert.Contains(contents.Diary, day => day.Note == "Nuova nota sintetica");
+    }
+
+    [Fact]
     public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
     {
         var path = Path.Combine(directory, "archive.sqlite3");

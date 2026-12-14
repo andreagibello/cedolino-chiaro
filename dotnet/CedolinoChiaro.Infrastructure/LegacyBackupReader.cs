@@ -5,13 +5,14 @@ using System.Text.Json;
 
 namespace CedolinoChiaro.Infrastructure;
 
-public sealed class LegacyBackupReader : ILegacyBackupReader
+public sealed class LegacyBackupReader : ILegacyBackupReader, ILegacyBackupWriter
 {
     private static ReadOnlySpan<byte> Magic => "CEDB1"u8;
     private static ReadOnlySpan<byte> ArchiveMagic => "CED1"u8;
     private const int SaltSize = 16;
     private const int NonceSize = 12;
     private const int TagSize = 16;
+    private const int BackupWorkFactor = 310_000;
     private const int PayloadOffset = 5 + SaltSize + NonceSize;
 
     public byte[] Decrypt(ReadOnlySpan<byte> backup, string password)
@@ -28,7 +29,7 @@ public sealed class LegacyBackupReader : ILegacyBackupReader
         try
         {
             Rfc2898DeriveBytes.Pbkdf2(password, backup.Slice(Magic.Length, SaltSize), key,
-                310_000, HashAlgorithmName.SHA256);
+                BackupWorkFactor, HashAlgorithmName.SHA256);
             using var aes = new AesGcm(key, TagSize);
             aes.Decrypt(backup.Slice(Magic.Length + SaltSize, NonceSize),
                 backup.Slice(PayloadOffset, payload.Length), backup[^TagSize..], payload, Magic);
@@ -38,6 +39,34 @@ public sealed class LegacyBackupReader : ILegacyBackupReader
         {
             CryptographicOperations.ZeroMemory(payload);
             throw;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
+    public byte[] Encrypt(ReadOnlySpan<byte> payload, string password)
+    {
+        if (payload.IsEmpty || payload.Length > ArchiveImport.MaximumBytes - PayloadOffset - TagSize)
+            throw new InvalidDataException("Archive exceeds the portable backup size limit.");
+        if (password.Length < ArchiveExport.MinimumPasswordLength)
+            throw new ArgumentException("Backup password is too short.", nameof(password));
+
+        var output = new byte[PayloadOffset + payload.Length + TagSize];
+        Magic.CopyTo(output);
+        var salt = output.AsSpan(Magic.Length, SaltSize);
+        var nonce = output.AsSpan(Magic.Length + SaltSize, NonceSize);
+        RandomNumberGenerator.Fill(salt);
+        RandomNumberGenerator.Fill(nonce);
+        Span<byte> key = stackalloc byte[32];
+        try
+        {
+            Rfc2898DeriveBytes.Pbkdf2(password, salt, key, BackupWorkFactor, HashAlgorithmName.SHA256);
+            using var aes = new AesGcm(key, TagSize);
+            aes.Encrypt(nonce, payload, output.AsSpan(PayloadOffset, payload.Length),
+                output.AsSpan(PayloadOffset + payload.Length), Magic);
+            return output;
         }
         finally
         {

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace CedolinoChiaro.App.ViewModels;
@@ -19,7 +20,7 @@ public sealed record MonthChartRow(string Label, string Amount, double Share, Mo
 
 public sealed partial class DocumentsViewModel(
     ArchiveImport import, IArchiveStore store, ArchiveReports reports, ArchiveContentsReader contentsReader, IPdfPayrollReader pdf,
-    IArchiveDiary diary, IDeviceUnlock device, IReportExport export, ILogger<DocumentsViewModel> log) : ObservableObject
+    IArchiveDiary diary, IDeviceUnlock device, IDocumentExport export, ArchiveExport archiveExport, ILogger<DocumentsViewModel> log) : ObservableObject
 {
     private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
     private PdfReview? review;
@@ -28,6 +29,8 @@ public sealed partial class DocumentsViewModel(
 
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string backupPassword = "";
+    [ObservableProperty] private string exportPassword = "";
+    [ObservableProperty] private string confirmExportPassword = "";
     [ObservableProperty] private string previewText = "";
     [ObservableProperty] private bool hasPreviewDetails;
     [ObservableProperty] private bool showPreviewDetails;
@@ -265,6 +268,8 @@ public sealed partial class DocumentsViewModel(
     partial void OnSelectedArchiveChanged(ArchiveRow? value)
     {
         HasArchiveContents = false;
+        ExportPassword = "";
+        ConfirmExportPassword = "";
         SelectedDocument = null;
         SelectedDiaryMonth = null;
         ArchivedDocuments = [];
@@ -329,7 +334,37 @@ public sealed partial class DocumentsViewModel(
     private Task ExportReportAsync() => ExecuteAsync("report_export", async () =>
     {
         if (currentReport is { } report && await ConfirmAsync())
-            Status = await export.SaveCsvAsync(report.ToCsv()) ? "Riepilogo CSV salvato." : "Esportazione annullata.";
+            Status = await export.SaveAsync("cedolino-chiaro-riepilogo.csv", "text/csv",
+                Encoding.UTF8.GetBytes("\uFEFF" + report.ToCsv())) ? "Riepilogo CSV salvato." : "Esportazione annullata.";
+    });
+
+    [RelayCommand]
+    private Task ExportBackupAsync() => ExecuteAsync("backup_export", async () =>
+    {
+        if (SelectedArchive is not { } selected)
+        {
+            Status = "Scegli un archivio.";
+            return;
+        }
+
+        if (ExportPassword is not { Length: >= ArchiveExport.MinimumPasswordLength } password ||
+            password != ConfirmExportPassword)
+        {
+            Status = "Inserisci e ripeti una password di almeno 8 caratteri.";
+            return;
+        }
+
+        ExportPassword = "";
+        ConfirmExportPassword = "";
+        if (!await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        var bytes = await archiveExport.ExportAsync(selected.Id, password);
+        if (SelectedArchive != selected)
+            return;
+
+        Status = await export.SaveAsync("cedolino-chiaro-backup.cedolino", "application/octet-stream", bytes)
+            ? "Backup cifrato salvato." : "Esportazione annullata.";
     });
 
     partial void OnSelectedMonthChanged(MonthChartRow? value)
@@ -343,6 +378,8 @@ public sealed partial class DocumentsViewModel(
     {
         Status = "";
         BackupPassword = "";
+        ExportPassword = "";
+        ConfirmExportPassword = "";
         ClearPreview();
         Archives = [];
         SelectedArchive = null;

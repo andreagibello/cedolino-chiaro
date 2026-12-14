@@ -17,7 +17,9 @@ public static class MauiProgram
             new EncryptedArchiveStore(archivePath, services.GetRequiredService<IArchiveKeyProvider>()));
         builder.Services.AddSingleton<IArchiveStore>(services => services.GetRequiredService<EncryptedArchiveStore>());
         builder.Services.AddSingleton<IArchiveDiary>(services => services.GetRequiredService<EncryptedArchiveStore>());
-        builder.Services.AddSingleton<ILegacyBackupReader, LegacyBackupReader>();
+        builder.Services.AddSingleton<LegacyBackupReader>();
+        builder.Services.AddSingleton<ILegacyBackupReader>(services => services.GetRequiredService<LegacyBackupReader>());
+        builder.Services.AddSingleton<ILegacyBackupWriter>(services => services.GetRequiredService<LegacyBackupReader>());
         builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
 #if ANDROID
         builder.Services.AddSingleton<IPayrollImageReader, AndroidPayrollOcr>();
@@ -25,8 +27,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPayrollImageReader, ApplePayrollOcr>();
 #endif
         builder.Services.AddSingleton<IDeviceUnlock, PlatformDeviceUnlock>();
-        builder.Services.AddSingleton<IReportExport, PlatformReportExport>();
+        builder.Services.AddSingleton<IDocumentExport, PlatformDocumentExport>();
         builder.Services.AddSingleton<ArchiveImport>();
+        builder.Services.AddSingleton<ArchiveExport>();
         builder.Services.AddSingleton<ArchiveReports>();
         builder.Services.AddSingleton<ArchiveContentsReader>();
         builder.Services.AddTransient<DocumentsViewModel>();

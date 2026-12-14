@@ -4,16 +4,16 @@ using WinRT.Interop;
 
 namespace CedolinoChiaro.App;
 
-public sealed class PlatformReportExport : IReportExport
+public sealed class PlatformDocumentExport : IDocumentExport
 {
-    public async Task<bool> SaveCsvAsync(string csv)
+    public async Task<bool> SaveAsync(string fileName, string contentType, byte[] contents)
     {
         if (Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
             is not Microsoft.UI.Xaml.Window window)
             return false;
 
-        var picker = new FileSavePicker { SuggestedFileName = "cedolino-chiaro-riepilogo" };
-        picker.FileTypeChoices.Add("CSV", [".csv"]);
+        var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(fileName) };
+        picker.FileTypeChoices.Add(contentType == "text/csv" ? "CSV" : "Backup cifrato", [Path.GetExtension(fileName)]);
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
         var file = await picker.PickSaveFileAsync();
         if (file is null)
@@ -21,8 +21,7 @@ public sealed class PlatformReportExport : IReportExport
 
         await using var target = await file.OpenStreamForWriteAsync();
         target.SetLength(0);
-        await using var writer = new StreamWriter(target, new System.Text.UTF8Encoding(true));
-        await writer.WriteAsync(csv);
+        await target.WriteAsync(contents);
         return true;
     }
 }

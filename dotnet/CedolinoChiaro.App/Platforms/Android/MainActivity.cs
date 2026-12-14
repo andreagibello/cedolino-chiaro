@@ -8,9 +8,9 @@ namespace CedolinoChiaro.App;
         ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public sealed class MainActivity : MauiAppCompatActivity
 {
-    private const int CreateCsvRequestCode = 701;
+    private const int CreateDocumentRequestCode = 701;
     private const int ConfirmCredentialRequestCode = 702;
-    private TaskCompletionSource<Android.Net.Uri?>? pendingCsv;
+    private TaskCompletionSource<Android.Net.Uri?>? pendingDocument;
     private TaskCompletionSource<bool>? pendingCredential;
 
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
@@ -19,32 +19,31 @@ public sealed class MainActivity : MauiAppCompatActivity
         Window?.AddFlags(Android.Views.WindowManagerFlags.Secure);
     }
 
-    public async Task<bool> SaveCsvAsync(string csv)
+    public async Task<bool> SaveDocumentAsync(string fileName, string contentType, byte[] contents)
     {
-        if (pendingCsv is not null)
+        if (pendingDocument is not null)
             return false;
 
-        pendingCsv = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        pendingDocument = new(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
             using var intent = new Android.Content.Intent(Android.Content.Intent.ActionCreateDocument);
             intent.AddCategory(Android.Content.Intent.CategoryOpenable);
-            intent.SetType("text/csv");
-            intent.PutExtra(Android.Content.Intent.ExtraTitle, "cedolino-chiaro-riepilogo.csv");
-            StartActivityForResult(intent, CreateCsvRequestCode);
-            using var uri = await pendingCsv.Task;
+            intent.SetType(contentType);
+            intent.PutExtra(Android.Content.Intent.ExtraTitle, fileName);
+            StartActivityForResult(intent, CreateDocumentRequestCode);
+            using var uri = await pendingDocument.Task;
             if (uri is null)
                 return false;
 
             await using var target = ContentResolver?.OpenOutputStream(uri, "wt")
                 ?? throw new IOException("Output stream unavailable.");
-            await using var writer = new StreamWriter(target, new System.Text.UTF8Encoding(true));
-            await writer.WriteAsync(csv);
+            await target.WriteAsync(contents);
             return true;
         }
         finally
         {
-            pendingCsv = null;
+            pendingDocument = null;
         }
     }
 
@@ -75,15 +74,15 @@ public sealed class MainActivity : MauiAppCompatActivity
     protected override void OnActivityResult(int requestCode, Result resultCode, Android.Content.Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
-        if (requestCode == CreateCsvRequestCode)
-            pendingCsv?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
+        if (requestCode == CreateDocumentRequestCode)
+            pendingDocument?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
         else if (requestCode == ConfirmCredentialRequestCode)
             pendingCredential?.TrySetResult(resultCode == Result.Ok);
     }
 
     protected override void OnDestroy()
     {
-        pendingCsv?.TrySetCanceled();
+        pendingDocument?.TrySetCanceled();
         pendingCredential?.TrySetResult(false);
         base.OnDestroy();
     }
