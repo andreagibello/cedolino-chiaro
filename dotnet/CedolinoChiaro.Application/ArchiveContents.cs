@@ -1,0 +1,96 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace CedolinoChiaro.Application;
+
+public sealed record ArchivedPayroll(DateOnly? Period, string Type, decimal? DeclaredNet,
+    IReadOnlyList<PayrollDetail> Details, IReadOnlyList<string> Warnings);
+
+public sealed record ArchivedDiaryDay(DateOnly Date, string? Kind, TimeOnly? Start, TimeOnly? End,
+    int? BreakMinutes, decimal? LeaveHours, string? Note);
+
+public sealed record ArchiveContents(IReadOnlyList<ArchivedPayroll> Documents, IReadOnlyList<ArchivedDiaryDay> Diary);
+
+public sealed class ArchiveContentsReader(IArchiveStore archive)
+{
+    public async Task<ArchiveContents> ReadAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var payload = await archive.ReadAsync(id, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var snapshot = JsonDocument.Parse(payload);
+            var root = snapshot.RootElement;
+            var documents = new List<ArchivedPayroll>();
+            foreach (var item in root.GetProperty("cedolini").EnumerateObject())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var entry = item.Value;
+                if (entry.ValueKind != JsonValueKind.Object)
+                    continue;
+
+                var warnings = entry.TryGetProperty("avvisi", out var array) && array.ValueKind == JsonValueKind.Array
+                    ? array.EnumerateArray().Where(value => value.ValueKind == JsonValueKind.String)
+                        .Select(value => value.GetString()!).Where(value => !string.IsNullOrWhiteSpace(value)).ToArray()
+                    : [];
+                documents.Add(new ArchivedPayroll(ArchiveReports.GetPeriod(entry),
+                    ArchiveReports.GetDocumentType(item.Name, entry),
+                    ArchiveReports.TryDeclaredNet(entry, out var net) ? net : null,
+                    PayrollDetails.Read(entry), warnings));
+            }
+
+            var diary = new List<ArchivedDiaryDay>();
+            if (root.TryGetProperty("diario", out var days) && days.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var day in days.EnumerateObject())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (DateOnly.TryParseExact(day.Name, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out var date) && ReadDay(date, day.Value) is { } entry)
+                        diary.Add(entry);
+                }
+            }
+
+            return new ArchiveContents(documents.OrderByDescending(row => row.Period).ToArray(),
+                diary.OrderByDescending(row => row.Date).ToArray());
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(payload);
+        }
+    }
+
+    private static ArchivedDiaryDay? ReadDay(DateOnly date, JsonElement entry)
+    {
+        if (entry.ValueKind == JsonValueKind.String)
+            return new(date, null, null, null, null, null, entry.GetString());
+        if (entry.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var minutes = Number(entry, "p");
+        var pause = minutes is >= 0 and <= 1440 && decimal.Truncate(minutes.Value) == minutes.Value
+            ? (int?)minutes.Value : null;
+        return new(date, Text(entry, "t"), ReadTime(entry, "e"), ReadTime(entry, "u"),
+            pause, Number(entry, "po") is >= 0 and <= 24 and var leave ? leave : null, Text(entry, "nota"));
+    }
+
+    private static TimeOnly? ReadTime(JsonElement entry, string name) =>
+        TimeOnly.TryParseExact(Text(entry, name), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+            ? time : null;
+
+    private static string? Text(JsonElement entry, string name) =>
+        entry.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static decimal? Number(JsonElement entry, string name)
+    {
+        if (!entry.TryGetProperty(name, out var value))
+            return null;
+        return value.ValueKind switch
+        {
+            JsonValueKind.Number when value.TryGetDecimal(out var number) => number,
+            JsonValueKind.String when decimal.TryParse(value.GetString(), NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture, out var parsed) => parsed,
+            _ => null
+        };
+    }
+}

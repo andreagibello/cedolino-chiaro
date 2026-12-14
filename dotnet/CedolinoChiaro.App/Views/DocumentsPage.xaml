@@ -49,6 +49,38 @@
                     <Picker Title="Scegli un archivio" ItemsSource="{Binding Archives}"
                             SelectedItem="{Binding SelectedArchive}"
                             ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchiveRow}" />
+                    <Button Text="Vedi cedolini e diario" Command="{Binding ViewArchiveCommand}" />
+                    <VerticalStackLayout IsVisible="{Binding HasArchiveContents}" Spacing="8">
+                        <Label Style="{StaticResource Section}" Text="Cedolini salvati" />
+                        <Picker Title="Scegli un cedolino" ItemsSource="{Binding ArchivedDocuments}"
+                                SelectedItem="{Binding SelectedDocument}"
+                                ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchivedPayrollRow}" />
+                        <Label Text="{Binding ArchivedWarnings}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding ArchivedDetails}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReportRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding Value}" Grid.Column="1" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Style="{StaticResource Section}" Text="Diario presenze" />
+                        <Picker Title="Scegli il mese del diario" ItemsSource="{Binding DiaryMonths}"
+                                SelectedItem="{Binding SelectedDiaryMonth}"
+                                ItemDisplayBinding="{Binding Title, x:DataType=vm:DiaryMonthRow}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DiaryDays}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReportRow">
+                                    <Grid ColumnDefinitions="75,*" ColumnSpacing="10">
+                                        <Label Text="{Binding Label}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Value}" Grid.Column="1" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
                     <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
                     <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">
                         <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />

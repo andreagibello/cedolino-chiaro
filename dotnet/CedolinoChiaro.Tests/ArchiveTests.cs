@@ -39,6 +39,50 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task ReopensStoredPayrollAndLegacyAttendanceDiary()
+    {
+        var path = Path.Combine(directory, "contents.sqlite3");
+        var store = new EncryptedArchiveStore(path, new TestKeys());
+        var payload = """
+            {"app":"il-mio-cedolino","versione":1,"cedolini":{
+                "busta-202604":{"anno":2026,"mese":4,"voci":[{"cat":"Netto","importo":178920},
+                    {"cat":"ContributiInps","importo":12500}],"avvisi":["Controlla il periodo"]},
+                "pensione":{"voci":[{"cat":"Netto","importo":0}]},"riga-non-valida":null},
+              "diario":{
+                "2026-04-04":"Nota sintetica",
+                "2026-04-03":{"t":"P","e":"08:15","u":"13:15","p":"30","po":"2.5"},
+                "2026-02-31":{"e":"09:00"},
+                "2026-04-02":{"e":"24:55","p":-5,"po":50}}}
+            """u8.ToArray();
+        await store.ImportAsync(payload, default);
+        var summary = Assert.Single(await store.ListAsync(default));
+
+        var reopened = await new ArchiveContentsReader(new EncryptedArchiveStore(path, new TestKeys()))
+            .ReadAsync(summary.Id);
+
+        var current = reopened.Documents[0];
+        Assert.Equal(2, reopened.Documents.Count);
+        Assert.Equal(new DateOnly(2026, 4, 1), current.Period);
+        Assert.Equal("Busta paga", current.Type);
+        Assert.Equal(1789.20m, current.DeclaredNet);
+        Assert.Equal(125m, Assert.Single(current.Details).Amount);
+        Assert.Equal("Controlla il periodo", Assert.Single(current.Warnings));
+        Assert.Null(reopened.Documents[1].Period);
+        Assert.Equal(0m, reopened.Documents[1].DeclaredNet);
+
+        Assert.Equal(3, reopened.Diary.Count);
+        Assert.Equal("Nota sintetica", reopened.Diary[0].Note);
+        Assert.Equal(new TimeOnly(8, 15), reopened.Diary[1].Start);
+        Assert.Equal(new TimeOnly(13, 15), reopened.Diary[1].End);
+        Assert.Equal(30, reopened.Diary[1].BreakMinutes);
+        Assert.Equal(2.5m, reopened.Diary[1].LeaveHours);
+        Assert.Null(reopened.Diary[2].Start);
+        Assert.Null(reopened.Diary[2].BreakMinutes);
+        Assert.Null(reopened.Diary[2].LeaveHours);
+        Assert.DoesNotContain("Nota sintetica", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+    }
+
+    [Fact]
     public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
     {
         var path = Path.Combine(directory, "archive.sqlite3");

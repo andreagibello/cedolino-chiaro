@@ -11,11 +11,13 @@ using System.Text.Json;
 namespace CedolinoChiaro.App.ViewModels;
 
 public sealed record ArchiveRow(Guid Id, string Title, string Detail);
+public sealed record ArchivedPayrollRow(string Title, ArchivedPayroll Document);
+public sealed record DiaryMonthRow(string Title, IReadOnlyList<ReportRow> Days);
 public sealed record ReportRow(string Label, string Value);
 public sealed record MonthChartRow(string Label, string Amount, double Share, MonthlyNet Month);
 
 public sealed partial class DocumentsViewModel(
-    ArchiveImport import, IArchiveStore store, ArchiveReports reports, IPdfPayrollReader pdf,
+    ArchiveImport import, IArchiveStore store, ArchiveReports reports, ArchiveContentsReader contentsReader, IPdfPayrollReader pdf,
     IDeviceUnlock device, IReportExport export, ILogger<DocumentsViewModel> log) : ObservableObject
 {
     private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
@@ -33,6 +35,15 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private bool hasReport;
     [ObservableProperty] private ArchiveRow? selectedArchive;
     [ObservableProperty] private IReadOnlyList<ArchiveRow> archives = [];
+    [ObservableProperty] private bool hasArchiveContents;
+    [ObservableProperty] private IReadOnlyList<ArchivedPayrollRow> archivedDocuments = [];
+    [ObservableProperty] private ArchivedPayrollRow? selectedDocument;
+    [ObservableProperty] private IReadOnlyList<ReportRow> archivedDetails = [];
+    [ObservableProperty] private string archivedWarnings = "";
+    [ObservableProperty] private IReadOnlyList<DiaryMonthRow> diaryMonths = [];
+    [ObservableProperty] private DiaryMonthRow? selectedDiaryMonth;
+    [ObservableProperty] private IReadOnlyList<ReportRow> diaryDays = [];
+
     [ObservableProperty] private IReadOnlyList<MonthChartRow> monthlyRows = [];
     [ObservableProperty] private MonthChartRow? selectedMonth;
     [ObservableProperty] private string comparison = "";
@@ -130,12 +141,90 @@ public sealed partial class DocumentsViewModel(
     });
 
     [RelayCommand]
+    private Task ViewArchiveAsync() => ExecuteAsync("archive_contents", async () =>
+    {
+        if (SelectedArchive is not { } selected)
+        {
+            Status = "Scegli un archivio.";
+            return;
+        }
+
+        if (!await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        var contents = await contentsReader.ReadAsync(selected.Id);
+        if (SelectedArchive != selected)
+            return;
+
+        ArchivedDocuments = contents.Documents.Select(document => new ArchivedPayrollRow(
+            $"{document.Type} · {document.Period?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare"} · " +
+            (document.DeclaredNet?.ToString("C", Italian) ?? "netto da verificare"), document)).ToArray();
+        DiaryMonths = contents.Diary.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
+            .Select(month => new DiaryMonthRow(month.Key.ToString("MMMM yyyy", Italian),
+                month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray()))
+            .ToArray();
+        SelectedDocument = ArchivedDocuments.FirstOrDefault();
+        SelectedDiaryMonth = DiaryMonths.FirstOrDefault();
+        HasArchiveContents = true;
+    });
+
+    partial void OnSelectedDocumentChanged(ArchivedPayrollRow? value)
+    {
+        ArchivedDetails = value?.Document.Details.Select(detail => new ReportRow(detail.Name,
+            detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian)))
+            .ToArray() ?? [];
+        ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
+    }
+
+    partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value) => DiaryDays = value?.Days ?? [];
+
+    partial void OnSelectedArchiveChanged(ArchiveRow? value)
+    {
+        HasArchiveContents = false;
+        SelectedDocument = null;
+        SelectedDiaryMonth = null;
+        ArchivedDocuments = [];
+        DiaryMonths = [];
+        MonthlyRows = [];
+        SelectedMonth = null;
+        AnnualRows = [];
+        HasReport = false;
+        currentReport = null;
+    }
+
+    private static string DescribeDiaryDay(ArchivedDiaryDay day)
+    {
+        var parts = new List<string>();
+        var label = day.Kind switch
+        {
+            "F" => "Ferie", "P" => "Permesso", "M" => "Malattia", "I" => "Infortunio",
+            "FS" => "Festività", "R" => "Riposo", _ => null
+        };
+        if (label is not null)
+            parts.Add(label);
+        if (day.Start is { } start)
+            parts.Add($"Entrata {start:HH:mm}");
+        if (day.End is { } end)
+            parts.Add($"Uscita {end:HH:mm}");
+        if (day.BreakMinutes is { } pause)
+            parts.Add($"Pausa {pause} min");
+        if (day.LeaveHours is { } hours)
+            parts.Add("Permesso " + hours.ToString("0.##", Italian) + " ore");
+        if (!string.IsNullOrWhiteSpace(day.Note))
+            parts.Add(day.Note);
+        return parts.Count == 0 ? "Nessun orario registrato" : string.Join(" · ", parts);
+    }
+
+    [RelayCommand]
     private Task ShowReportAsync() => ExecuteAsync("report_read", async () =>
     {
         if (SelectedArchive is not { } selected || !await ConfirmAsync())
             return;
 
-        currentReport = await reports.ReadAsync(selected.Id);
+        var report = await reports.ReadAsync(selected.Id);
+        if (SelectedArchive != selected)
+            return;
+        currentReport = report;
         var largest = currentReport.Months.Select(m => Math.Abs(m.DeclaredNet)).DefaultIfEmpty().Max();
         MonthlyRows = currentReport.Months.Select(m => new MonthChartRow(
             new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", Italian) + " · " + m.DocumentType,
@@ -170,11 +259,6 @@ public sealed partial class DocumentsViewModel(
         ClearPreview();
         Archives = [];
         SelectedArchive = null;
-        MonthlyRows = [];
-        SelectedMonth = null;
-        AnnualRows = [];
-        HasReport = false;
-        currentReport = null;
     }
 
     private void ClearPreview()

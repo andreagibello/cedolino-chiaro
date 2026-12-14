@@ -60,26 +60,15 @@ public sealed class ArchiveReports(IArchiveStore archive)
             cancellationToken.ThrowIfCancellationRequested();
             var document = item.Value;
             if (document.ValueKind != JsonValueKind.Object ||
-                !TryInteger(document, "anno", out var year) || year is < 1900 or > 9999 ||
-                !TryInteger(document, "mese", out var month) || month is < 1 or > 12 ||
+                GetPeriod(document) is not { } period ||
                 !TryDeclaredNet(document, out var net))
             {
                 missing++;
                 continue;
             }
 
-            var type = document.TryGetProperty("tipoDoc", out var kind) && kind.ValueKind == JsonValueKind.String
-                ? kind.GetString() : item.Name.Split('-')[0];
-            if (item.Name.All(char.IsAsciiDigit) && (type is null || type == item.Name))
-                type = "pensione";
-            type = type switch
-            {
-                "busta" => "Busta paga",
-                "pensione" => "Pensione",
-                _ => "Altro"
-            };
-
-            var key = (year, month, type);
+            var type = GetDocumentType(item.Name, document);
+            var key = (period.Year, period.Month, type);
             var prior = months.GetValueOrDefault(key);
             months[key] = (prior.Count + 1, prior.Net + net);
         }
@@ -94,7 +83,28 @@ public sealed class ArchiveReports(IArchiveStore archive)
         return new ArchiveReport(monthly, annual, missing);
     }
 
-    private static bool TryDeclaredNet(JsonElement document, out decimal amount)
+    internal static string GetDocumentType(string id, JsonElement document)
+    {
+        var type = document.TryGetProperty("tipoDoc", out var kind) && kind.ValueKind == JsonValueKind.String
+            ? kind.GetString() : id.Split('-', 2)[0];
+        if (id.Length > 0 && id.All(char.IsAsciiDigit) && (type is null || type == id))
+            type = "pensione";
+
+        return type switch
+        {
+            "busta" => "Busta paga",
+            "pensione" => "Pensione",
+            _ => "Altro"
+        };
+    }
+
+    internal static DateOnly? GetPeriod(JsonElement document) =>
+        TryInteger(document, "anno", out var year) && year is >= 1900 and <= 9999 &&
+        TryInteger(document, "mese", out var month) && month is >= 1 and <= 12
+            ? new DateOnly(year, month, 1)
+            : null;
+
+    internal static bool TryDeclaredNet(JsonElement document, out decimal amount)
     {
         amount = 0m;
         if (!document.TryGetProperty("voci", out var lines) || lines.ValueKind != JsonValueKind.Array)

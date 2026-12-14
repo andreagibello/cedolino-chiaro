@@ -24,6 +24,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IReportExport, PlatformReportExport>();
         builder.Services.AddSingleton<ArchiveImport>();
         builder.Services.AddSingleton<ArchiveReports>();
+        builder.Services.AddSingleton<ArchiveContentsReader>();
         builder.Services.AddTransient<DocumentsViewModel>();
         builder.Services.AddTransient<SimulatorViewModel>();
         builder.Services.AddTransient<HomePage>();
