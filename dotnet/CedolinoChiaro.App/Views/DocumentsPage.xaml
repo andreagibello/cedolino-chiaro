@@ -93,6 +93,12 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+                        <Label Text="Nota del giorno" FontAttributes="Bold" />
+                        <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="Data della nota" />
+                        <Editor Text="{Binding DiaryNote}" Placeholder="Scrivi o modifica la nota"
+                                SemanticProperties.Description="Nota del diario" MaxLength="{Binding DiaryNoteLimit}"
+                                AutoSize="TextChanges" MinimumHeightRequest="64"/>
+                        <Button Text="Salva la nota" Command="{Binding SaveDiaryNoteCommand}" />
                     </VerticalStackLayout>
                     <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
                     <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">

@@ -13,8 +13,10 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder().UseMauiApp<App>();
         var archivePath = Path.Combine(FileSystem.AppDataDirectory, "archives.sqlite3");
         builder.Services.AddSingleton<IArchiveKeyProvider>(_ => new DeviceArchiveKey(archivePath));
-        builder.Services.AddSingleton<IArchiveStore>(services =>
+        builder.Services.AddSingleton(services =>
             new EncryptedArchiveStore(archivePath, services.GetRequiredService<IArchiveKeyProvider>()));
+        builder.Services.AddSingleton<IArchiveStore>(services => services.GetRequiredService<EncryptedArchiveStore>());
+        builder.Services.AddSingleton<IArchiveDiary>(services => services.GetRequiredService<EncryptedArchiveStore>());
         builder.Services.AddSingleton<ILegacyBackupReader, LegacyBackupReader>();
         builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
 #if ANDROID

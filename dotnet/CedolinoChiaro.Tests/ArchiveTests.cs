@@ -83,6 +83,40 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task DiaryEditsAreEncryptedAndConcurrentUpdatesPreserveAttendanceAndOriginalImport()
+    {
+        var path = Path.Combine(directory, "diary.sqlite3");
+        var store = new EncryptedArchiveStore(path, new TestKeys());
+        var payload = """
+            {"app":"il-mio-cedolino","versione":1,"cedolini":{},
+             "diario":{"2026-04-04":{"t":"P","e":"08:15","po":"2"},"2026-04-03":"Nota precedente"}}
+            """u8.ToArray();
+        await store.ImportAsync(payload, default);
+        var archive = Assert.Single(await store.ListAsync(default));
+        var existing = new DateOnly(2026, 4, 4);
+        var legacyNote = new DateOnly(2026, 4, 3);
+        var newDay = new DateOnly(2026, 4, 5);
+        var otherConnection = new EncryptedArchiveStore(path, new TestKeys());
+
+        await Task.WhenAll(store.SetNoteAsync(archive.Id, existing, "  Prima nota nuova  ", default),
+            otherConnection.SetNoteAsync(archive.Id, newDay, "Seconda nota nuova", default));
+        await store.SetNoteAsync(archive.Id, legacyNote, null, default);
+        Assert.Equal(ArchiveImportStatus.AlreadyPresent, await store.ImportAsync(payload, default));
+        var restored = await new ArchiveContentsReader(otherConnection).ReadAsync(archive.Id);
+        Assert.Equal(2, restored.Diary.Count);
+        Assert.Equal("Seconda nota nuova", restored.Diary[0].Note);
+        Assert.Equal("Prima nota nuova", restored.Diary[1].Note);
+        Assert.Equal(new TimeOnly(8, 15), restored.Diary[1].Start);
+        Assert.Equal(2m, restored.Diary[1].LeaveHours);
+        Assert.DoesNotContain("Prima nota nuova", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+
+        await store.SetNoteAsync(archive.Id, existing, "  ", default);
+        var cleared = await new ArchiveContentsReader(otherConnection).ReadAsync(archive.Id);
+        Assert.Null(cleared.Diary[1].Note);
+        Assert.Equal(new TimeOnly(8, 15), cleared.Diary[1].Start);
+    }
+
+    [Fact]
     public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
     {
         var path = Path.Combine(directory, "archive.sqlite3");

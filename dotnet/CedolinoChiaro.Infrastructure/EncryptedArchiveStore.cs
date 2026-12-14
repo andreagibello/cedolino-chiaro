@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace CedolinoChiaro.Infrastructure;
 
-public sealed class EncryptedArchiveStore(string path, IArchiveKeyProvider keys) : IArchiveStore
+public sealed partial class EncryptedArchiveStore(string path, IArchiveKeyProvider keys) : IArchiveStore
 {
     private const int NonceSize = 12;
     private const int TagSize = 16;
@@ -143,7 +143,7 @@ public sealed class EncryptedArchiveStore(string path, IArchiveKeyProvider keys)
         return new ArchiveSummary(id, documents.EnumerateObject().Count(), diaryCount);
     }
 
-    private static byte[] Encrypt(Guid id, byte[] payload, byte[] key)
+    private static byte[] Encrypt(Guid id, ReadOnlySpan<byte> payload, byte[] key)
     {
         var envelope = new byte[1 + NonceSize + TagSize + payload.Length];
         envelope[0] = 1;

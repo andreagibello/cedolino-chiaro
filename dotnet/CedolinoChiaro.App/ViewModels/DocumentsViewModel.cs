@@ -19,11 +19,12 @@ public sealed record MonthChartRow(string Label, string Amount, double Share, Mo
 
 public sealed partial class DocumentsViewModel(
     ArchiveImport import, IArchiveStore store, ArchiveReports reports, ArchiveContentsReader contentsReader, IPdfPayrollReader pdf,
-    IDeviceUnlock device, IReportExport export, ILogger<DocumentsViewModel> log) : ObservableObject
+    IArchiveDiary diary, IDeviceUnlock device, IReportExport export, ILogger<DocumentsViewModel> log) : ObservableObject
 {
     private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
     private PdfReview? review;
     private ArchiveReport? currentReport;
+    private IReadOnlyList<ArchivedDiaryDay> loadedDiary = [];
 
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string backupPassword = "";
@@ -50,6 +51,9 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private IReadOnlyList<DiaryMonthRow> diaryMonths = [];
     [ObservableProperty] private DiaryMonthRow? selectedDiaryMonth;
     [ObservableProperty] private IReadOnlyList<ReportRow> diaryDays = [];
+    [ObservableProperty] private DateTime? diaryDate = DateTime.Today;
+    [ObservableProperty] private string diaryNote = "";
+    public int DiaryNoteLimit => IArchiveDiary.MaximumNoteLength;
 
     [ObservableProperty] private IReadOnlyList<MonthChartRow> monthlyRows = [];
     [ObservableProperty] private MonthChartRow? selectedMonth;
@@ -202,14 +206,51 @@ public sealed partial class DocumentsViewModel(
         ArchivedDocuments = contents.Documents.Select(document => new ArchivedPayrollRow(
             $"{document.Type} · {document.Period?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare"} · " +
             (document.DeclaredNet?.ToString("C", Italian) ?? "netto da verificare"), document)).ToArray();
-        DiaryMonths = contents.Diary.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
+        SelectedDocument = ArchivedDocuments.FirstOrDefault();
+        SetDiary(contents.Diary, null);
+        DiaryDate = contents.Diary.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
+        LoadDiaryNote();
+        HasArchiveContents = true;
+    });
+
+    [RelayCommand]
+    private Task SaveDiaryNoteAsync() => ExecuteAsync("diary_note_save", async () =>
+    {
+        if (!HasArchiveContents || SelectedArchive is not { } selected || DiaryDate is not { } chosen)
+            return;
+
+        var date = DateOnly.FromDateTime(chosen);
+        var note = DiaryNote;
+        if (!await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        await diary.SetNoteAsync(selected.Id, date, note, default);
+        var updated = await contentsReader.ReadAsync(selected.Id);
+        if (SelectedArchive != selected)
+            return;
+
+        SetDiary(updated.Diary, date);
+        LoadDiaryNote();
+        Status = string.IsNullOrWhiteSpace(note) ? "Nota rimossa." : "Nota salvata nell’archivio.";
+    });
+
+    private void SetDiary(IReadOnlyList<ArchivedDiaryDay> days, DateOnly? preferredDate)
+    {
+        loadedDiary = days;
+        DiaryMonths = days.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
             .Select(month => new DiaryMonthRow(month.Key.ToString("MMMM yyyy", Italian),
                 month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray()))
             .ToArray();
-        SelectedDocument = ArchivedDocuments.FirstOrDefault();
-        SelectedDiaryMonth = DiaryMonths.FirstOrDefault();
-        HasArchiveContents = true;
-    });
+        SelectedDiaryMonth = preferredDate is { } date
+            ? DiaryMonths.FirstOrDefault(month => month.Title == date.ToString("MMMM yyyy", Italian))
+                ?? DiaryMonths.FirstOrDefault()
+            : DiaryMonths.FirstOrDefault();
+    }
+
+    partial void OnDiaryDateChanged(DateTime? value) => LoadDiaryNote();
+
+    private void LoadDiaryNote() => DiaryNote = DiaryDate is { } date
+        ? loadedDiary.FirstOrDefault(day => day.Date == DateOnly.FromDateTime(date))?.Note ?? "" : "";
 
     partial void OnSelectedDocumentChanged(ArchivedPayrollRow? value)
     {
@@ -228,6 +269,9 @@ public sealed partial class DocumentsViewModel(
         SelectedDiaryMonth = null;
         ArchivedDocuments = [];
         DiaryMonths = [];
+        loadedDiary = [];
+        DiaryDate = DateTime.Today;
+        DiaryNote = "";
         MonthlyRows = [];
         SelectedMonth = null;
         AnnualRows = [];

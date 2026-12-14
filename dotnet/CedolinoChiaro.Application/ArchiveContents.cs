@@ -12,6 +12,13 @@ public sealed record ArchivedDiaryDay(DateOnly Date, string? Kind, TimeOnly? Sta
 
 public sealed record ArchiveContents(IReadOnlyList<ArchivedPayroll> Documents, IReadOnlyList<ArchivedDiaryDay> Diary);
 
+public interface IArchiveDiary
+{
+    const int MaximumNoteLength = 1000;
+
+    Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken);
+}
+
 public sealed class ArchiveContentsReader(IArchiveStore archive)
 {
     public async Task<ArchiveContents> ReadAsync(Guid id, CancellationToken cancellationToken = default)
