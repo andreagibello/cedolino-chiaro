@@ -5,7 +5,9 @@ namespace CedolinoChiaro.Application;
 
 public interface IPdfPayrollReader
 {
+    bool SupportsPhotos { get; }
     Task<PdfReview> ReadAsync(Stream source, CancellationToken cancellationToken);
+    Task<PdfReview> ReadPhotoAsync(Stream source, CancellationToken cancellationToken);
 }
 
 public sealed record PdfAttendanceDay(int Day, DiaryAttendance Attendance);
@@ -15,8 +17,15 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
 {
     public int RecognizedCount => Documents.GetArrayLength();
     public IReadOnlyList<PdfAttendanceSheet> AttendanceSheets { get; init; } = [];
+    public bool FromPhoto { get; init; }
+    public string? PayrollReadIssue => Documents.EnumerateArray()
+        .Select(document => document.TryGetProperty("problemaLettura", out var issue) &&
+            issue.ValueKind == JsonValueKind.String ? issue.GetString() : null)
+        .FirstOrDefault(issue => issue is not null);
+    public bool NeedsNewPhoto => (FromPhoto || OcrPages > 0) &&
+        (PayrollReadIssue is not null || PagesWithoutText > 0 || RecognizedCount == 0 && AttendanceSheets.Count == 0);
 
-    public bool CanArchive => PagesWithoutText == 0 && (RecognizedCount > 0 || AttendanceSheets.Count > 0) &&
+    public bool CanArchive => !NeedsNewPhoto && PagesWithoutText == 0 && (RecognizedCount > 0 || AttendanceSheets.Count > 0) &&
         Documents.EnumerateArray().All(CanSaveDocument) && TryCollectAttendance(out _);
 
     public PdfReview WithAttendancePeriod(int index, DateOnly period)
@@ -110,7 +119,7 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
 
     public byte[] CreateArchivePayload()
     {
-        if (PagesWithoutText != 0 || (RecognizedCount == 0 && AttendanceSheets.Count == 0) ||
+        if (NeedsNewPhoto || PagesWithoutText != 0 || (RecognizedCount == 0 && AttendanceSheets.Count == 0) ||
             !Documents.EnumerateArray().All(CanSaveDocument) || !TryCollectAttendance(out var attendance))
             throw new InvalidDataException("A saved PDF needs complete text and valid, unambiguous records.");
 

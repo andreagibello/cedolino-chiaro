@@ -111,7 +111,42 @@ public sealed class PdfTests
         Assert.Equal(1, withoutOcr.PagesWithoutText);
     }
 
-    private sealed class SyntheticOcr : IPayrollImageReader
+    [Theory]
+    [InlineData("Netto 1.300,00", null)]
+    [InlineData("Netto 1.030,00", "quadratura")]
+    [InlineData("Fine del cedolino", "netto")]
+    public async Task PhotoMustReconcileBeforeItCanBeArchived(string lastLine, string? problem)
+    {
+        using var photo = new MemoryStream([1]);
+        var review = await new PdfPayrollReader(new SyntheticOcr(lastLine)).ReadPhotoAsync(photo, default);
+        Assert.True(review.FromPhoto);
+        Assert.Equal(problem, review.PayrollReadIssue);
+        Assert.Equal(problem is not null, review.NeedsNewPhoto);
+        Assert.Equal(problem is null, review.CanArchive);
+        if (problem is not null)
+        {
+            Assert.Throws<InvalidDataException>(() => review.CreateArchivePayload());
+            Assert.True(review.WithPeriod(0, new DateOnly(2026, 12, 1)).NeedsNewPhoto);
+        }
+    }
+
+    [Fact]
+    public async Task UnreadablePhotoRequiresAnotherPhotoInsteadOfAnEmptyPreview()
+    {
+        using var photo = new MemoryStream([1]);
+        var review = await new PdfPayrollReader(new BlankOcr()).ReadPhotoAsync(photo, default);
+        Assert.True(review.NeedsNewPhoto);
+        Assert.Equal(0, review.RecognizedCount);
+        Assert.False(review.CanArchive);
+    }
+
+    private sealed class BlankOcr : IPayrollImageReader
+    {
+        public Task<PayrollImageText?> RecognizeAsync(byte[] encodedImage, CancellationToken cancellationToken) =>
+            Task.FromResult<PayrollImageText?>(null);
+    }
+
+    private sealed class SyntheticOcr(string lastLine = "Netto 1.300,00") : IPayrollImageReader
     {
         public Task<PayrollImageText?> RecognizeAsync(byte[] encodedImage, CancellationToken cancellationToken)
         {
@@ -121,7 +156,7 @@ public sealed class PdfTests
                 new("NOVEMBRE 2026", 10, 20, 85, 30),
                 new("Pensione 1.500,00", 10, 70, 120, 80),
                 new("IRPEF 200,00", 10, 100, 100, 110),
-                new("Netto 1.300,00", 10, 130, 110, 140),
+                new(lastLine, 10, 130, 110, 140),
             ]));
         }
     }

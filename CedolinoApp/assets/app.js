@@ -1277,6 +1277,7 @@
         if (!docs.length && cart.length) { apriSoloCartellino(cart); return; }
         cartelliniInAttesa = cart;
         if (docs.length > 1) { mostraPacchetto(docs); return; }
+        if (docs.daRifare) { errore("Non riesco a leggere con sicurezza tutte le voci della scansione. Scatta una nuova foto con il foglio intero, ben dritto e più luce, oppure importa il PDF originale."); return; }
         if (!docs.length && docs.scansione) { errore("È un PDF fatto di fotografie (una scansione) e non sono riuscito a leggerlo. Prova con una scansione più nitida, o fotografa i fogli con «Fotografa il foglio»."); return; }
         c = docs[0] || { voci: [] };
       } else c = Motore.leggi(new TextDecoder("utf-8").decode(buffer).split("\n"));
@@ -1391,7 +1392,9 @@
     if (pdfAttivo === doc) pdfAttivo = null;
     await doc.destroy();
     const { buste, cartellini } = separaCartellini(pagineOcr, 4);
-    const docs = buste.length ? Motore.leggiPacchetto(buste, { daFoto: true }).filter(c => c.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta")) : [];
+    const letti = buste.length ? Motore.leggiPacchetto(buste, { daFoto: true }) : [];
+    const docs = letti.filter(c => !Motore.problemaLettura(c));
+    docs.daRifare = letti.length !== docs.length || pagineOcr.some(p => !p.length);
     docs.forEach(c => { c.daFoto = true; });
     docs.scansione = true;
     docs.cartellini = cartellini;
@@ -1505,13 +1508,15 @@
         if (tipo === "pdf") {
           const trovati = await leggiPdf(f.dati, files.length > 1 ? f.nome : null);
           if (trovati.cartellini && trovati.cartellini.length) cartTrovati.push(...trovati.cartellini);
+          if (trovati.daRifare) problemi.push(f.nome + " (alcune voci della scansione sono incerte. Scatta una nuova foto delle pagine, oppure usa il PDF originale)");
           if (trovati.length) docs.push(...trovati);
-          else if (!(trovati.cartellini && trovati.cartellini.length)) problemi.push(f.nome + (trovati.scansione ? " (PDF fatto di fotografie: non sono riuscito a leggerlo, prova con una scansione più nitida)" : ""));
+          else if (!trovati.daRifare && !(trovati.cartellini && trovati.cartellini.length)) problemi.push(f.nome + (trovati.scansione ? " (PDF fatto di fotografie: non sono riuscito a leggerlo, prova con una scansione più nitida)" : ""));
         } else if (tipo === "immagine") {
           nFoto++;
           const bmp = await createImageBitmap(new Blob([f.dati], { type: f.mime || "image/jpeg" }));
           const c = await ocrImmagine(bmp, bmp.width, bmp.height, foto > 1 ? "Foto " + nFoto + " di " + foto : null);
-          if (c) docs.push(c); else problemi.push(f.nome + " (foto non leggibile)");
+          if (c) docs.push(c);
+          else problemi.push(f.nome + " (non ho letto con sicurezza tutte le voci e il netto. Scatta una nuova foto con il foglio intero e più luce)");
         } else if (tipo === "testo") {
           const c = Motore.leggi(new TextDecoder("utf-8").decode(f.dati).split("\n"));
           if (c.voci.length) docs.push(c); else problemi.push(f.nome);
@@ -1702,7 +1707,7 @@
       const pezzi = Motore.pezziDaOcr(parole, tela.width);
       if (soloPezzi) return pezzi;
       const c = Motore.leggiPezzi(pezzi, { daFoto: true });
-      if (!c.voci.filter(v => v.tipo === "Competenza" || v.tipo === "Trattenuta").length) return null;
+      if (Motore.problemaLettura(c)) return null;
       c.daFoto = true;
       return c;
     } finally {

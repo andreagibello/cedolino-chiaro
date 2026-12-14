@@ -1,6 +1,7 @@
 using CedolinoChiaro.Application;
 using Jint;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using UglyToad.PdfPig;
 
@@ -14,25 +15,67 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
     private static readonly Lazy<string> Motor = new(() => ReadResource("cedolino.motore.js"));
     private static readonly Lazy<string> Knowledge = new(() => ReadResource("cedolino.conoscenze.json"));
 
+    public bool SupportsPhotos => imageReader is not null;
+
     public async Task<PdfReview> ReadAsync(Stream source, CancellationToken cancellationToken)
+    {
+        var data = await ReadBytesAsync(source, MaximumBytes, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!data.AsSpan().StartsWith("%PDF-"u8))
+                throw new InvalidDataException("Unsupported PDF header.");
+
+            return await Task.Run(() => Read(data, cancellationToken), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(data);
+        }
+    }
+
+    public async Task<PdfReview> ReadPhotoAsync(Stream source, CancellationToken cancellationToken)
+    {
+        if (imageReader is null)
+            throw new NotSupportedException("Photo recognition is not available on this platform.");
+
+        var data = await ReadBytesAsync(source, MaximumBytes, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var photo = await imageReader.RecognizeAsync(data, cancellationToken).ConfigureAwait(false);
+            return await Task.Run(() =>
+            {
+                var pieces = GetImagePieces(photo, 595, 0);
+                return Analyze(pieces.Count == 0 ? [] : [pieces], pieces.Count == 0 ? 1 : 0, 1, 1,
+                    cancellationToken) with { FromPhoto = true };
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(data);
+        }
+    }
+
+    private static async Task<byte[]> ReadBytesAsync(Stream source, int limit, CancellationToken cancellationToken)
     {
         using var buffer = new MemoryStream();
         var chunk = new byte[81920];
-        while (true)
+        try
         {
-            var count = await source.ReadAsync(chunk, cancellationToken).ConfigureAwait(false);
-            if (count == 0)
-                break;
-            if (buffer.Length + count > MaximumBytes)
-                throw new InvalidDataException("PDF size exceeds the import limit.");
-            buffer.Write(chunk, 0, count);
+            while (true)
+            {
+                var count = await source.ReadAsync(chunk, cancellationToken).ConfigureAwait(false);
+                if (count == 0)
+                    return buffer.ToArray();
+                if (buffer.Length + count > limit)
+                    throw new InvalidDataException("Document size exceeds the import limit.");
+                buffer.Write(chunk, 0, count);
+            }
         }
-
-        if (!buffer.GetBuffer().AsSpan(0, (int)buffer.Length).StartsWith("%PDF-"u8))
-            throw new InvalidDataException("Unsupported PDF header.");
-
-        return await Task.Run(() => Read(buffer.ToArray(), cancellationToken),
-            cancellationToken).ConfigureAwait(false);
+        finally
+        {
+            CryptographicOperations.ZeroMemory(chunk);
+            CryptographicOperations.ZeroMemory(buffer.GetBuffer());
+        }
     }
 
     private async Task<PdfReview> Read(byte[] data, CancellationToken cancellationToken)
@@ -55,15 +98,9 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
             if (pieces.Count == 0 && imageReader is not null && GetScan(page) is { } encoded)
             {
                 var text = await imageReader.RecognizeAsync(encoded, cancellationToken).ConfigureAwait(false);
-                if (text is { Width: > 0, Height: > 0 } && text.Words.Count <= MaximumLettersPerPage)
-                {
-                    var scale = page.Width / text.Width;
-                    pieces = GroupWords(text.Words.Select(word =>
-                        new TextPiece(word.Text, word.Left * scale, page.Height - word.Bottom * scale,
-                            (word.Right - word.Left) * scale)));
-                    if (pieces.Count > 0)
-                        ocrPages++;
-                }
+                pieces = GetImagePieces(text, page.Width, page.Height);
+                if (pieces.Count > 0)
+                    ocrPages++;
             }
 
             if (pieces.Count == 0)
@@ -72,6 +109,23 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
                 textPages.Add(pieces);
         }
 
+        return Analyze(textPages, pagesWithoutText, pdf.NumberOfPages, ocrPages, cancellationToken);
+    }
+
+    private static List<TextPiece> GetImagePieces(PayrollImageText? image, double pageWidth, double pageHeight)
+    {
+        if (image is not { Width: > 0, Height: > 0 } || image.Words.Count > MaximumLettersPerPage)
+            return [];
+
+        var scale = pageWidth / image.Width;
+        return GroupWords(image.Words.Where(word => word.Right > word.Left && word.Bottom > word.Top)
+            .Select(word => new TextPiece(word.Text.Trim(), word.Left * scale,
+                pageHeight - word.Bottom * scale, (word.Right - word.Left) * scale)));
+    }
+
+    private static PdfReview Analyze(List<List<TextPiece>> textPages, int pagesWithoutText, int totalPages,
+        int ocrPages, CancellationToken cancellationToken)
+    {
         // Only existing bundled code executes. Text and knowledge enter as JSON strings.
         var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(8))
             .LimitMemory(96_000_000).CancellationToken(cancellationToken));
@@ -92,12 +146,13 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
             }
             const documents = Motore.leggiPacchetto(payroll, { daFoto: includesOcr })
                 .filter(d => d.nettoDichiarato != null ||
-                    d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta"));
+                    d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta"))
+                .map(d => Object.assign(d, { problemaLettura: Motore.problemaLettura(d) }));
             JSON.stringify({ documents, attendance });
             """).AsString();
         using var json = JsonDocument.Parse(result);
         var root = json.RootElement;
-        return new PdfReview(root.GetProperty("documents").Clone(), pagesWithoutText, pdf.NumberOfPages, ocrPages)
+        return new PdfReview(root.GetProperty("documents").Clone(), pagesWithoutText, totalPages, ocrPages)
         {
             AttendanceSheets = root.GetProperty("attendance").EnumerateArray().Select(ReadAttendance).ToArray()
         };

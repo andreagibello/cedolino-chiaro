@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSCameraUsageDescription</key>
+    <string>Usa la fotocamera per fotografare il cedolino e leggerlo sul dispositivo.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Scegli una foto del cedolino da leggere sul dispositivo.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Usa Face ID per accedere al tuo archivio di cedolini.</string>
 	<key>LSRequiresIPhoneOS</key>

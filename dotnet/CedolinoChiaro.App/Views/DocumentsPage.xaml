@@ -11,6 +11,8 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Style="{StaticResource Section}" Text="Cedolini e cartellini PDF" />
                     <Button Text="Scegli un PDF" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
+                    <Button Text="Scatta una foto" IsVisible="{Binding CanCapturePhoto}" Command="{Binding CapturePhotoCommand}" />
+                    <Button Text="Scegli una foto" IsVisible="{Binding CanReadPhoto}" Command="{Binding PickPhotoCommand}" />
                     <Label Text="{Binding PreviewText}" />
                     <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">

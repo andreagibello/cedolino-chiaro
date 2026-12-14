@@ -4,6 +4,8 @@ using CedolinoChiaro.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Accessibility;
+using Microsoft.Maui.Media;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -80,6 +82,9 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private string comparison = "";
     [ObservableProperty] private IReadOnlyList<ReportRow> annualRows = [];
 
+    public bool CanReadPhoto => pdf.SupportsPhotos;
+    public bool CanCapturePhoto => CanReadPhoto && MediaPicker.Default.IsCaptureSupported;
+
     [RelayCommand]
     private Task ReadPdfAsync() => ExecuteAsync("pdf_preview", async () =>
     {
@@ -93,23 +98,90 @@ public sealed partial class DocumentsViewModel(
             return;
 
         await using var stream = await result.OpenReadAsync();
-        review = await pdf.ReadAsync(stream, default);
-        if (review.RecognizedCount == 0 && review.AttendanceSheets.Count == 0)
+        ShowReadResult(await pdf.ReadAsync(stream, default));
+    });
+
+    [RelayCommand]
+    private Task PickPhotoAsync() => ReadPhotoAsync(false);
+
+    [RelayCommand]
+    private Task CapturePhotoAsync() => ReadPhotoAsync(true);
+
+    private Task ReadPhotoAsync(bool capture) => ExecuteAsync("photo_preview", async () =>
+    {
+        if (!CanReadPhoto || capture && !CanCapturePhoto)
+            return;
+
+        ClearPreview();
+        var options = new MediaPickerOptions
         {
-            Status = review.PagesWithoutText > 0
-                ? "Il PDF contiene pagine senza testo. Per questa scansione usa l’OCR di Cedolino Chiaro 1.12."
+            Title = "Scegli una foto della busta paga",
+            SelectionLimit = 1,
+            MaximumWidth = 3500,
+            MaximumHeight = 3500,
+            RotateImage = true,
+            PreserveMetaData = false
+        };
+        var file = capture
+            ? await MediaPicker.Default.CapturePhotoAsync(options)
+            : (await MediaPicker.Default.PickPhotosAsync(options)).FirstOrDefault();
+        if (file is null)
+            return;
+
+        var failure = await UserOperation.RunAsync(log, "photo_ocr", async () =>
+        {
+            await using var stream = await file.OpenReadAsync();
+            ShowReadResult(await pdf.ReadPhotoAsync(stream, default));
+        });
+        if (failure is not null)
+            AskForNewPhoto("Non riesco a leggere questa foto.");
+    });
+
+    private void ShowReadResult(PdfReview result)
+    {
+        review = result;
+        if (result.NeedsNewPhoto)
+        {
+            AskForNewPhoto(DescribeReadIssue(result.PayrollReadIssue));
+            return;
+        }
+
+        if (result.RecognizedCount == 0 && result.AttendanceSheets.Count == 0)
+        {
+            Status = result.PagesWithoutText > 0
+                ? "Il PDF contiene pagine senza testo che non sono riuscito a leggere. Scatta una nuova foto o importa il PDF originale."
                 : "Non ho riconosciuto cedolini o cartellini in questo PDF.";
             return;
         }
 
         RefreshPreview(0);
-        if (review.PagesWithoutText > 0)
-            Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
-        else if (review.OcrPages > 0)
-            Status = "Testo ricavato da scansione. Confronta i dati con il PDF prima di salvare.";
+        if (result.PayrollReadIssue is { } issue)
+        {
+            AskForNewPhoto(DescribeReadIssue(issue));
+
+        }
+        else if (result.PagesWithoutText > 0)
+            AskForNewPhoto("Alcune pagine del PDF non sono leggibili.");
+        else if (result.OcrPages > 0)
+            Status = "Confronta le voci e il netto con il documento prima di salvare.";
         else if (!CanSavePreview)
             Status = "Controlla i periodi, i netti e le date dei cartellini prima di salvare.";
-    });
+    }
+
+    private static string DescribeReadIssue(string? issue) => issue switch
+    {
+        "netto" => "Non riesco a leggere il netto stampato.",
+        "totali" => "Non riesco a leggere i totali stampati di competenze o trattenute.",
+        "quadratura" => "Le voci lette e i totali della busta non tornano.",
+        "ricostruzione" => "Alcuni importi si possono ricavare dai totali, ma le singole voci non sono leggibili con sicurezza.",
+        _ => "Non riesco a leggere con sicurezza le voci del documento."
+    };
+
+    private void AskForNewPhoto(string reason)
+    {
+        Status = reason + " Scatta una nuova foto con il foglio intero, ben dritto e più luce, oppure importa il PDF originale.";
+        SemanticScreenReader.Default.Announce(Status);
+    }
 
     [RelayCommand]
     private void ApplyPdfPeriod()
@@ -130,8 +202,11 @@ public sealed partial class DocumentsViewModel(
             ? review.WithPeriod(selected.Index, period)
             : review.WithAttendancePeriod(selected.Index - review.RecognizedCount, period);
         RefreshPreview(selected.Index);
-        Status = CanSavePreview ? "Periodo aggiornato nell’anteprima."
-            : "Periodo aggiornato. Controlla eventuali pagine, giorni o documenti incompleti oppure in conflitto.";
+        if (review.PayrollReadIssue is { } issue)
+            AskForNewPhoto(DescribeReadIssue(issue));
+        else
+            Status = CanSavePreview ? "Periodo aggiornato nell’anteprima."
+                : "Periodo aggiornato. Controlla eventuali pagine, giorni o documenti incompleti oppure in conflitto.";
     }
 
     partial void OnSelectedPdfPeriodChanged(PdfPeriodRow? value)
@@ -170,7 +245,7 @@ public sealed partial class DocumentsViewModel(
             .ToArray();
         SelectedPdfPeriod = PdfPeriods[selectedIndex];
         CanCorrectPeriod = true;
-        CanSavePreview = preview.CanArchive;
+        CanSavePreview = preview.CanArchive && preview.PayrollReadIssue is not ("voci" or "netto" or "quadratura");
         CanImportAttendance = preview.CanArchiveAttendance;
     }
 
@@ -242,15 +317,6 @@ public sealed partial class DocumentsViewModel(
         await LoadRowsAsync();
         Status = "Diario vuoto creato. Selezionalo per registrare la prima giornata.";
     });
-        await store.ImportAsync(payload, default);
-        await LoadRowsAsync();
-        SelectedArchive = Archives.FirstOrDefault();
-        HasArchiveContents = true;
-        DiaryDate = DateTime.Today;
-        LoadDiaryDate();
-        Status = "Diario vuoto creato. Puoi registrare la prima giornata.";
-    });
-
     [RelayCommand]
     private Task ImportBackupAsync() => ExecuteAsync("backup_import", async () =>
     {

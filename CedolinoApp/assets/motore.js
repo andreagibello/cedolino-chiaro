@@ -135,6 +135,18 @@
     return c;
   }
 
+  // Una quadratura ottenuta ricostruendo un importo non conferma la lettura delle voci.
+  function problemaLettura(c) {
+    if (!c || !c.voci.some(v => (v.tipo === "Competenza" || v.tipo === "Trattenuta") &&
+      v.cat !== "Arrotondamento" && Number.isSafeInteger(v.importo))) return "voci";
+    if (!Number.isSafeInteger(c.nettoDichiarato)) return "netto";
+    if (c.daFoto && c.tipoDoc === "busta" && !c.voci.some(v =>
+      (v.cat === "TotaleLordo" || v.cat === "TotaleTrattenute") && Number.isSafeInteger(v.importo))) return "totali";
+    if (!c.quadraturaOk || c.extra.totaliIncoerenti) return "quadratura";
+    if (c.voci.some(v => v.ricavata)) return "ricostruzione";
+    return null;
+  }
+
   // ---------- Spiegatore ----------
   function spiegaVoci(c) {
     const out = [];
@@ -545,6 +557,7 @@
     if (irpef) {
       aggiungi("Irpef", irpef, "Trattenuta", !contributiStampati && irpefMese == null
         ? "Questa parte non sono riuscito a leggerla con precisione dalla foto: è IRPEF oppure un contributo. Controlla sul foglio." : null);
+      if (irpefMese == null) voci[voci.length - 1].ricavata = true;
       if (!contributiStampati && irpefMese == null) voci[voci.length - 1].descrizione = "Altre trattenute (tasse o contributi)";
     }
 
@@ -581,6 +594,8 @@
     if (totComp != null && Math.abs(totComp - compCorpo) > 1)
       avvisi.push("Il totale competenze stampato è " + euro(totComp) + ", ma le voci che ho letto fanno " + euro(compCorpo) + "." + forseFoto);
     const trattLette = voci.filter(v => v.tipo === "Trattenuta").reduce((a, v) => a + v.importo, 0);
+    extra.totaliIncoerenti = (totComp != null && Math.abs(totComp - compCorpo) > 1) ||
+      (totTratt != null && Math.abs(totTratt - trattLette) > 1);
     if (totTratt != null && Math.abs(totTratt - trattLette) > 1)
       avvisi.push("Il totale trattenute stampato è " + euro(totTratt) + ", ma le voci che ho letto fanno " + euro(trattLette) + "." + forseFoto);
 
@@ -971,22 +986,24 @@
       const manca = totRit - somma("Trattenuta");
       const cat = !voci.some(v => v.cat === "Irpef") && rigaDi(/ritenuta\s+fiscale.*netta/i) ? "Irpef"
         : !voci.some(v => v.cat === "ContributiInps") && rigaDi(/contribut|ritenute\s+social/i) ? "ContributiInps" : null;
-      if (cat) { const g = regBP(cat); voci.push({ descrizione: g.nome, cat, nome: g.nome, importo: manca, tipo: "Trattenuta",
+      if (cat) { const g = regBP(cat); voci.push({ descrizione: g.nome, cat, nome: g.nome, importo: manca, tipo: "Trattenuta", ricavata: true,
         testo: g.spiegazione + " (Importo ricavato dal totale delle ritenute.)" }); }
     }
     const forseFoto = opz.daFoto ? " Può essere un errore di lettura: controlla sul foglio." : "";
     if (totComp != null && totComp - somma("Competenza") > 1) {
       voci.push({ descrizione: "Altre competenze non lette", cat: "NonRiconosciuta", nome: "Altre competenze non lette",
-        importo: totComp - somma("Competenza"), tipo: "Competenza", testo: "Una parte delle competenze non sono riuscito a leggerla voce per voce: è la differenza con il totale stampato." });
+        importo: totComp - somma("Competenza"), tipo: "Competenza", ricavata: true, testo: "Una parte delle competenze non sono riuscito a leggerla voce per voce: è la differenza con il totale stampato." });
       avvisi.push("Alcune competenze non le ho lette voce per voce: le ho messe insieme in «Altre competenze non lette»." + forseFoto);
     } else if (totComp != null && somma("Competenza") - totComp > 1)
       avvisi.push("Il totale competenze stampato è " + euro(totComp) + ", ma le voci che ho letto fanno " + euro(somma("Competenza")) + "." + forseFoto);
     if (totRit != null && totRit - somma("Trattenuta") > 1) {
       voci.push({ descrizione: "Altre trattenute non lette", cat: "NonRiconosciuta", nome: "Altre trattenute non lette",
-        importo: totRit - somma("Trattenuta"), tipo: "Trattenuta", testo: "Una parte delle trattenute non sono riuscito a leggerla voce per voce: è la differenza con il totale stampato." });
+        importo: totRit - somma("Trattenuta"), tipo: "Trattenuta", ricavata: true, testo: "Una parte delle trattenute non sono riuscito a leggerla voce per voce: è la differenza con il totale stampato." });
       avvisi.push("Alcune trattenute non le ho lette voce per voce: le ho messe insieme in «Altre trattenute non lette»." + forseFoto);
     } else if (totRit != null && somma("Trattenuta") - totRit > 1)
       avvisi.push("Il totale ritenute stampato è " + euro(totRit) + ", ma le voci che ho letto fanno " + euro(somma("Trattenuta")) + "." + forseFoto);
+    extra.totaliIncoerenti = (totComp != null && Math.abs(totComp - somma("Competenza")) > 1) ||
+      (totRit != null && Math.abs(totRit - somma("Trattenuta")) > 1);
     if (netto != null) {
       const arr = netto - ((totComp != null ? totComp : somma("Competenza")) - (totRit != null ? totRit : somma("Trattenuta")));
       if (arr !== 0 && Math.abs(arr) < 100) {
@@ -1401,7 +1418,7 @@
       avvisi: c.avvisi, extra: c.extra, daFoto: c.daFoto });
   }
 
-  global.Motore = { eCartellino, leggiTimbrature, righeDaPezzi, anomalie, verificaPerequazione, pensioneFutura, giornoLiberazione, potereAcquisto, scudo, calcolaNettoAnnuo, scenario, confrontaMinimi, leggiCU, confrontaCU, csvDocumenti,
+  global.Motore = { problemaLettura, eCartellino, leggiTimbrature, righeDaPezzi, anomalie, verificaPerequazione, pensioneFutura, giornoLiberazione, potereAcquisto, scudo, calcolaNettoAnnuo, scenario, confrontaMinimi, leggiCU, confrontaCU, csvDocumenti,
     dataPagamentoPensione, mesiMancanti, leggiPacchetto, riepilogoAnni, impostaPeriodo, pezziDaOcr, ripulisciNumero, approfondisci, usaConoscenze, conoscenze, leggi, leggiPezzi, leggiBustaPaga, eBustaPaga, pezziDaItems, creaCedolino, spiegaVoci, confronta,
     righeDaTesto, righeDaPezzi, euro, euroConSegno, nomeMese };
 })(typeof window !== "undefined" ? window : globalThis);
