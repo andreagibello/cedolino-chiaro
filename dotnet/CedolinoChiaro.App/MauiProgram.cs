@@ -21,6 +21,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
 #if ANDROID
         builder.Services.AddSingleton<IPayrollImageReader, AndroidPayrollOcr>();
+#elif IOS
+        builder.Services.AddSingleton<IPayrollImageReader, ApplePayrollOcr>();
 #endif
         builder.Services.AddSingleton<IDeviceUnlock, PlatformDeviceUnlock>();
         builder.Services.AddSingleton<IReportExport, PlatformReportExport>();
