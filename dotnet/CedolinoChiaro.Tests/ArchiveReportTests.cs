@@ -36,11 +36,11 @@ public sealed class ArchiveReportTests
         var report = ArchiveReports.Build(payload);
         Assert.Equal(2, report.DocumentsWithoutVerifiedPeriodOrNet);
         Assert.Equal(3, report.Months.Count);
-        var salary = Assert.Single(report.Years.Where(row => row.DocumentType == "Busta paga"));
+        var salary = Assert.Single(report.Years, row => row.DocumentType == "Busta paga");
         Assert.Equal(2, salary.Months);
         Assert.Equal(3, salary.Documents);
         Assert.Equal(1450.50m, salary.DeclaredNet);
-        var pension = Assert.Single(report.Years.Where(row => row.DocumentType == "Pensione"));
+        var pension = Assert.Single(report.Years, row => row.DocumentType == "Pensione");
         Assert.Equal(900m, pension.DeclaredNet);
         Assert.Contains("2026;01;Busta paga;2;1450,50", report.ToCsv());
     }
