@@ -20,6 +20,7 @@ public sealed record DiaryMonthRow(DateOnly Period, string Title, IReadOnlyList<
 public sealed record DiaryKindRow(string Code, string Title);
 public sealed record ReportRow(string Label, string Value);
 public sealed record MonthChartRow(string Label, string Amount, double Share, MonthlyNet Month);
+public sealed record AnnualReportRow(string Label, string Amount, AnnualNet Year);
 
 public sealed partial class DocumentsViewModel(
     ArchiveImport import, IArchiveStore store, ArchiveReports reports, ArchiveContentsReader contentsReader, IPdfPayrollReader pdf,
@@ -86,7 +87,9 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private IReadOnlyList<MonthChartRow> monthlyRows = [];
     [ObservableProperty] private MonthChartRow? selectedMonth;
     [ObservableProperty] private string comparison = "";
-    [ObservableProperty] private IReadOnlyList<ReportRow> annualRows = [];
+    [ObservableProperty] private IReadOnlyList<AnnualReportRow> annualRows = [];
+    [ObservableProperty] private AnnualReportRow? selectedAnnualRow;
+    [ObservableProperty] private string annualComparison = "";
 
     public bool CanReadPhoto => pdf.SupportsPhotos;
     public bool CanCapturePhoto => CanReadPhoto && MediaPicker.Default.IsCaptureSupported;
@@ -551,6 +554,7 @@ public sealed partial class DocumentsViewModel(
         MonthlyRows = [];
         SelectedMonth = null;
         AnnualRows = [];
+        SelectedAnnualRow = null;
         HasReport = false;
         currentReport = null;
     }
@@ -598,8 +602,9 @@ public sealed partial class DocumentsViewModel(
             m.DeclaredNet.ToString("C", Italian), largest == 0 ? 0 : (double)(Math.Abs(m.DeclaredNet) / largest), m))
             .ToArray();
         SelectedMonth = MonthlyRows.FirstOrDefault();
-        AnnualRows = currentReport.Years.Select(y => new ReportRow(
-            $"{y.Year} · {y.DocumentType} · {y.Months} mesi", y.DeclaredNet.ToString("C", Italian))).ToArray();
+        AnnualRows = currentReport.Years.Select(y => new AnnualReportRow(
+            $"{y.Year} · {y.DocumentType} · {y.Months} mesi", y.DeclaredNet.ToString("C", Italian), y)).ToArray();
+        SelectedAnnualRow = AnnualRows.FirstOrDefault();
         HasReport = true;
         if (currentReport.DocumentsWithoutVerifiedPeriodOrNet > 0)
             Status = $"{currentReport.DocumentsWithoutVerifiedPeriodOrNet} documenti fuori dal riepilogo per periodo o netto mancante.";
@@ -647,6 +652,27 @@ public sealed partial class DocumentsViewModel(
         Comparison = value is null ? "" : currentReport?.ComparePreviousMonth(value.Month) is { } difference
             ? $"Variazione rispetto al mese precedente: {difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}"
             : "Mese precedente non presente per questo tipo di documento.";
+    }
+
+    partial void OnSelectedAnnualRowChanged(AnnualReportRow? value)
+    {
+        if (value is null)
+        {
+            AnnualComparison = "";
+            return;
+        }
+
+        var previousYear = value.Year.Year - 1;
+        if (currentReport?.ComparePreviousYear(value.Year) is not { } pair)
+        {
+            AnnualComparison = $"Nessun mese confrontabile con il {previousYear} per questo tipo di documento.";
+            return;
+        }
+
+        var months = pair.MatchingMonths == 1 ? "1 mese in comune" : $"{pair.MatchingMonths} mesi in comune";
+        AnnualComparison =
+            $"{months} · {value.Year.Year} {pair.CurrentNet.ToString("C", Italian)} · {previousYear} {pair.PreviousNet.ToString("C", Italian)}\n" +
+            $"Differenza {pair.Difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}";
     }
 
     public void Clear()

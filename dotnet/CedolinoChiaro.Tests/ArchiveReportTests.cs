@@ -52,4 +52,24 @@ public sealed class ArchiveReportTests
         var report = new ArchiveReport([first], [], 0);
         Assert.Null(report.ComparePreviousMonth(first));
     }
+
+    [Fact]
+    public void AnnualComparisonUsesOnlyMatchingMonthsAndTheSameDocumentType()
+    {
+        var annual = new AnnualNet(2026, "Busta paga", 3, 3, 3200m);
+        var report = new ArchiveReport(
+        [
+            new(2026, 1, "Busta paga", 1, 1200m), new(2026, 2, "Busta paga", 1, 500m),
+            new(2026, 3, "Busta paga", 1, 1500m), new(2025, 1, "Busta paga", 1, 1000m),
+            new(2025, 2, "Busta paga", 1, 0m), new(2025, 3, "Pensione", 1, 1200m),
+            new(2025, 12, "Busta paga", 1, 2700m), new(2024, 3, "Busta paga", 1, 1300m)
+        ], [annual], 0);
+
+        var comparison = Assert.IsType<AnnualNetComparison>(report.ComparePreviousYear(annual));
+        Assert.Equal(2, comparison.MatchingMonths);
+        Assert.Equal(1700m, comparison.CurrentNet);
+        Assert.Equal(1000m, comparison.PreviousNet);
+        Assert.Equal(700m, comparison.Difference);
+        Assert.Null(report.ComparePreviousYear(annual with { DocumentType = "Pensione" }));
+    }
 }

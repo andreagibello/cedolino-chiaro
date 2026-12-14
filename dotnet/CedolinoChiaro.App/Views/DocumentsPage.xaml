@@ -155,14 +155,17 @@
                             <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding AnnualRows}" Spacing="8">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:ReportRow">
+                                        <DataTemplate x:DataType="vm:AnnualReportRow">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                             <Label Text="{Binding Label}" />
-                                            <Label Grid.Column="1" Text="{Binding Value}" FontAttributes="Bold" />
+                                                <Label Grid.Column="1" Text="{Binding Amount}" FontAttributes="Bold" />
                                         </Grid>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
+                                <Picker Title="Confronta un anno" ItemsSource="{Binding AnnualRows}"
+                                        SelectedItem="{Binding SelectedAnnualRow}" ItemDisplayBinding="{Binding Label, x:DataType=vm:AnnualReportRow}" />
+                                <Label Text="{Binding AnnualComparison}" />
                             <Picker Title="Confronta un mese" ItemsSource="{Binding MonthlyRows}"
                                     SelectedItem="{Binding SelectedMonth}" ItemDisplayBinding="{Binding Label, x:DataType=vm:MonthChartRow}" />
                             <Label Text="{Binding Comparison}" />

@@ -7,6 +7,11 @@ namespace CedolinoChiaro.Application;
 
 public sealed record MonthlyNet(int Year, int Month, string DocumentType, int Documents, decimal DeclaredNet);
 public sealed record AnnualNet(int Year, string DocumentType, int Months, int Documents, decimal DeclaredNet);
+public sealed record AnnualNetComparison(decimal CurrentNet, decimal PreviousNet, int MatchingMonths)
+{
+    public decimal Difference => CurrentNet - PreviousNet;
+}
+
 public sealed record ArchiveReport(IReadOnlyList<MonthlyNet> Months, IReadOnlyList<AnnualNet> Years,
     int DocumentsWithoutVerifiedPeriodOrNet)
 {
@@ -19,6 +24,16 @@ public sealed record ArchiveReport(IReadOnlyList<MonthlyNet> Months, IReadOnlyLi
         var previous = Months.FirstOrDefault(month => month.Year == priorPeriod.Year &&
             month.Month == priorPeriod.Month && month.DocumentType == selected.DocumentType);
         return previous is null ? null : selected.DeclaredNet - previous.DeclaredNet;
+    }
+
+    public AnnualNetComparison? ComparePreviousYear(AnnualNet selected)
+    {
+        var current = Months.Where(month => month.Year == selected.Year && month.DocumentType == selected.DocumentType);
+        var previous = Months.Where(month => month.Year == selected.Year - 1 && month.DocumentType == selected.DocumentType);
+        var matching = current.Join(previous, month => month.Month, month => month.Month,
+            (now, before) => (Current: now.DeclaredNet, Previous: before.DeclaredNet)).ToArray();
+        return matching.Length == 0 ? null
+            : new(matching.Sum(month => month.Current), matching.Sum(month => month.Previous), matching.Length);
     }
 
     public string ToCsv()
