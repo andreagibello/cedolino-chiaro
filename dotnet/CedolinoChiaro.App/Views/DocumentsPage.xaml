@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels"
+             xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
              x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
@@ -76,6 +77,13 @@
                                 SelectedItem="{Binding SelectedDocument}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchivedPayrollRow}" />
                         <Label Text="{Binding ArchivedWarnings}" />
+                        <VerticalStackLayout IsVisible="{Binding HasSelectedPayroll}" Spacing="6">
+                            <Label Text="Chiedi a Nuvi" FontAttributes="Bold" />
+                            <Picker Title="Scegli una voce da capire" ItemsSource="{Binding NuviTopics}"
+                                    SelectedItem="{Binding SelectedNuviTopic}"
+                                    ItemDisplayBinding="{Binding Title, x:DataType=app:NuviTopic}" />
+                            <Label Text="{Binding NuviAnswer}" />
+                        </VerticalStackLayout>
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding ArchivedDetails}" Spacing="6">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ReportRow">

@@ -57,6 +57,10 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private ArchivedPayrollRow? selectedDocument;
     [ObservableProperty] private IReadOnlyList<ReportRow> archivedDetails = [];
     [ObservableProperty] private string archivedWarnings = "";
+    [ObservableProperty] private NuviTopic? selectedNuviTopic;
+    [ObservableProperty] private string nuviAnswer = "";
+    [ObservableProperty] private bool hasSelectedPayroll;
+    public IReadOnlyList<NuviTopic> NuviTopics => NuviPayroll.Topics;
     [ObservableProperty] private IReadOnlyList<DiaryMonthRow> diaryMonths = [];
     [ObservableProperty] private DiaryMonthRow? selectedDiaryMonth;
     [ObservableProperty] private IReadOnlyList<ReportRow> diaryDays = [];
@@ -494,7 +498,13 @@ public sealed partial class DocumentsViewModel(
             detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian)))
             .ToArray() ?? [];
         ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
+        HasSelectedPayroll = value is not null;
+        SelectedNuviTopic = null;
+        NuviAnswer = "";
     }
+
+    partial void OnSelectedNuviTopicChanged(NuviTopic? value) => NuviAnswer =
+        value is { } topic && SelectedDocument is { } row ? NuviPayroll.Explain(topic, row.Document) : "";
 
     partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value)
     {
