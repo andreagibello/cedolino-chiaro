@@ -14,13 +14,17 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `cd5416a` | Dettaglio delle voci riconosciute, ferie, TFR e avvisi |
 | `aa11a3a` | Toolchain Android e Xcode allineate a WaveAir |
 | `c15fd0c` | Grafico e confronto del netto con il mese precedente |
-
 | `f0ce6b6` | Navigazione Shell e test Android con identificatori di accessibilità |
 | `48f105d` | Riapertura dei cedolini salvati e consultazione del diario importato |
 | `caa7470` | Correzione del periodo dei singoli cedolini PDF prima del salvataggio |
 | `323e806` | Modifica delle note giornaliere nell’archivio cifrato |
 | `ab1906b` | Adattatore Vision per l’OCR locale su iOS |
 | `097cf22` | Esportazione CEDB1 protetta da password con i selettori nativi |
+| `9801072` | Modifica delle timbrature e riepilogo delle ore per mese |
+| `724e3be` | Importazione di cartellini PDF e documenti misti |
+| `351fb8e` | Unione delle presenze con il diario senza sovrascrivere i turni esistenti |
+| `9edabf0` | Esportazione mensile dei turni in iCalendar con promemoria facoltativo |
+| `094e1b0` | Importazione foto su Android e iOS, avviso e blocco immediato per letture OCR incerte |
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 
@@ -36,4 +40,4 @@ La simulazione 2026 applica gli scaglioni al 23%, 33% e 43%. Contributi e addizi
 
 ## Residuo
 
-I casi di migrazione completi, le dieci lingue, il calendario, il riconoscimento vocale, l’analisi approfondita del cedolino e la parità con l’app 1.12 restano aperti. Il dettaglio dei criteri per area è in [ROADMAP.md](ROADMAP.md).
+Restano aperti il collaudo con foto su dispositivi fisici, l’OCR Windows, la migrazione in-place, le dieci lingue, il calendario nativo, il riconoscimento vocale, l’analisi approfondita del cedolino e la parità con l’app 1.12. Il dettaglio dei criteri per area è in [ROADMAP.md](ROADMAP.md).

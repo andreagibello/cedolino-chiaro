@@ -16,6 +16,14 @@ Il lettore importa anche una copia disponibile dell’archivio interno `CED1` us
 
 In **Vedi cedolini e diario**, aprire **Backup cifrato**, scegliere una password di almeno otto caratteri, ripeterla ed esportare il file `.cedolino`. Il backup contiene i dati dell’archivio selezionato e il diario con le note aggiornate. Il formato rimane CEDB1 per spostare l’archivio tra le installazioni e per usare il lettore legacy.
 
+## Foto, cartellini e calendario
+
+Su Android e iOS, **Documenti** permette di scattare una foto o sceglierla dal dispositivo. Se gli importi essenziali della busta paga non sono leggibili, non quadrano o sono ricostruiti dal motore, l’app indica il problema, chiede una nuova foto o il PDF originale e blocca il salvataggio. La correzione manuale del periodo non rimuove l’avviso. Su Windows la lettura dei PDF con testo è disponibile e l’OCR è da implementare.
+
+Su Windows l’anteprima usa una build senza pacchetto. Il motore OCR di sistema `Windows.Media.Ocr` richiede un’identità MSIX per un’app desktop. L’adozione del motore richiede una build con pacchetto installabile e un collaudo oppure un motore locale compatibile con la build attuale. [Documentazione Microsoft](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr)
+
+I cartellini PDF confluiscono nel diario selezionato. Se il giorno ha già un turno registrato, l’importazione lo conserva. L’esportazione mensile in formato `.ics` include i turni e un promemoria facoltativo di 30 minuti. L’app calendario dell’utente gestisce l’importazione del file e la notifica. Il file calendario omette le note private.
+
 ## Sorgenti e verifiche
 
 - `CedolinoApp/` conserva l’app Java/WebView, gli asset di traduzione, OCR e Nuvi e il workflow legacy.

@@ -4,15 +4,16 @@
 
 | Verifica | Esito |
 | --- | --- |
-| xUnit portabile su .NET 10, Release, warning come errori | 33 test superati, inclusa scrittura CEDB1 e reimportazione in un archivio con chiave diversa. Riapertura dell’archivio, note concorrenti, correzione del periodo e due documenti nello stesso mese. Importazione CED1 con un campione generato da Cassaforte Java. Riconoscimento e netto esatto per due PDF, scansione con adattatore OCR simulato, dati backup e diario, cifratura e password errata, idempotenza concorrente, calcoli fiscali e confronto mensile |
+| xUnit portabile su .NET 10, Release, warning come errori | 43 test superati. Copertura di CEDB1 e CED1, riapertura archivio, note e turni concorrenti, PDF sintetici con cedolini e presenze, OCR simulato, cifratura, password errata, idempotenza, correzione del periodo, esportazione calendario, calcoli fiscali e confronto mensile |
+| Avviso per foto o scansione | I test xUnit verificano il salvataggio per foto con risultati coerenti, il blocco se il netto è assente o non quadra, la richiesta di una nuova foto se l’OCR non legge il documento e la permanenza del blocco dopo la correzione del periodo. Sei asserzioni Node hanno verificato anche le regole del motore legacy, inclusa la ricostruzione delle trattenute e l’esclusione dell’arrotondamento come unica voce |
 | Linux, build del progetto xUnit UI Android | Compilato con zero errori e zero warning. L’esecuzione richiede un emulatore o un dispositivo con ADB |
 | Chromium headless, test legacy Nuvi e flussi IT/EN | Eseguiti `e2e_nuvi4.py`, `e2e_nuove.py` e `e2e_nuove_en.py`. Nessun errore JavaScript riportato. Lo script EN ha rilevato stringhe legacy non tradotte |
 | Dizionari e JavaScript 1.12 | `valida.py` ha riportato zero problemi. `node --check` superato per app, motore, lingua e Nuvi |
-| Audit dipendenze NuGet | Nessuna vulnerabilità riportata nei grafi portabile e Android all’ultimo audit locale. Sostituito il bundle SQLite con una versione aggiornata per rimuovere l’avviso su `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 |
+| Audit dipendenze NuGet | Nessuna vulnerabilità riportata nei grafi portabile e Android nella [CI 49238833588](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49238833588). Sostituito il bundle SQLite con una versione aggiornata per rimuovere l’avviso su `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 |
 | Android precedente senza OCR | Build Debug locale riuscita |
-| Android, iOS e Windows | Build Android ARM64, simulatore iOS ARM64 con Vision e Windows x64 superate nella [CI 49228634518](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228634518) sul commit che include l’esportazione dei backup |
-| Interfaccia Android | Installazione su emulatore e test di navigazione e simulazione stipendio superati nella [CI 49228634518](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228634518). La suite portabile CI è riuscita sullo stesso codice |
+| Android, iOS e Windows | Build Android ARM64, simulatore iOS ARM64 con Vision e Windows x64 superate nella [CI 49238833588](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49238833588) sul commit `094e1b0` con l’avviso OCR |
+| Interfaccia Android | Installazione su emulatore e test di navigazione e simulazione stipendio superati nella [CI 49238833588](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49238833588). La suite portabile CI è riuscita sullo stesso codice |
 | Compatibilità CEDB1 in uscita | File sintetico esportato in .NET e decifrato con WebCrypto secondo il formato del lettore 1.12. Verificata la presenza dei documenti e del diario |
-| Biometria, OCR reale e parità grafica | Non collaudati su dispositivi fisici |
+| Fotocamera, biometria, OCR reale, calendario e parità grafica | Non collaudati su dispositivi fisici. Le prove del riconoscimento usano dati sintetici |
 
 Il test portabile OCR usa un adattatore simulato. La build iOS usa .NET 10.0.401 e Xcode 26.6 come WaveAir.
