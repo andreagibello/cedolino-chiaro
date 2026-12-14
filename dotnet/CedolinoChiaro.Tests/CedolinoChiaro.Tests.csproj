@@ -11,5 +11,7 @@
     <None Update="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../test/pdf/busta-nov2025.pdf" Link="Fixtures/busta-nov2025.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../test/pdf/coop-mar2026-ok.pdf" Link="Fixtures/coop-mar2026-ok.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../test/pdf/cartellino2.pdf" Link="Fixtures/cartellino2.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../test/pdf/misto2.pdf" Link="Fixtures/misto2.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

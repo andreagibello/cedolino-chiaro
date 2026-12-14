@@ -26,6 +26,48 @@ public sealed class PdfTests
         Assert.Contains("Busta paga", report.ToCsv());
     }
 
+    [Theory]
+    [InlineData("cartellino2.pdf", 0, 2025, 9)]
+    [InlineData("misto2.pdf", 1, 2026, 8)]
+    public async Task RecognizesAttendanceAndPayrollInTheSamePdf(string fixture, int payslips, int year, int loggedHours)
+    {
+        await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var review = await new PdfPayrollReader().ReadAsync(stream, default);
+        Assert.Equal(payslips, review.RecognizedCount);
+        var sheet = Assert.Single(review.AttendanceSheets);
+        Assert.Equal(new DateOnly(year, 11, 1), sheet.Period);
+        var workDay = Assert.Single(sheet.Days, day => day.Day == 12);
+        Assert.Equal(TimeSpan.FromHours(loggedHours), workDay.Attendance.WorkedTime);
+
+        Assert.True(review.CanArchive);
+        using var snapshot = System.Text.Json.JsonDocument.Parse(review.CreateArchivePayload());
+        var savedDay = snapshot.RootElement.GetProperty("diario").GetProperty($"{year}-11-12");
+        Assert.Equal(0 == payslips ? "21:00" : "08:00", savedDay.GetProperty("e").GetString());
+        Assert.Equal(payslips, snapshot.RootElement.GetProperty("cedolini").EnumerateObject().Count());
+
+        var newPeriod = review.WithAttendancePeriod(0, new DateOnly(2026, 12, 12));
+        using var corrected = System.Text.Json.JsonDocument.Parse(newPeriod.CreateArchivePayload());
+        Assert.True(corrected.RootElement.GetProperty("diario").TryGetProperty("2026-12-05", out _));
+    }
+
+    [Fact]
+    public void InvalidMonthAndConflictingAttendanceCannotBeArchived()
+    {
+        using var documents = System.Text.Json.JsonDocument.Parse("[]");
+        var entry = new PdfAttendanceDay(31, new DiaryAttendance("F", null, null, null, null));
+        var review = new PdfReview(documents.RootElement, 0, 1)
+        {
+            AttendanceSheets = [new PdfAttendanceSheet(null, [entry], 0)]
+        };
+        Assert.False(review.CanArchive);
+        Assert.False(review.WithAttendancePeriod(0, new DateOnly(2026, 2, 1)).CanArchive);
+        Assert.True(review.WithAttendancePeriod(0, new DateOnly(2026, 3, 1)).CanArchive);
+
+        var sheet = new PdfAttendanceSheet(new DateOnly(2026, 3, 1), [entry], 0);
+        var conflicting = sheet with { Days = [entry with { Attendance = entry.Attendance with { Kind = "M" } }] };
+        Assert.False((review with { AttendanceSheets = [sheet, conflicting] }).CanArchive);
+    }
+
     [Fact]
     public void CorrectedPeriodUpdatesOnlyTheSelectedDocumentAndKeepsSameMonthEntries()
     {

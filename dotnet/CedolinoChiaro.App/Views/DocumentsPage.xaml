@@ -9,14 +9,14 @@
             <Label Text="{Binding Status}" AutomationId="DocumentsStatus" />
             <Border>
                 <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="Cedolino PDF" />
+                    <Label Style="{StaticResource Section}" Text="Cedolini e cartellini PDF" />
                     <Button Text="Scegli un PDF" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
                     <Label Text="{Binding PreviewText}" />
                     <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Dettaglio delle voci lette" VerticalOptions="Center" />
+                            <Label Text="Dettaglio dei dati letti" VerticalOptions="Center" />
                             <Switch Grid.Column="1" IsToggled="{Binding ShowPreviewDetails}"
-                                    SemanticProperties.Description="Dettaglio delle voci lette" />
+                                    SemanticProperties.Description="Dettaglio dei dati letti" />
                         </Grid>
                         <VerticalStackLayout IsVisible="{Binding ShowPreviewDetails}"
                                              BindableLayout.ItemsSource="{Binding PreviewDetails}" Spacing="6">
@@ -31,19 +31,19 @@
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                     <VerticalStackLayout IsVisible="{Binding CanCorrectPeriod}" Spacing="8">
-                        <Label Text="Periodo del cedolino" FontAttributes="Bold" />
-                        <Picker Title="Scegli il cedolino da correggere" ItemsSource="{Binding PdfPeriods}"
+                        <Label Text="Periodo del documento" FontAttributes="Bold" />
+                        <Picker Title="Scegli il documento da correggere" ItemsSource="{Binding PdfPeriods}"
                                 SelectedItem="{Binding SelectedPdfPeriod}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:PdfPeriodRow}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <Picker Title="Mese" ItemsSource="{Binding MonthNames}" SelectedIndex="{Binding PdfMonthIndex}"
-                                    SemanticProperties.Description="Mese del cedolino" />
+                                    SemanticProperties.Description="Mese del documento" />
                             <Entry Grid.Column="1" Placeholder="Anno" Text="{Binding PdfYear}" Keyboard="Numeric" MaxLength="4"
-                                   SemanticProperties.Description="Anno del cedolino" />
+                                   SemanticProperties.Description="Anno del documento" />
                         </Grid>
                         <Button Text="Aggiorna il periodo" Command="{Binding ApplyPdfPeriodCommand}" />
                     </VerticalStackLayout>
-                    <Button Text="Salva nell’archivio" IsVisible="{Binding CanSavePreview}" Command="{Binding SavePreviewCommand}" />
+                    <Button Text="Crea archivio dal PDF" IsVisible="{Binding CanSavePreview}" Command="{Binding SavePreviewCommand}" />
                 </VerticalStackLayout>
             </Border>
             <Border>

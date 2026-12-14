@@ -8,12 +8,49 @@ public interface IPdfPayrollReader
     Task<PdfReview> ReadAsync(Stream source, CancellationToken cancellationToken);
 }
 
+public sealed record PdfAttendanceDay(int Day, DiaryAttendance Attendance);
+public sealed record PdfAttendanceSheet(DateOnly? Period, IReadOnlyList<PdfAttendanceDay> Days, int SkippedRows);
+
 public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int TotalPages, int OcrPages = 0)
 {
     public int RecognizedCount => Documents.GetArrayLength();
+    public IReadOnlyList<PdfAttendanceSheet> AttendanceSheets { get; init; } = [];
 
-    public bool CanArchive => PagesWithoutText == 0 && RecognizedCount > 0 &&
-        Documents.EnumerateArray().All(CanSaveDocument);
+    public bool CanArchive => PagesWithoutText == 0 && (RecognizedCount > 0 || AttendanceSheets.Count > 0) &&
+        Documents.EnumerateArray().All(CanSaveDocument) && TryCollectAttendance(out _);
+
+    public PdfReview WithAttendancePeriod(int index, DateOnly period)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, AttendanceSheets.Count);
+        ArgumentOutOfRangeException.ThrowIfLessThan(period.Year, 1900);
+        var sheets = AttendanceSheets.ToArray();
+        sheets[index] = sheets[index] with { Period = new DateOnly(period.Year, period.Month, 1) };
+        return this with { AttendanceSheets = sheets };
+    }
+
+    private bool TryCollectAttendance(out SortedDictionary<DateOnly, DiaryAttendance> attendance)
+    {
+        attendance = [];
+        foreach (var sheet in AttendanceSheets)
+        {
+            if (sheet.Period is not { } period || sheet.Days.Count == 0)
+                return false;
+
+            var daysInMonth = DateTime.DaysInMonth(period.Year, period.Month);
+            foreach (var row in sheet.Days)
+            {
+                if (row.Day < 1 || row.Day > daysInMonth || row.Attendance.GetValidationError() is not null)
+                    return false;
+
+                var date = new DateOnly(period.Year, period.Month, row.Day);
+                if (!attendance.TryAdd(date, row.Attendance) && attendance[date] != row.Attendance)
+                    return false;
+            }
+        }
+
+        return true;
+    }
 
     public DateOnly? GetPeriod(int documentIndex) => ArchiveReports.GetPeriod(Documents[documentIndex]);
 
@@ -63,8 +100,9 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
 
     public byte[] CreateArchivePayload()
     {
-        if (!CanArchive)
-            throw new InvalidDataException("A saved PDF needs complete text, valid periods and declared net amounts.");
+        if (PagesWithoutText != 0 || (RecognizedCount == 0 && AttendanceSheets.Count == 0) ||
+            !Documents.EnumerateArray().All(CanSaveDocument) || !TryCollectAttendance(out var attendance))
+            throw new InvalidDataException("A saved PDF needs complete text and valid, unambiguous records.");
 
         var saved = new Dictionary<string, JsonElement>();
         foreach (var document in Documents.EnumerateArray())
@@ -92,6 +130,27 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
                 document.WriteTo(writer);
             }
             writer.WriteEndObject();
+
+            if (attendance.Count > 0)
+            {
+                writer.WriteStartObject("diario");
+                foreach (var (date, day) in attendance)
+                {
+                    writer.WriteStartObject(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                    if (day.Kind.Length != 0)
+                        writer.WriteString("t", day.Kind);
+                    if (day.Start is { } start)
+                        writer.WriteString("e", start.ToString("HH:mm", CultureInfo.InvariantCulture));
+                    if (day.End is { } end)
+                        writer.WriteString("u", end.ToString("HH:mm", CultureInfo.InvariantCulture));
+                    if (day.BreakMinutes is { } pause)
+                        writer.WriteNumber("p", pause);
+                    if (day.LeaveHours is { } leave)
+                        writer.WriteNumber("po", leave);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndObject();
+            }
             writer.WriteEndObject();
         }
         return buffer.ToArray();

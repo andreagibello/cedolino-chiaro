@@ -83,7 +83,7 @@ public sealed partial class DocumentsViewModel(
         ClearPreview();
         var result = await FilePicker.Default.PickAsync(new PickOptions
         {
-            PickerTitle = "Scegli un cedolino PDF",
+            PickerTitle = "Scegli un cedolino o cartellino PDF",
             FileTypes = FilePickerFileType.Pdf
         });
         if (result is null)
@@ -91,11 +91,11 @@ public sealed partial class DocumentsViewModel(
 
         await using var stream = await result.OpenReadAsync();
         review = await pdf.ReadAsync(stream, default);
-        if (review.RecognizedCount == 0)
+        if (review.RecognizedCount == 0 && review.AttendanceSheets.Count == 0)
         {
             Status = review.PagesWithoutText > 0
                 ? "Il PDF contiene pagine senza testo. Per questa scansione usa l’OCR di Cedolino Chiaro 1.12."
-                : "Non ho riconosciuto un cedolino in questo PDF.";
+                : "Non ho riconosciuto cedolini o cartellini in questo PDF.";
             return;
         }
 
@@ -103,7 +103,9 @@ public sealed partial class DocumentsViewModel(
         if (review.PagesWithoutText > 0)
             Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
         else if (review.OcrPages > 0)
-            Status = "Testo ricavato da scansione. Confronta gli importi con il PDF prima di salvare.";
+            Status = "Testo ricavato da scansione. Confronta i dati con il PDF prima di salvare.";
+        else if (!CanSavePreview)
+            Status = "Controlla i periodi, i netti e le date dei cartellini prima di salvare.";
     });
 
     [RelayCommand]
@@ -120,14 +122,20 @@ public sealed partial class DocumentsViewModel(
             return;
         }
 
-        review = review.WithPeriod(selected.Index, new DateOnly(year, PdfMonthIndex + 1, 1));
+        var period = new DateOnly(year, PdfMonthIndex + 1, 1);
+        review = selected.Index < review.RecognizedCount
+            ? review.WithPeriod(selected.Index, period)
+            : review.WithAttendancePeriod(selected.Index - review.RecognizedCount, period);
         RefreshPreview(selected.Index);
-        Status = "Periodo aggiornato nell’anteprima. Salva il cedolino per confermarlo.";
+        Status = CanSavePreview ? "Periodo aggiornato nell’anteprima."
+            : "Periodo aggiornato. Controlla eventuali pagine, giorni o documenti incompleti oppure in conflitto.";
     }
 
     partial void OnSelectedPdfPeriodChanged(PdfPeriodRow? value)
     {
-        var date = value is null ? null : review?.GetPeriod(value.Index);
+        var date = value is null || review is not { } preview ? null :
+            value.Index < preview.RecognizedCount ? preview.GetPeriod(value.Index)
+                : preview.AttendanceSheets[value.Index - preview.RecognizedCount].Period;
         PdfMonthIndex = date is { } period ? period.Month - 1 : -1;
         PdfYear = date?.Year.ToString(CultureInfo.InvariantCulture) ?? "";
     }
@@ -137,19 +145,33 @@ public sealed partial class DocumentsViewModel(
         if (review is not { } preview)
             return;
 
-        PreviewText = string.Join("\n\n", preview.Documents.EnumerateArray().Select(DescribeDocument));
+        var attendanceSummaries = preview.AttendanceSheets.Select(sheet =>
+            $"Cartellino · {FormatPeriod(sheet.Period)} · {sheet.Days.Count} giornate" +
+            (sheet.SkippedRows == 0 ? "" : $" · Righe saltate {sheet.SkippedRows}"));
+        PreviewText = string.Join("\n\n", preview.Documents.EnumerateArray().Select(DescribeDocument)
+            .Concat(attendanceSummaries));
+
         PreviewDetails = preview.Documents.EnumerateArray().SelectMany(document =>
             PayrollDetails.Read(document).Select(detail => new ReportRow(
                 document.GetProperty("periodo").GetString() + " · " + detail.Name,
                 detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian))))
+            .Concat(preview.AttendanceSheets.SelectMany(sheet => sheet.Days.Select(row => new ReportRow(
+                $"Cartellino · {FormatPeriod(sheet.Period)} · giorno {row.Day}",
+                DescribeDiaryDay(row.Attendance, null)))))
             .ToArray();
         HasPreviewDetails = PreviewDetails.Count > 0;
         PdfPeriods = Enumerable.Range(0, preview.RecognizedCount).Select(index => new PdfPeriodRow(index,
-            $"{index + 1}. {preview.GetPeriod(index)?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare"}")).ToArray();
+            $"Cedolino {index + 1} · {FormatPeriod(preview.GetPeriod(index))}"))
+            .Concat(preview.AttendanceSheets.Select((sheet, index) => new PdfPeriodRow(
+                preview.RecognizedCount + index, $"Cartellino {index + 1} · {FormatPeriod(sheet.Period)}")))
+            .ToArray();
         SelectedPdfPeriod = PdfPeriods[selectedIndex];
         CanCorrectPeriod = true;
         CanSavePreview = preview.CanArchive;
     }
+
+    private static string FormatPeriod(DateOnly? period) =>
+        period?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare";
 
     [RelayCommand]
     private Task SavePreviewAsync() => ExecuteAsync("pdf_save", async () =>
@@ -162,7 +184,7 @@ public sealed partial class DocumentsViewModel(
             if (!await ConfirmAsync())
                 return;
             var result = await store.ImportAsync(payload, default);
-            Status = result == ArchiveImportStatus.Imported ? "Cedolini salvati nell’archivio." : "Cedolini già presenti.";
+            Status = result == ArchiveImportStatus.Imported ? "Archivio creato dal PDF." : "Questo archivio è già presente.";
             ClearPreview();
             await LoadRowsAsync();
         }
@@ -377,7 +399,9 @@ public sealed partial class DocumentsViewModel(
         currentReport = null;
     }
 
-    private static string DescribeDiaryDay(ArchivedDiaryDay day)
+    private static string DescribeDiaryDay(ArchivedDiaryDay day) => DescribeDiaryDay(day.Attendance, day.Note);
+
+    private static string DescribeDiaryDay(DiaryAttendance day, string? note)
     {
         var parts = new List<string>();
         var label = day.Kind switch
@@ -395,10 +419,10 @@ public sealed partial class DocumentsViewModel(
             parts.Add($"Pausa {pause} min");
         if (day.LeaveHours is { } hours)
             parts.Add("Permesso " + hours.ToString("0.##", Italian) + " ore");
-        if (day.Attendance.WorkedTime > TimeSpan.Zero)
-            parts.Add(FormatDuration(day.Attendance.WorkedTime));
-        if (!string.IsNullOrWhiteSpace(day.Note))
-            parts.Add(day.Note);
+        if (day.WorkedTime > TimeSpan.Zero)
+            parts.Add(FormatDuration(day.WorkedTime));
+        if (!string.IsNullOrWhiteSpace(note))
+            parts.Add(note);
         return parts.Count == 0 ? "Nessun orario registrato" : string.Join(" · ", parts);
     }
 

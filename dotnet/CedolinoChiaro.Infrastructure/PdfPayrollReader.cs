@@ -1,5 +1,6 @@
 using CedolinoChiaro.Application;
 using Jint;
+using System.Globalization;
 using System.Text.Json;
 using UglyToad.PdfPig;
 
@@ -80,14 +81,60 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
         engine.SetValue("includesOcr", ocrPages > 0);
         var result = engine.Evaluate("""
             Motore.usaConoscenze(JSON.parse(payrollKnowledgeJson));
-            const pages = JSON.parse(payrollPagesJson)
-                .filter(p => !Motore.eCartellino(Motore.righeDaPezzi(p)));
-            JSON.stringify(Motore.leggiPacchetto(pages, { daFoto: includesOcr })
+            const pages = JSON.parse(payrollPagesJson);
+            const payroll = [], attendance = [];
+            for (const page of pages) {
+                const lines = Motore.righeDaPezzi(page);
+                if (Motore.eCartellino(lines))
+                    attendance.push(Motore.leggiTimbrature(lines, 2000, 1));
+                else
+                    payroll.push(page);
+            }
+            const documents = Motore.leggiPacchetto(payroll, { daFoto: includesOcr })
                 .filter(d => d.nettoDichiarato != null ||
-                    d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta")));
+                    d.voci.some(v => v.tipo === "Competenza" || v.tipo === "Trattenuta"));
+            JSON.stringify({ documents, attendance });
             """).AsString();
         using var json = JsonDocument.Parse(result);
-        return new PdfReview(json.RootElement.Clone(), pagesWithoutText, pdf.NumberOfPages, ocrPages);
+        var root = json.RootElement;
+        return new PdfReview(root.GetProperty("documents").Clone(), pagesWithoutText, pdf.NumberOfPages, ocrPages)
+        {
+            AttendanceSheets = root.GetProperty("attendance").EnumerateArray().Select(ReadAttendance).ToArray()
+        };
+    }
+
+    private static PdfAttendanceSheet ReadAttendance(JsonElement sheet)
+    {
+        var year = sheet.GetProperty("anno").GetInt32();
+        var month = sheet.GetProperty("mese").GetInt32();
+        DateOnly? period = sheet.GetProperty("daTesto").GetBoolean() &&
+            year is >= 1900 and <= 9999 && month is >= 1 and <= 12
+            ? new DateOnly(year, month, 1) : null;
+
+        var skipped = sheet.GetProperty("scartate").GetInt32();
+        var days = new List<PdfAttendanceDay>();
+        foreach (var row in sheet.GetProperty("giorni").EnumerateObject())
+        {
+            var reading = row.Value;
+            var day = int.Parse(row.Name, CultureInfo.InvariantCulture);
+            var start = TimeOnly.TryParseExact(Text(reading, "e"), "HH:mm", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var from) ? (TimeOnly?)from : null;
+            var end = TimeOnly.TryParseExact(Text(reading, "u"), "HH:mm", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var to) ? (TimeOnly?)to : null;
+            var pause = int.TryParse(Text(reading, "p"), CultureInfo.InvariantCulture, out var minutes)
+                ? (int?)minutes : null;
+            var entry = new DiaryAttendance(Text(reading, "t") ?? "", start, end, pause, null);
+            if (day is < 1 or > 31 || entry.GetValidationError() is not null)
+                skipped++;
+            else
+                days.Add(new PdfAttendanceDay(day, entry));
+        }
+
+        return new PdfAttendanceSheet(period, days, skipped);
+
+        static string? Text(JsonElement item, string name) =>
+            item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString() : null;
     }
 
     private static string SerializePieces(List<List<TextPiece>> pages)
