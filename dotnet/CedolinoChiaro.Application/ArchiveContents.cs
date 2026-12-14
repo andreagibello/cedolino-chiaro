@@ -8,7 +8,10 @@ public sealed record ArchivedPayroll(DateOnly? Period, string Type, decimal? Dec
     IReadOnlyList<PayrollDetail> Details, IReadOnlyList<string> Warnings);
 
 public sealed record ArchivedDiaryDay(DateOnly Date, string? Kind, TimeOnly? Start, TimeOnly? End,
-    int? BreakMinutes, decimal? LeaveHours, string? Note);
+    int? BreakMinutes, decimal? LeaveHours, string? Note)
+{
+    public DiaryAttendance Attendance => new(Kind ?? "", Start, End, BreakMinutes, LeaveHours);
+}
 
 public sealed record ArchiveContents(IReadOnlyList<ArchivedPayroll> Documents, IReadOnlyList<ArchivedDiaryDay> Diary);
 
@@ -17,6 +20,7 @@ public interface IArchiveDiary
     const int MaximumNoteLength = 1000;
 
     Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken);
+    Task SetAttendanceAsync(Guid id, DateOnly date, DiaryAttendance attendance, CancellationToken cancellationToken);
 }
 
 public sealed class ArchiveContentsReader(IArchiveStore archive)
@@ -82,7 +86,7 @@ public sealed class ArchiveContentsReader(IArchiveStore archive)
     }
 
     private static TimeOnly? ReadTime(JsonElement entry, string name) =>
-        TimeOnly.TryParseExact(Text(entry, name), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+        TimeOnly.TryParseExact(Text(entry, name), ["HH:mm", "H:mm"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
             ? time : null;
 
     private static string? Text(JsonElement entry, string name) =>

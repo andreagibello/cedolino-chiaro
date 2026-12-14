@@ -8,12 +8,34 @@ namespace CedolinoChiaro.Infrastructure;
 
 public sealed partial class EncryptedArchiveStore : IArchiveDiary
 {
-    public async Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken)
+    public Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken)
     {
         note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         if (note?.Length > IArchiveDiary.MaximumNoteLength)
             throw new InvalidDataException("Diary note exceeds the length limit.");
 
+        return UpdateDiaryAsync(id, date, entry => entry["nota"] = note, cancellationToken);
+    }
+
+    public Task SetAttendanceAsync(Guid id, DateOnly date, DiaryAttendance attendance,
+        CancellationToken cancellationToken)
+    {
+        if (attendance.GetValidationError() is { } error)
+            throw new InvalidDataException(error);
+
+        return UpdateDiaryAsync(id, date, entry =>
+        {
+            entry["t"] = string.IsNullOrEmpty(attendance.Kind) ? null : attendance.Kind;
+            entry["e"] = attendance.Start?.ToString("HH:mm", CultureInfo.InvariantCulture);
+            entry["u"] = attendance.End?.ToString("HH:mm", CultureInfo.InvariantCulture);
+            entry["p"] = attendance.BreakMinutes;
+            entry["po"] = attendance.LeaveHours;
+        }, cancellationToken);
+    }
+
+    private async Task UpdateDiaryAsync(Guid id, DateOnly date, Action<JsonObject> update,
+        CancellationToken cancellationToken)
+    {
         var key = await keys.GetKeyAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -34,7 +56,7 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
                 {
                     var snapshot = JsonNode.Parse(payload)?.AsObject()
                         ?? throw new InvalidDataException("Unsupported archive content.");
-                    UpdateNote(snapshot, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), note);
+                    UpdateEntry(snapshot, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), update);
                     using (var writer = new Utf8JsonWriter(buffer))
                         snapshot.WriteTo(writer);
 
@@ -61,7 +83,7 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
         }
     }
 
-    private static void UpdateNote(JsonObject snapshot, string day, string? note)
+    private static void UpdateEntry(JsonObject snapshot, string day, Action<JsonObject> update)
     {
         if (snapshot["diario"] is not JsonObject diary)
         {
@@ -71,25 +93,22 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
             snapshot["diario"] = diary;
         }
 
-        if (diary[day] is JsonObject entry)
+        var entry = diary[day] switch
         {
-            if (note is null)
-                entry.Remove("nota");
-            else
-                entry["nota"] = note;
+            JsonObject existing => existing,
+            JsonValue value when value.TryGetValue<string>(out var note) => new JsonObject { ["nota"] = note },
+            null => new JsonObject(),
+            _ => throw new InvalidDataException("Unsupported diary entry.")
+        };
 
-            if (entry.Count == 0)
-                diary.Remove(day);
-        }
-        else if (diary[day] is null ||
-            diary[day] is JsonValue value && value.TryGetValue<string>(out _))
-        {
-            if (note is null)
-                diary.Remove(day);
-            else
-                diary[day] = new JsonObject { ["nota"] = note };
-        }
-        else
-            throw new InvalidDataException("Unsupported diary entry.");
+        update(entry);
+        foreach (var key in new[] { "t", "e", "u", "p", "po", "nota" })
+            if (entry[key] is null)
+                entry.Remove(key);
+
+        if (entry.Count == 0)
+            diary.Remove(day);
+        else if (!ReferenceEquals(diary[day], entry))
+            diary[day] = entry;
     }
 }

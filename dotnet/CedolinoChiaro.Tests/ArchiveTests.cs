@@ -149,6 +149,39 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task AttendanceEditsPreserveLegacyNotesAndRejectAnInvalidShift()
+    {
+        var path = Path.Combine(directory, "attendance.sqlite3");
+        var store = new EncryptedArchiveStore(path, new TestKeys());
+        var payload = """
+            {"app":"il-mio-cedolino","versione":1,"cedolini":{},
+             "diario":{"2026-04-04":"Nota sintetica del cartellino"}}
+            """u8.ToArray();
+        await store.ImportAsync(payload, default);
+        var archive = Assert.Single(await store.ListAsync(default));
+        var date = new DateOnly(2026, 4, 4);
+        var attendance = new DiaryAttendance("P", new TimeOnly(22, 30), new TimeOnly(5, 15), 30, 2.5m);
+        await store.SetAttendanceAsync(archive.Id, date, attendance, default);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            store.SetAttendanceAsync(archive.Id, date, attendance with { BreakMinutes = 500 }, default));
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            store.SetAttendanceAsync(archive.Id, date, attendance with { End = null }, default));
+
+        var reader = new ArchiveContentsReader(new EncryptedArchiveStore(path, new TestKeys()));
+        var entry = Assert.Single((await reader.ReadAsync(archive.Id)).Diary);
+        Assert.Equal(attendance, entry.Attendance);
+        Assert.Equal(TimeSpan.FromMinutes(375), entry.Attendance.WorkedTime);
+        Assert.Equal("Nota sintetica del cartellino", entry.Note);
+        Assert.DoesNotContain("Nota sintetica del cartellino", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+
+        await store.SetAttendanceAsync(archive.Id, date, new DiaryAttendance("", null, null, null, null), default);
+        var noteOnly = Assert.Single((await reader.ReadAsync(archive.Id)).Diary);
+        Assert.Equal("Nota sintetica del cartellino", noteOnly.Note);
+        Assert.Equal(TimeSpan.Zero, noteOnly.Attendance.WorkedTime);
+    }
+
+    [Fact]
     public async Task InternalArchiveProducedByJavaIsReadAndReciphered()
     {
         var path = Path.Combine(directory, "archive.sqlite3");

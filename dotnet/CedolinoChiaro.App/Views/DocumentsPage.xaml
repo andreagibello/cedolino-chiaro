@@ -83,6 +83,7 @@
                         <Picker Title="Scegli il mese del diario" ItemsSource="{Binding DiaryMonths}"
                                 SelectedItem="{Binding SelectedDiaryMonth}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:DiaryMonthRow}" />
+                        <Label Text="{Binding DiaryMonthTotal}" FontAttributes="Bold" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding DiaryDays}" Spacing="6">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ReportRow">
@@ -93,8 +94,25 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+                        <Label Text="Giornata da modificare" FontAttributes="Bold" />
+                        <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="Data del diario" />
+                        <Picker Title="Tipo di giornata" ItemsSource="{Binding DiaryKinds}"
+                                SelectedItem="{Binding SelectedDiaryKind}"
+                                ItemDisplayBinding="{Binding Title, x:DataType=vm:DiaryKindRow}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Entry Text="{Binding AttendanceStart}" Placeholder="Entrata HH:mm"
+                                   SemanticProperties.Description="Orario di entrata" MaxLength="5" />
+                            <Entry Grid.Column="1" Text="{Binding AttendanceEnd}" Placeholder="Uscita HH:mm"
+                                   SemanticProperties.Description="Orario di uscita" MaxLength="5" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Entry Text="{Binding AttendanceBreak}" Placeholder="Pausa in minuti" Keyboard="Numeric"
+                                   SemanticProperties.Description="Pausa in minuti" MaxLength="4" />
+                            <Entry Grid.Column="1" Text="{Binding AttendanceLeaveHours}" Placeholder="Ore di permesso" Keyboard="Numeric"
+                                   SemanticProperties.Description="Ore di permesso" MaxLength="6" />
+                        </Grid>
+                        <Button Text="Salva la presenza" Command="{Binding SaveAttendanceCommand}" />
                         <Label Text="Nota del giorno" FontAttributes="Bold" />
-                        <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="Data della nota" />
                         <Editor Text="{Binding DiaryNote}" Placeholder="Scrivi o modifica la nota"
                                 SemanticProperties.Description="Nota del diario" MaxLength="{Binding DiaryNoteLimit}"
                                 AutoSize="TextChanges" MinimumHeightRequest="64"/>

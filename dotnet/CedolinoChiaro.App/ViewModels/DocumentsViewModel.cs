@@ -14,7 +14,8 @@ namespace CedolinoChiaro.App.ViewModels;
 public sealed record ArchiveRow(Guid Id, string Title, string Detail);
 public sealed record PdfPeriodRow(int Index, string Title);
 public sealed record ArchivedPayrollRow(string Title, ArchivedPayroll Document);
-public sealed record DiaryMonthRow(string Title, IReadOnlyList<ReportRow> Days);
+public sealed record DiaryMonthRow(string Title, IReadOnlyList<ReportRow> Days, string WorkedTime);
+public sealed record DiaryKindRow(string Code, string Title);
 public sealed record ReportRow(string Label, string Value);
 public sealed record MonthChartRow(string Label, string Amount, double Share, MonthlyNet Month);
 
@@ -56,6 +57,19 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private IReadOnlyList<ReportRow> diaryDays = [];
     [ObservableProperty] private DateTime? diaryDate = DateTime.Today;
     [ObservableProperty] private string diaryNote = "";
+    [ObservableProperty] private DiaryKindRow? selectedDiaryKind;
+    [ObservableProperty] private string attendanceStart = "";
+    [ObservableProperty] private string attendanceEnd = "";
+    [ObservableProperty] private string attendanceBreak = "";
+    [ObservableProperty] private string attendanceLeaveHours = "";
+    [ObservableProperty] private string diaryMonthTotal = "";
+
+    public DiaryKindRow[] DiaryKinds { get; } =
+    [
+        new("", "Lavoro"), new("F", "Ferie"), new("P", "Permesso"), new("M", "Malattia"),
+        new("I", "Infortunio"), new("FS", "Festività"), new("R", "Riposo")
+    ];
+
     public int DiaryNoteLimit => IArchiveDiary.MaximumNoteLength;
 
     [ObservableProperty] private IReadOnlyList<MonthChartRow> monthlyRows = [];
@@ -212,7 +226,7 @@ public sealed partial class DocumentsViewModel(
         SelectedDocument = ArchivedDocuments.FirstOrDefault();
         SetDiary(contents.Diary, null);
         DiaryDate = contents.Diary.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
-        LoadDiaryNote();
+        LoadDiaryDate();
         HasArchiveContents = true;
     });
 
@@ -237,12 +251,72 @@ public sealed partial class DocumentsViewModel(
         Status = string.IsNullOrWhiteSpace(note) ? "Nota rimossa." : "Nota salvata nell’archivio.";
     });
 
+    [RelayCommand]
+    private Task SaveAttendanceAsync() => ExecuteAsync("diary_attendance_save", async () =>
+    {
+        if (!HasArchiveContents || SelectedArchive is not { } selected || DiaryDate is not { } chosen)
+            return;
+
+        if (SelectedDiaryKind is not { } kind ||
+            !TryReadTime(AttendanceStart, out var start) || !TryReadTime(AttendanceEnd, out var end) ||
+            !TryReadNumber(AttendanceBreak, int.TryParse, out int? pause) ||
+            !TryReadNumber(AttendanceLeaveHours, decimal.TryParse, out decimal? leave))
+        {
+            Status = "Controlla il tipo di giornata, gli orari (HH:mm), la pausa in minuti e le ore di permesso.";
+            return;
+        }
+
+        var attendance = new DiaryAttendance(kind.Code, start, end, pause, leave);
+        if (attendance.GetValidationError() is { } validationError)
+        {
+            Status = validationError;
+            return;
+        }
+
+        var date = DateOnly.FromDateTime(chosen);
+        if (!await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        await diary.SetAttendanceAsync(selected.Id, date, attendance, default);
+        var updated = await contentsReader.ReadAsync(selected.Id);
+        if (SelectedArchive != selected)
+            return;
+
+        SetDiary(updated.Diary, date);
+        Status = "Presenza aggiornata nell’archivio.";
+    });
+
+    private static bool TryReadTime(string? text, out TimeOnly? value)
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text))
+            return true;
+        if (!TimeOnly.TryParseExact(text.Trim(), ["H:mm", "HH:mm"], Italian, DateTimeStyles.None, out var time))
+            return false;
+        value = time;
+        return true;
+    }
+
+    private static bool TryReadNumber<T>(string? text, TryRead<T> parse, out T? value) where T : struct
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text))
+            return true;
+        if (!parse(text.Trim(), NumberStyles.AllowDecimalPoint, Italian, out var number))
+            return false;
+        value = number;
+        return true;
+    }
+
+    private delegate bool TryRead<T>(string text, NumberStyles styles, IFormatProvider provider, out T result);
+
     private void SetDiary(IReadOnlyList<ArchivedDiaryDay> days, DateOnly? preferredDate)
     {
         loadedDiary = days;
         DiaryMonths = days.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
             .Select(month => new DiaryMonthRow(month.Key.ToString("MMMM yyyy", Italian),
-                month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray()))
+                month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray(),
+                FormatDuration(TimeSpan.FromTicks(month.Sum(day => day.Attendance.WorkedTime.Ticks)))))
             .ToArray();
         SelectedDiaryMonth = preferredDate is { } date
             ? DiaryMonths.FirstOrDefault(month => month.Title == date.ToString("MMMM yyyy", Italian))
@@ -250,7 +324,19 @@ public sealed partial class DocumentsViewModel(
             : DiaryMonths.FirstOrDefault();
     }
 
-    partial void OnDiaryDateChanged(DateTime? value) => LoadDiaryNote();
+    partial void OnDiaryDateChanged(DateTime? value) => LoadDiaryDate();
+
+    private void LoadDiaryDate()
+    {
+        var entry = DiaryDate is { } date
+            ? loadedDiary.FirstOrDefault(day => day.Date == DateOnly.FromDateTime(date)) : null;
+        SelectedDiaryKind = DiaryKinds.FirstOrDefault(kind => kind.Code == (entry?.Kind ?? ""));
+        AttendanceStart = entry?.Start?.ToString("HH:mm", Italian) ?? "";
+        AttendanceEnd = entry?.End?.ToString("HH:mm", Italian) ?? "";
+        AttendanceBreak = entry?.BreakMinutes?.ToString(Italian) ?? "";
+        AttendanceLeaveHours = entry?.LeaveHours?.ToString("0.##", Italian) ?? "";
+        LoadDiaryNote();
+    }
 
     private void LoadDiaryNote() => DiaryNote = DiaryDate is { } date
         ? loadedDiary.FirstOrDefault(day => day.Date == DateOnly.FromDateTime(date))?.Note ?? "" : "";
@@ -263,7 +349,14 @@ public sealed partial class DocumentsViewModel(
         ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
     }
 
-    partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value) => DiaryDays = value?.Days ?? [];
+    partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value)
+    {
+        DiaryDays = value?.Days ?? [];
+        DiaryMonthTotal = value is null ? "" : "Ore registrate · " + value.WorkedTime;
+    }
+
+    private static string FormatDuration(TimeSpan value) =>
+        $"{(int)value.TotalHours} h {value.Minutes:00} min";
 
     partial void OnSelectedArchiveChanged(ArchiveRow? value)
     {
@@ -276,7 +369,7 @@ public sealed partial class DocumentsViewModel(
         DiaryMonths = [];
         loadedDiary = [];
         DiaryDate = DateTime.Today;
-        DiaryNote = "";
+        LoadDiaryDate();
         MonthlyRows = [];
         SelectedMonth = null;
         AnnualRows = [];
@@ -302,6 +395,8 @@ public sealed partial class DocumentsViewModel(
             parts.Add($"Pausa {pause} min");
         if (day.LeaveHours is { } hours)
             parts.Add("Permesso " + hours.ToString("0.##", Italian) + " ore");
+        if (day.Attendance.WorkedTime > TimeSpan.Zero)
+            parts.Add(FormatDuration(day.Attendance.WorkedTime));
         if (!string.IsNullOrWhiteSpace(day.Note))
             parts.Add(day.Note);
         return parts.Count == 0 ? "Nessun orario registrato" : string.Join(" · ", parts);
