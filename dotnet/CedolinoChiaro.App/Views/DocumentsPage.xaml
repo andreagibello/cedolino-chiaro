@@ -30,6 +30,19 @@
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding CanCorrectPeriod}" Spacing="8">
+                        <Label Text="Periodo del cedolino" FontAttributes="Bold" />
+                        <Picker Title="Scegli il cedolino da correggere" ItemsSource="{Binding PdfPeriods}"
+                                SelectedItem="{Binding SelectedPdfPeriod}"
+                                ItemDisplayBinding="{Binding Title, x:DataType=vm:PdfPeriodRow}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Picker Title="Mese" ItemsSource="{Binding MonthNames}" SelectedIndex="{Binding PdfMonthIndex}"
+                                    SemanticProperties.Description="Mese del cedolino" />
+                            <Entry Grid.Column="1" Placeholder="Anno" Text="{Binding PdfYear}" Keyboard="Numeric" MaxLength="4"
+                                   SemanticProperties.Description="Anno del cedolino" />
+                        </Grid>
+                        <Button Text="Aggiorna il periodo" Command="{Binding ApplyPdfPeriodCommand}" />
+                    </VerticalStackLayout>
                     <Button Text="Salva nell’archivio" IsVisible="{Binding CanSavePreview}" Command="{Binding SavePreviewCommand}" />
                 </VerticalStackLayout>
             </Border>

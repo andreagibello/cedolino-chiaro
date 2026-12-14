@@ -11,6 +11,7 @@ using System.Text.Json;
 namespace CedolinoChiaro.App.ViewModels;
 
 public sealed record ArchiveRow(Guid Id, string Title, string Detail);
+public sealed record PdfPeriodRow(int Index, string Title);
 public sealed record ArchivedPayrollRow(string Title, ArchivedPayroll Document);
 public sealed record DiaryMonthRow(string Title, IReadOnlyList<ReportRow> Days);
 public sealed record ReportRow(string Label, string Value);
@@ -31,6 +32,12 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private bool showPreviewDetails;
     [ObservableProperty] private IReadOnlyList<ReportRow> previewDetails = [];
     [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private bool canCorrectPeriod;
+    [ObservableProperty] private IReadOnlyList<PdfPeriodRow> pdfPeriods = [];
+    [ObservableProperty] private PdfPeriodRow? selectedPdfPeriod;
+    [ObservableProperty] private int pdfMonthIndex = -1;
+    [ObservableProperty] private string pdfYear = "";
+    public string[] MonthNames { get; } = Italian.DateTimeFormat.MonthNames.Take(12).ToArray();
     [ObservableProperty] private bool canSavePreview;
     [ObservableProperty] private bool hasReport;
     [ObservableProperty] private ArchiveRow? selectedArchive;
@@ -71,21 +78,57 @@ public sealed partial class DocumentsViewModel(
             return;
         }
 
-        PreviewText = string.Join("\n\n", review.Documents.EnumerateArray().Select(DescribeDocument));
-        PreviewDetails = review.Documents.EnumerateArray().SelectMany(document =>
+        RefreshPreview(0);
+        if (review.PagesWithoutText > 0)
+            Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
+        else if (review.OcrPages > 0)
+            Status = "Testo ricavato da scansione. Confronta gli importi con il PDF prima di salvare.";
+    });
+
+    [RelayCommand]
+    private void ApplyPdfPeriod()
+    {
+        if (IsBusy || review is null || SelectedPdfPeriod is not { } selected)
+            return;
+
+        if (PdfMonthIndex is < 0 or >= 12 ||
+            !int.TryParse(PdfYear, NumberStyles.None, CultureInfo.InvariantCulture, out var year) ||
+            year is < 1900 or > 9999)
+        {
+            Status = "Seleziona un mese e inserisci un anno a quattro cifre.";
+            return;
+        }
+
+        review = review.WithPeriod(selected.Index, new DateOnly(year, PdfMonthIndex + 1, 1));
+        RefreshPreview(selected.Index);
+        Status = "Periodo aggiornato nell’anteprima. Salva il cedolino per confermarlo.";
+    }
+
+    partial void OnSelectedPdfPeriodChanged(PdfPeriodRow? value)
+    {
+        var date = value is null ? null : review?.GetPeriod(value.Index);
+        PdfMonthIndex = date is { } period ? period.Month - 1 : -1;
+        PdfYear = date?.Year.ToString(CultureInfo.InvariantCulture) ?? "";
+    }
+
+    private void RefreshPreview(int selectedIndex)
+    {
+        if (review is not { } preview)
+            return;
+
+        PreviewText = string.Join("\n\n", preview.Documents.EnumerateArray().Select(DescribeDocument));
+        PreviewDetails = preview.Documents.EnumerateArray().SelectMany(document =>
             PayrollDetails.Read(document).Select(detail => new ReportRow(
                 document.GetProperty("periodo").GetString() + " · " + detail.Name,
                 detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian))))
             .ToArray();
         HasPreviewDetails = PreviewDetails.Count > 0;
-        if (review.PagesWithoutText > 0)
-            Status = $"{review.PagesWithoutText} pagine senza testo da controllare nell’app precedente.";
-        else if (review.OcrPages > 0)
-            Status = "Testo ricavato da scansione. Confronta gli importi con il PDF prima di salvare.";
-        CanSavePreview = review.PagesWithoutText == 0 && review.Documents.EnumerateArray().All(
-            d => d.GetProperty("chiave").ValueKind == JsonValueKind.Number &&
-                d.GetProperty("nettoDichiarato").ValueKind == JsonValueKind.Number);
-    });
+        PdfPeriods = Enumerable.Range(0, preview.RecognizedCount).Select(index => new PdfPeriodRow(index,
+            $"{index + 1}. {preview.GetPeriod(index)?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare"}")).ToArray();
+        SelectedPdfPeriod = PdfPeriods[selectedIndex];
+        CanCorrectPeriod = true;
+        CanSavePreview = preview.CanArchive;
+    }
 
     [RelayCommand]
     private Task SavePreviewAsync() => ExecuteAsync("pdf_save", async () =>
@@ -264,6 +307,9 @@ public sealed partial class DocumentsViewModel(
     private void ClearPreview()
     {
         review = null;
+        CanCorrectPeriod = false;
+        SelectedPdfPeriod = null;
+        PdfPeriods = [];
         PreviewText = "";
         PreviewDetails = [];
         HasPreviewDetails = false;

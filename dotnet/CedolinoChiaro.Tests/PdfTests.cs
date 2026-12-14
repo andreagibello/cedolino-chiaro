@@ -27,6 +27,32 @@ public sealed class PdfTests
     }
 
     [Fact]
+    public void CorrectedPeriodUpdatesOnlyTheSelectedDocumentAndKeepsSameMonthEntries()
+    {
+        using var original = System.Text.Json.JsonDocument.Parse("""
+            [{"tipoDoc":"busta","anno":null,"mese":null,"chiave":null,"periodo":"non rilevato",
+              "nettoDichiarato":150000,"voci":[{"cat":"Netto","importo":150000}]},
+             {"tipoDoc":"busta","anno":2026,"mese":4,"chiave":202604,"periodo":"aprile 2026",
+              "nettoDichiarato":19000,"voci":[{"cat":"Netto","importo":19000}]}]
+            """);
+        var review = new PdfReview(original.RootElement, 0, 2);
+        Assert.False(review.CanArchive);
+        Assert.Null(review.GetPeriod(0));
+
+        var corrected = review.WithPeriod(0, new DateOnly(2026, 4, 8));
+        Assert.True(corrected.CanArchive);
+        Assert.Null(review.GetPeriod(0));
+        Assert.Equal(new DateOnly(2026, 4, 1), corrected.GetPeriod(0));
+        Assert.True(System.Text.Json.JsonElement.DeepEquals(original.RootElement[1], corrected.Documents[1]));
+
+        using var saved = System.Text.Json.JsonDocument.Parse(corrected.CreateArchivePayload());
+        Assert.True(saved.RootElement.GetProperty("cedolini").TryGetProperty("busta-202604", out _));
+        Assert.True(saved.RootElement.GetProperty("cedolini").TryGetProperty("busta-202604-2", out _));
+        Assert.Equal(1690m, Assert.Single(ArchiveReports.Build(corrected.CreateArchivePayload()).Months).DeclaredNet);
+        Assert.False((corrected with { PagesWithoutText = 1 }).CanArchive);
+    }
+
+    [Fact]
     public async Task ImageOnlyPdfUsesOfflineOcrAdapterWhenAvailable()
     {
         var fixture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "simple-scan.base64");
