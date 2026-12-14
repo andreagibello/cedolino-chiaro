@@ -1,4 +1,4 @@
-# Avanzamento al 13 dicembre 2026
+# Avanzamento al 14 dicembre 2026
 
 Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `499306679d3318c4583641ee1f0919d86d3d25fb`. Gli interventi sono incrementali. La cronologia remota contiene:
 
@@ -14,6 +14,12 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `cd5416a` | Dettaglio delle voci riconosciute, ferie, TFR e avvisi |
 | `aa11a3a` | Toolchain Android e Xcode allineate a WaveAir |
 | `c15fd0c` | Grafico e confronto del netto con il mese precedente |
+
+| `f0ce6b6` | Navigazione Shell e test Android con identificatori di accessibilità |
+| `48f105d` | Riapertura dei cedolini salvati e consultazione del diario importato |
+| `caa7470` | Correzione del periodo dei singoli cedolini PDF prima del salvataggio |
+| `323e806` | Modifica delle note giornaliere nell’archivio cifrato |
+| `ab1906b` | Adattatore Vision per l’OCR locale su iOS |
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 

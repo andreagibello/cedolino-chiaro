@@ -4,8 +4,9 @@
 
 - Nuova app MAUI con Home, Documenti, Simula e Nuvi, tema di sistema e impaginazione adattiva.
 - C# e XAML condivisi con progetti di avvio Android, iOS e Windows.
-- Lettura locale dei PDF, OCR Android per scansioni a immagine singola, verifica della quadratura, anteprima delle voci e salvataggio dei dati riconosciuti.
+- Lettura locale dei PDF, OCR Android e iOS per scansioni a immagine singola, verifica della quadratura, anteprima delle voci, correzione del periodo e salvataggio dei dati riconosciuti.
 - Importazione backup CEDB1 e copie di archivi CED1 in SQLite con cifratura AES-GCM e sblocco del dispositivo.
+- Consultazione di cedolini e presenze importati e salvataggio delle note giornaliere nell’archivio cifrato.
 - Report mensili e annuali del netto dichiarato con grafico, confronto mese su mese ed esportazione CSV.
 - Simulazione RAL e confronto offerte per il 2026 con ipotesi contributive e addizionali regolabili e 12/13/14 mensilità.
 - Guida Nuvi iniziale con lettura vocale e rimando a INPS e alla precompilata.
