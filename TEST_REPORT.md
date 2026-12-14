@@ -10,9 +10,8 @@
 | Dizionari e JavaScript 1.12 | `valida.py` ha riportato zero problemi. `node --check` superato per app, motore, lingua e Nuvi |
 | Audit dipendenze NuGet | Nessuna vulnerabilità riportata nei grafi portabile e Android all’ultimo audit locale. Sostituito il bundle SQLite con una versione aggiornata per rimuovere l’avviso su `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 |
 | Android precedente senza OCR | Build Debug locale riuscita |
-| Android, iOS e Windows | Build Android ARM64, simulatore iOS ARM64 e Windows x64 superate nella [CI 49141934647](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49141934647) |
-| Interfaccia Android | Installazione su emulatore e test di navigazione e simulazione stipendio superati nella [CI 49141934647](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49141934647) |
-| Modifiche del 14 dicembre | Build iOS con Vision e Windows Release riuscite nella [CI 49228122850](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228122850). La [CI 49228634518](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228634518) verifica anche l’esportazione multiplatform |
+| Android, iOS e Windows | Build Android ARM64, simulatore iOS ARM64 con Vision e Windows x64 superate nella [CI 49228634518](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228634518) sul commit che include l’esportazione dei backup |
+| Interfaccia Android | Installazione su emulatore e test di navigazione e simulazione stipendio superati nella [CI 49228634518](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49228634518). La suite portabile CI è riuscita sullo stesso codice |
 | Compatibilità CEDB1 in uscita | File sintetico esportato in .NET e decifrato con WebCrypto secondo il formato del lettore 1.12. Verificata la presenza dei documenti e del diario |
 | Biometria, OCR reale e parità grafica | Non collaudati su dispositivi fisici |
 
