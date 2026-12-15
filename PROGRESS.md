@@ -1,4 +1,4 @@
-# Avanzamento al 14 dicembre 2026
+# Avanzamento al 15 dicembre 2026
 
 Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `499306679d3318c4583641ee1f0919d86d3d25fb`. Gli interventi sono incrementali. La cronologia remota contiene:
 
@@ -25,6 +25,10 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `351fb8e` | Unione delle presenze con il diario senza sovrascrivere i turni esistenti |
 | `9edabf0` | Esportazione mensile dei turni in iCalendar con promemoria facoltativo |
 | `094e1b0` | Importazione foto su Android e iOS, avviso e blocco immediato per letture OCR incerte |
+| `a8b9dd2` | Modalità facile memorizzata tra gli avvii |
+| `7b851f7` | Spiegazioni di Nuvi per il cedolino selezionato |
+| `9811b55` | Confronto annuale tra mesi presenti in entrambi gli anni |
+| `3a97bf6` | Dieci lingue per Home, navigazione e avvisi di lettura. Compilazione Android locale con la toolchain WaveAir |
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 

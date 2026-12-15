@@ -17,3 +17,12 @@
 | Fotocamera, biometria, OCR reale, calendario e parità grafica | Non collaudati su dispositivi fisici. Le prove del riconoscimento usano dati sintetici |
 
 Il test portabile OCR usa un adattatore simulato. La build iOS usa .NET 10.0.401 e Xcode 26.6 come WaveAir.
+
+## Compilazione locale del 15 dicembre 2026
+
+Collegata al commit `3a97bf6` con le dieci lingue per Home, navigazione e avvisi di lettura.
+
+- **Test portabili.** 47 test xUnit superati con SDK .NET 10.0.405, in Release con avvisi trattati come errori. Il nuovo test copre le dieci lingue, le istruzioni per rifare la foto e la direzione di lettura dell’arabo.
+- **Android.** Compilazione Debug locale per ARM64 con .NET 10.0.100, JDK 21 e Android SDK 36 riutilizzati dalla configurazione WaveAir. Zero errori e zero avvisi. `apksigner` ha verificato la firma di debug e `aapt` ha verificato l’identificativo `it.cedolino.spiegato.preview` e l’architettura ARM64.
+- **Android Release.** Compilazione locale ARM64 riuscita con zero errori e zero avvisi disattivando trimming e AOT per quella build. La configurazione Release standard si è fermata nel processo ILLink di MSBuild. L’installazione del workload aggiornato ha esaurito lo spazio disponibile.
+- **Collaudo sui dispositivi.** L’emulatore locale non ha potuto creare la partizione dati. Restano da verificare installazione, cambio lingua e avvisi nell’app in esecuzione. Il commit precedente `9811b55` ha superato la [verifica multipiattaforma precedente](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49240729071).
