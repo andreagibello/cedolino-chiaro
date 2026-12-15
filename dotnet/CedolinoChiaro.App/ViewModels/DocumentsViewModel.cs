@@ -143,7 +143,7 @@ public sealed partial class DocumentsViewModel(
             ShowReadResult(await pdf.ReadPhotoAsync(stream, default));
         });
         if (failure is not null)
-            AskForNewPhoto("Non riesco a leggere questa foto.");
+            AskForNewPhoto("ReadPhotoFailed");
     });
 
     private void ShowReadResult(PdfReview result)
@@ -157,20 +157,18 @@ public sealed partial class DocumentsViewModel(
 
         if (result.RecognizedCount == 0 && result.AttendanceSheets.Count == 0)
         {
-            Status = result.PagesWithoutText > 0
-                ? "Il PDF contiene pagine senza testo che non sono riuscito a leggere. Scatta una nuova foto o importa il PDF originale."
-                : "Non ho riconosciuto cedolini o cartellini in questo PDF.";
+            if (result.PagesWithoutText > 0)
+                AskForNewPhoto("UnreadablePdfPages");
+            else
+                Status = "Non ho riconosciuto cedolini o cartellini in questo PDF.";
             return;
         }
 
         RefreshPreview(0);
         if (result.PayrollReadIssue is { } issue)
-        {
             AskForNewPhoto(DescribeReadIssue(issue));
-
-        }
         else if (result.PagesWithoutText > 0)
-            AskForNewPhoto("Alcune pagine del PDF non sono leggibili.");
+            AskForNewPhoto("UnreadablePdfPages");
         else if (result.OcrPages > 0)
             Status = "Confronta le voci e il netto con il documento prima di salvare.";
         else if (!CanSavePreview)
@@ -179,16 +177,16 @@ public sealed partial class DocumentsViewModel(
 
     private static string DescribeReadIssue(string? issue) => issue switch
     {
-        "netto" => "Non riesco a leggere il netto stampato.",
-        "totali" => "Non riesco a leggere i totali stampati di competenze o trattenute.",
-        "quadratura" => "Le voci lette e i totali della busta non tornano.",
-        "ricostruzione" => "Alcuni importi si possono ricavare dai totali, ma le singole voci non sono leggibili con sicurezza.",
-        _ => "Non riesco a leggere con sicurezza le voci del documento."
+        "netto" => "MissingNet",
+        "totali" => "MissingTotals",
+        "quadratura" => "TotalsDontMatch",
+        "ricostruzione" => "InferredAmounts",
+        _ => "ReadPhotoFailed"
     };
 
-    private void AskForNewPhoto(string reason)
+    private void AskForNewPhoto(string reasonKey)
     {
-        Status = reason + " Scatta una nuova foto con il foglio intero, ben dritto e più luce, oppure importa il PDF originale.";
+        Status = Presentation.Translate(reasonKey) + " " + Presentation.Translate("RetryPhoto");
         SemanticScreenReader.Default.Announce(Status);
     }
 

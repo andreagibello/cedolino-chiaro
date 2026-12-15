@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="Resources/Interface.tsv" LogicalName="CedolinoChiaro.Interface.tsv" />
     <ProjectReference Include="../CedolinoChiaro.Core/CedolinoChiaro.Core.csproj" />
   </ItemGroup>
 </Project>

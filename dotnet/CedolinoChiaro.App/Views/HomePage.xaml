@@ -1,39 +1,43 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:settings="clr-namespace:CedolinoChiaro.App.Services" x:DataType="settings:PresentationPreferences"
+             xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
              x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="18" HorizontalOptions="Fill" MaximumWidthRequest="760">
             <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />
             <Border BackgroundColor="{AppThemeBinding Light=#105F54, Dark=#214D46}">
                 <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" TextColor="White" Text="Leggi il tuo cedolino" />
-                    <Label TextColor="White" Text="Apri un PDF e verifica periodo, netto e quadratura delle voci." />
-                    <Button Text="Apri documenti" Clicked="OpenDocuments" BackgroundColor="#CDFAEE" TextColor="#112A2A" />
+                    <Label Style="{StaticResource Section}" TextColor="White" Text="{DynamicResource TextReadPayslip}" />
+                    <Label TextColor="White" Text="{DynamicResource TextReadPayslipHelp}" />
+                    <Button Text="{DynamicResource TextOpenDocuments}" Clicked="OpenDocuments" BackgroundColor="#CDFAEE" TextColor="#112A2A" />
                 </VerticalStackLayout>
             </Border>
             <Border>
                 <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="Quanto cambia il netto?" />
-                    <Label Style="{StaticResource Muted}" Text="Confronta la tua RAL con una nuova offerta." />
-                    <Button Text="Simula lo stipendio" Clicked="OpenSimulator" />
+                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextEstimateTitle}" />
+                    <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateHelp}" />
+                    <Button Text="{DynamicResource TextEstimateSalary}" Clicked="OpenSimulator" />
                 </VerticalStackLayout>
             </Border>
             <Border>
                 <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="Ti aiuta Nuvi" />
-                    <Label Style="{StaticResource Muted}" Text="Scopri come leggere gli importi e recuperare l’archivio della versione precedente." />
-                    <Button Text="Apri la guida" Clicked="OpenGuide" />
+                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextNuviTitle}" />
+                    <Label Style="{StaticResource Muted}" Text="{DynamicResource TextNuviHelp}" />
+                    <Button Text="{DynamicResource TextOpenGuide}" Clicked="OpenGuide" />
                 </VerticalStackLayout>
             </Border>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <VerticalStackLayout Spacing="4" VerticalOptions="Center">
-                    <Label Text="Modalità facile" FontAttributes="Bold" />
-                    <Label Text="Testi più grandi e meno comandi a schermo." Style="{StaticResource Muted}" />
+                    <Label Text="{DynamicResource TextEasyMode}" FontAttributes="Bold" />
+                    <Label Text="{DynamicResource TextEasyModeHelp}" Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
                 <Switch Grid.Column="1" IsToggled="{Binding EasyMode}"
-                        SemanticProperties.Description="Modalità facile" VerticalOptions="Center" />
+                        SemanticProperties.Description="{DynamicResource TextEasyMode}" VerticalOptions="Center" />
             </Grid>
+            <Picker Title="{DynamicResource TextLanguage}" SemanticProperties.Description="{DynamicResource TextLanguage}"
+                    ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                    ItemDisplayBinding="{Binding Name, x:DataType=app:InterfaceLanguage}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

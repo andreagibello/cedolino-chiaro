@@ -5,15 +5,15 @@
              x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
-            <Label Style="{StaticResource Title}" Text="Documenti" />
+            <Label Style="{StaticResource Title}" Text="{DynamicResource TextDocuments}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
             <Label Text="{Binding Status}" AutomationId="DocumentsStatus" />
             <Border>
                 <VerticalStackLayout Spacing="12">
                     <Label Style="{StaticResource Section}" Text="Cedolini e cartellini PDF" />
-                    <Button Text="Scegli un PDF" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
-                    <Button Text="Scatta una foto" IsVisible="{Binding CanCapturePhoto}" Command="{Binding CapturePhotoCommand}" />
-                    <Button Text="Scegli una foto" IsVisible="{Binding CanReadPhoto}" Command="{Binding PickPhotoCommand}" />
+                    <Button Text="{DynamicResource TextChoosePdf}" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
+                    <Button Text="{DynamicResource TextTakePhoto}" IsVisible="{Binding CanCapturePhoto}" Command="{Binding CapturePhotoCommand}" />
+                    <Button Text="{DynamicResource TextChoosePhoto}" IsVisible="{Binding CanReadPhoto}" Command="{Binding PickPhotoCommand}" />
                     <Label Text="{Binding PreviewText}" />
                     <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
                         <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">

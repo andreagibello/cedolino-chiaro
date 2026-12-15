@@ -4,7 +4,7 @@
              x:Class="CedolinoChiaro.App.Views.SimulatorPage" Shell.NavBarIsVisible="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
-            <Label Style="{StaticResource Title}" Text="Simula lo stipendio" />
+            <Label Style="{StaticResource Title}" Text="{DynamicResource TextEstimateSalary}" />
             <Label Style="{StaticResource Muted}" Text="Stima per il 2026 con un solo reddito da lavoro dipendente per l’intero anno. La media può differire dalla singola busta paga." />
             <Border>
                 <VerticalStackLayout Spacing="10">
