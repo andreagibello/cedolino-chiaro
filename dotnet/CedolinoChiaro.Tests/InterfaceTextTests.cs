@@ -13,6 +13,8 @@ public sealed class InterfaceTextTests
         {
             Assert.False(string.IsNullOrWhiteSpace(InterfaceText.Get(language, "Documents")));
             Assert.False(string.IsNullOrWhiteSpace(InterfaceText.Get(language, "RetryPhoto")));
+            Assert.False(string.IsNullOrWhiteSpace(InterfaceText.Get(language, "GuideIntro")));
+            Assert.False(string.IsNullOrWhiteSpace(InterfaceText.Get(language, "VoiceUnavailable")));
         }
 
         Assert.True(InterfaceText.FindLanguage("ar").IsRightToLeft);

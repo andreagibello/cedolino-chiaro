@@ -6,12 +6,14 @@ namespace CedolinoChiaro.App.Views;
 public partial class GuidePage : ContentPage
 {
     private readonly ILogger<GuidePage> logger;
+    private readonly PresentationPreferences presentation;
     private CancellationTokenSource? speech;
 
-    public GuidePage(ILogger<GuidePage> logger)
+    public GuidePage(ILogger<GuidePage> logger, PresentationPreferences presentation)
     {
         InitializeComponent();
         this.logger = logger;
+        this.presentation = presentation;
     }
 
     private void OpenDocuments(object? sender, EventArgs args) => App.ShowTab("documenti");
@@ -26,16 +28,30 @@ public partial class GuidePage : ContentPage
 
         using var session = new CancellationTokenSource();
         speech = session;
+        var language = presentation.SelectedLanguage.Code;
+        var introduction = presentation.Translate("GuideIntro");
         try
         {
             var error = await UserOperation.RunAsync(logger, "guide_read", async () =>
             {
                 var locales = await TextToSpeech.Default.GetLocalesAsync();
-                var italian = locales.FirstOrDefault(locale => locale.Language.StartsWith("it", StringComparison.OrdinalIgnoreCase));
-                await TextToSpeech.Default.SpeakAsync(Intro.Text, new SpeechOptions { Locale = italian }, session.Token);
+                session.Token.ThrowIfCancellationRequested();
+                var matching = locales.Where(locale =>
+                    string.Equals(locale.Language.Split('-', '_')[0], language, StringComparison.OrdinalIgnoreCase));
+                var voice = language == "zh"
+                    ? matching.FirstOrDefault(locale => string.Equals(locale.Country, "CN", StringComparison.OrdinalIgnoreCase))
+                    : matching.FirstOrDefault();
+                voice ??= matching.FirstOrDefault();
+                if (voice is null)
+                {
+                    await DisplayAlertAsync("Nuvi", presentation.Translate("VoiceUnavailable"), "OK");
+                    return;
+                }
+
+                await TextToSpeech.Default.SpeakAsync(introduction, new SpeechOptions { Locale = voice }, session.Token);
             });
             if (error is not null && !session.IsCancellationRequested)
-                await DisplayAlertAsync("Nuvi", error, "OK");
+                await DisplayAlertAsync("Nuvi", presentation.Translate("GuideActionFailed"), "OK");
         }
         finally
         {
@@ -58,6 +74,6 @@ public partial class GuidePage : ContentPage
         var error = await UserOperation.RunAsync(logger, "guide_portal",
             () => Browser.Default.OpenAsync(new Uri(url), BrowserLaunchMode.External));
         if (error is not null)
-            await DisplayAlertAsync("Nuvi", error, "OK");
+            await DisplayAlertAsync("Nuvi", presentation.Translate("GuideActionFailed"), "OK");
     }
 }
