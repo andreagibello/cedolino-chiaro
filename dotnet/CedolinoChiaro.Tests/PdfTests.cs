@@ -140,6 +140,19 @@ public sealed class PdfTests
         Assert.False(review.CanArchive);
     }
 
+    [Theory]
+    [InlineData("[null]")]
+    [InlineData("[{\"anno\":2026,\"mese\":12,\"tipoDoc\":\"busta\"}]")]
+    [InlineData("[{\"anno\":2026,\"mese\":12,\"chiave\":202612}]")]
+    [InlineData("[{\"anno\":2026,\"mese\":12,\"chiave\":202612,\"tipoDoc\":123}]")]
+    public void MalformedPayrollCannotBeArchived(string json)
+    {
+        using var documents = System.Text.Json.JsonDocument.Parse(json);
+        var review = new PdfReview(documents.RootElement, 0, 1) { FromPhoto = true };
+        Assert.False(review.CanArchive);
+        Assert.Throws<InvalidDataException>(() => review.CreateArchivePayload());
+    }
+
     private sealed class BlankOcr : IPayrollImageReader
     {
         public Task<PayrollImageText?> RecognizeAsync(byte[] encodedImage, CancellationToken cancellationToken) =>
