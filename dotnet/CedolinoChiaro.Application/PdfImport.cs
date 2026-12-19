@@ -19,7 +19,7 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
     public IReadOnlyList<PdfAttendanceSheet> AttendanceSheets { get; init; } = [];
     public bool FromPhoto { get; init; }
     public string? PayrollReadIssue => Documents.EnumerateArray()
-        .Select(document => document.TryGetProperty("problemaLettura", out var issue) &&
+        .Select(document => document.ValueKind == JsonValueKind.Object && document.TryGetProperty("problemaLettura", out var issue) &&
             issue.ValueKind == JsonValueKind.String ? issue.GetString() : null)
         .FirstOrDefault(issue => issue is not null);
     public bool NeedsNewPhoto => (FromPhoto || OcrPages > 0) &&
@@ -111,10 +111,12 @@ public sealed record PdfReview(JsonElement Documents, int PagesWithoutText, int 
     }
 
     private static bool CanSaveDocument(JsonElement document) =>
+        document.ValueKind == JsonValueKind.Object &&
         ArchiveReports.GetPeriod(document) is { } period &&
-        document.GetProperty("chiave").ValueKind == JsonValueKind.Number &&
-        document.GetProperty("chiave").TryGetInt32(out var key) && key == period.Year * 100 + period.Month &&
-        document.GetProperty("tipoDoc").GetString() is "busta" or "pensione" &&
+        document.TryGetProperty("chiave", out var keyValue) && keyValue.ValueKind == JsonValueKind.Number &&
+        keyValue.TryGetInt32(out var key) && key == period.Year * 100 + period.Month &&
+        document.TryGetProperty("tipoDoc", out var type) && type.ValueKind == JsonValueKind.String &&
+        type.GetString() is "busta" or "pensione" &&
         ArchiveReports.TryDeclaredNet(document, out _);
 
     public byte[] CreateArchivePayload()
