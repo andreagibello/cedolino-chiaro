@@ -6,36 +6,41 @@ public sealed record NuviTopic(string Title, string Explanation, IReadOnlyList<s
 
 public static class NuviPayroll
 {
-    private static readonly CultureInfo Italian = CultureInfo.GetCultureInfo("it-IT");
-
-    public static IReadOnlyList<NuviTopic> Topics { get; } = Array.AsReadOnly<NuviTopic>(
+    private static readonly (string Title, string Explanation, string[] Details)[] TopicKeys =
     [
-        new("Netto", "Il netto è l’importo indicato per il pagamento, dopo le trattenute.", []),
-        new("Competenze e trattenute", "Le competenze sono le somme riconosciute. Le trattenute sono gli importi sottratti.", ["Competenze", "Trattenute"]),
-        new("IRPEF e contributi", "L’IRPEF è l’imposta sul reddito. I contributi previdenziali finanziano tutele come la pensione.", ["IRPEF", "Contributi INPS"]),
-        new("Ferie e permessi", "Il cedolino può indicare il saldo di ferie, ROL e permessi per ex festività. Un saldo negativo può indicare ore già usate in anticipo.", ["Ferie residue", "Permessi ROL residui", "Permessi ex festività residui"]),
-        new("Straordinari", "Lo straordinario è lavoro oltre l’orario ordinario. La maggiorazione dipende dal contratto.", ["Straordinari"]),
-        new("TFR", "Il trattamento di fine rapporto matura nel corso del lavoro. Se il cedolino riporta un progressivo, la cifra si riferisce al periodo indicato nel documento.", ["Retribuzione utile al TFR", "TFR progressivo indicato"]),
-        new("Tredicesima e quattordicesima", "Sono mensilità aggiuntive. Maturazione, pagamento e diritto alla quattordicesima dipendono dal contratto.", ["Tredicesima", "Quattordicesima"])
-    ]);
+        ("NuviNet", "NuviNetHelp", []),
+        ("NuviEarnings", "NuviEarningsHelp", ["Competenze", "Trattenute"]),
+        ("NuviTax", "NuviTaxHelp", ["IRPEF", "Contributi INPS"]),
+        ("NuviLeave", "NuviLeaveHelp", ["Ferie residue", "Permessi ROL residui", "Permessi ex festività residui"]),
+        ("DetailOvertime", "NuviOvertimeHelp", ["Straordinari"]),
+        ("NuviTfr", "NuviTfrHelp", ["Retribuzione utile al TFR", "TFR progressivo indicato"]),
+        ("NuviExtraPay", "NuviExtraPayHelp", ["Tredicesima", "Quattordicesima"])
+    ];
 
-    public static string Explain(NuviTopic topic, ArchivedPayroll document)
+    public static IReadOnlyList<NuviTopic> Topics { get; } = GetTopics(InterfaceText.FindLanguage("it"));
+
+    public static IReadOnlyList<NuviTopic> GetTopics(InterfaceLanguage language) => TopicKeys
+        .Select(topic => new NuviTopic(InterfaceText.Get(language, topic.Title), InterfaceText.Get(language, topic.Explanation),
+            Array.AsReadOnly(topic.Details)))
+        .ToArray();
+
+    public static string Explain(NuviTopic topic, ArchivedPayroll document, InterfaceLanguage? language = null)
     {
+        language ??= InterfaceText.FindLanguage("it");
         var lines = topic.DetailNames.Count == 0
-            ? document.DeclaredNet is { } net ? [$"Netto dichiarato {net.ToString("C", Italian)}"] : Array.Empty<string>()
+            ? document.DeclaredNet is { } net
+                ? [$"{InterfaceText.Get(language, "NuviDeclaredNet")} {PayrollDetails.FormatEuros(net)}"]
+                : Array.Empty<string>()
             : document.Details.Where(detail => topic.DetailNames.Contains(detail.Name, StringComparer.Ordinal))
-                .Select(detail => $"{detail.Name} {Format(detail)}").ToArray();
+                .Select(detail => $"{PayrollDetails.DisplayName(detail, language)} {PayrollDetails.DisplayAmount(detail, language)}").ToArray();
 
-        var period = document.Period?.ToString("MMMM yyyy", Italian);
-        var heading = period is null ? "Nel documento selezionato" : $"Nel documento selezionato di {period}";
-        var result = lines.Length == 0 ? heading + " questa informazione non è disponibile."
-            : heading + "\n" + string.Join("\n", lines);
+        var culture = language.DateCulture;
+        var heading = document.Period is { } period
+            ? string.Format(culture, InterfaceText.Get(language, "NuviPeriod"), period.ToString("MMMM yyyy", culture))
+            : InterfaceText.Get(language, "NuviSelected");
+        var result = heading + "\n" + (lines.Length == 0 ? InterfaceText.Get(language, "NuviUnavailable") : string.Join("\n", lines));
         if (document.Warnings.Count > 0)
-            result += "\nControlla gli avvisi del documento prima di usare gli importi.";
+            result += "\n" + InterfaceText.Get(language, "NuviReviewWarnings");
         return topic.Explanation + "\n\n" + result;
     }
-
-    private static string Format(PayrollDetail detail) => detail.IsHours
-        ? detail.Amount.ToString("N2", Italian) + " ore"
-        : detail.Amount.ToString("C", Italian);
 }

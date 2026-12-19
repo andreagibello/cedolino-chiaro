@@ -48,7 +48,7 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private int pdfMonthIndex = -1;
     [ObservableProperty] private string pdfYear = "";
     private string monthLanguage = presentation.SelectedLanguage.Code;
-    private CultureInfo DisplayCulture => CultureInfo.GetCultureInfo(monthLanguage == "ar" ? "ar-EG" : monthLanguage);
+    private CultureInfo DisplayCulture => InterfaceText.FindLanguage(monthLanguage).DateCulture;
     public string[] MonthNames => DisplayCulture.DateTimeFormat.MonthNames.Take(12).ToArray();
 
     public void RefreshLanguage()
@@ -62,6 +62,9 @@ public sealed partial class DocumentsViewModel(
         diaryKinds = BuildDiaryKinds(Presentation);
         OnPropertyChanged(nameof(DiaryKinds));
         SelectedDiaryKind = diaryKinds.FirstOrDefault(kind => kind.Code == selectedKind);
+        SelectedNuviTopic = null;
+        nuviTopics = NuviPayroll.GetTopics(Presentation.SelectedLanguage);
+        OnPropertyChanged(nameof(NuviTopics));
     }
     [ObservableProperty] private bool canSavePreview;
     [ObservableProperty] private bool canImportAttendance;
@@ -76,7 +79,8 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private NuviTopic? selectedNuviTopic;
     [ObservableProperty] private string nuviAnswer = "";
     [ObservableProperty] private bool hasSelectedPayroll;
-    public IReadOnlyList<NuviTopic> NuviTopics => NuviPayroll.Topics;
+    private IReadOnlyList<NuviTopic> nuviTopics = NuviPayroll.GetTopics(presentation.SelectedLanguage);
+    public IReadOnlyList<NuviTopic> NuviTopics => nuviTopics;
     [ObservableProperty] private IReadOnlyList<DiaryMonthRow> diaryMonths = [];
     [ObservableProperty] private DiaryMonthRow? selectedDiaryMonth;
     [ObservableProperty] private IReadOnlyList<ReportRow> diaryDays = [];
@@ -256,10 +260,11 @@ public sealed partial class DocumentsViewModel(
         PreviewText = string.Join("\n\n", preview.Documents.EnumerateArray().Select(DescribeDocument)
             .Concat(attendanceSummaries));
 
+        var language = Presentation.SelectedLanguage;
         PreviewDetails = preview.Documents.EnumerateArray().SelectMany(document =>
             PayrollDetails.Read(document).Select(detail => new ReportRow(
-                document.GetProperty("periodo").GetString() + " · " + detail.Name,
-                detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian))))
+                document.GetProperty("periodo").GetString() + " · " + PayrollDetails.DisplayName(detail, language),
+                PayrollDetails.DisplayAmount(detail, language))))
             .Concat(preview.AttendanceSheets.SelectMany(sheet => sheet.Days.Select(row => new ReportRow(
                 $"Cartellino · {FormatPeriod(sheet.Period)} · giorno {row.Day}",
                 DescribeDiaryDay(row.Attendance, null)))))
@@ -515,8 +520,9 @@ public sealed partial class DocumentsViewModel(
 
     partial void OnSelectedDocumentChanged(ArchivedPayrollRow? value)
     {
-        ArchivedDetails = value?.Document.Details.Select(detail => new ReportRow(detail.Name,
-            detail.IsHours ? detail.Amount.ToString("N2", Italian) + " ore" : detail.Amount.ToString("C", Italian)))
+        var language = Presentation.SelectedLanguage;
+        ArchivedDetails = value?.Document.Details.Select(detail => new ReportRow(
+            PayrollDetails.DisplayName(detail, language), PayrollDetails.DisplayAmount(detail, language)))
             .ToArray() ?? [];
         ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
         HasSelectedPayroll = value is not null;
@@ -525,7 +531,8 @@ public sealed partial class DocumentsViewModel(
     }
 
     partial void OnSelectedNuviTopicChanged(NuviTopic? value) => NuviAnswer =
-        value is { } topic && SelectedDocument is { } row ? NuviPayroll.Explain(topic, row.Document) : "";
+        value is { } topic && SelectedDocument is { } row
+            ? NuviPayroll.Explain(topic, row.Document, Presentation.SelectedLanguage) : "";
 
     partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value)
     {

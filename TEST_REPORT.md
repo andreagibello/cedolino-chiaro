@@ -33,3 +33,8 @@ Collegata al commit `3a97bf6` con le dieci lingue per Home, navigazione e avvisi
 - **Traduzioni.** Verificate 78 chiavi complete nelle dieci lingue e la risoluzione delle risorse dichiarate nelle schermate XAML.
 - **Android ARM64.** Compilazioni locali Debug e Release riuscite con zero errori e zero avvisi. Per la build Release sono stati disattivati trimming e AOT, come nella precedente compilazione locale.
 - **Collaudo Android.** Compilato in locale anche il progetto dei test di interfaccia. Installazione, sintesi vocale e cambio lingua in esecuzione restano da collaudare su emulatore o dispositivo.
+
+### Diario, riepiloghi, Nuvi e icona
+
+- **Test portabili.** 64 test xUnit superati. Le verifiche coprono i valori interpolati nei messaggi dei report e la selezione delle voci archiviate nelle dieci lingue.
+- **Android ARM64.** Build Release locale con trimming e AOT disattivati, zero errori e zero avvisi. Verificate firma di prova e inclusione della nuova icona. L’immagine estratta dall’APK corrisponde alla risorsa generata dal progetto.

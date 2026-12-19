@@ -32,6 +32,10 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `43534a6` e `812b08f` | Gestione dei campi malformati in importazione e test di regressione |
 | `0e3dff0` | Guida di Nuvi nelle dieci lingue e selezione delle voci disponibili sul dispositivo |
 | `c2e7a01` | Simulatore localizzato, con supporto ai separatori decimali e alle cifre di più tastiere |
+| `e8c555d` | Comandi di importazione di PDF e backup nelle dieci lingue |
+| `65be36e` | Diario, controlli di esportazione e confronti dei report nelle dieci lingue |
+
+Le spiegazioni contestuali di Nuvi e le etichette delle voci riconosciute seguono la lingua selezionata. L’icona condivisa raffigura un cedolino avorio con una spunta verde su fondo petrolio.
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 

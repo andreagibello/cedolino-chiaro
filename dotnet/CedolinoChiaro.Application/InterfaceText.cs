@@ -1,8 +1,11 @@
+using System.Globalization;
+
 namespace CedolinoChiaro.Application;
 
 public sealed record InterfaceLanguage(string Code, string Name)
 {
     public bool IsRightToLeft => Code == "ar";
+    public CultureInfo DateCulture => CultureInfo.GetCultureInfo(Code == "ar" ? "ar-EG" : Code);
 }
 
 public static class InterfaceText

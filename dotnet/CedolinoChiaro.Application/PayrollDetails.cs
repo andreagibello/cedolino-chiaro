@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace CedolinoChiaro.Application;
@@ -6,6 +7,21 @@ public sealed record PayrollDetail(string Name, decimal Amount, bool IsHours);
 
 public static class PayrollDetails
 {
+    private static readonly InterfaceLanguage Italian = InterfaceText.FindLanguage("it");
+    private static readonly CultureInfo EuroCulture = CultureInfo.GetCultureInfo("it-IT");
+    private static readonly IReadOnlyDictionary<string, string> TranslationKeys = InterfaceText.Keys
+        .Where(key => key.StartsWith("Detail", StringComparison.Ordinal))
+        .ToDictionary(key => InterfaceText.Get(Italian, key), StringComparer.Ordinal);
+
+    public static string DisplayName(PayrollDetail detail, InterfaceLanguage language) =>
+        TranslationKeys.TryGetValue(detail.Name, out var key) ? InterfaceText.Get(language, key) : detail.Name;
+
+    public static string DisplayAmount(PayrollDetail detail, InterfaceLanguage language) => detail.IsHours
+        ? string.Format(language.DateCulture, InterfaceText.Get(language, "NuviHours"), detail.Amount.ToString("N2", language.DateCulture))
+        : FormatEuros(detail.Amount);
+
+    internal static string FormatEuros(decimal amount) => amount.ToString("C", EuroCulture);
+
     private static readonly (string Key, string Label)[] Totals =
     [
         ("TotaleLordo", "Competenze"),
