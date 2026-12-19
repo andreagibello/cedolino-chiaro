@@ -15,7 +15,7 @@ public sealed class AndroidSmokeTests
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
         await TapTextAsync("Simula lo stipendio");
-        await TapAsync(await WaitForNodeAsync("CurrentGross", "Retribuzione annua lorda attuale", "Esempio 32000"));
+        await TapAsync(await WaitForNodeAsync("CurrentGross", "32000"));
         await AdbAsync("shell", "input", "text", "32000");
         await AdbAsync("shell", "input", "keyevent", "4");
 

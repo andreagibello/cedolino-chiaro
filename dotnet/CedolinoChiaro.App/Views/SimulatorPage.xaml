@@ -5,44 +5,44 @@
     <ScrollView>
         <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
             <Label Style="{StaticResource Title}" Text="{DynamicResource TextEstimateSalary}" />
-            <Label Style="{StaticResource Muted}" Text="Stima per il 2026 con un solo reddito da lavoro dipendente per l’intero anno. La media può differire dalla singola busta paga." />
+            <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateScope}" />
             <Border>
                 <VerticalStackLayout Spacing="10">
-                    <Label Style="{StaticResource Section}" Text="Stipendio attuale" />
-                    <Label Text="Retribuzione annua lorda (euro)" />
+                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextCurrentSalary}" />
+                    <Label Text="{DynamicResource TextCurrentGross}" />
                     <Entry Text="{Binding CurrentGross}" Keyboard="Numeric" AutomationId="CurrentGross"
-                           Placeholder="Esempio 32000" SemanticProperties.Description="Retribuzione annua lorda attuale" />
-                    <Label Text="Mensilità" />
+                           Placeholder="32000" SemanticProperties.Description="{DynamicResource TextCurrentGross}" />
+                    <Label Text="{DynamicResource TextAnnualPayments}" />
                     <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding CurrentPayments}"
-                            SemanticProperties.Description="Mensilità attuali" />
+                            SemanticProperties.Description="{DynamicResource TextAnnualPayments}" />
                 </VerticalStackLayout>
             </Border>
             <Border>
                 <VerticalStackLayout Spacing="10">
-                    <Label Style="{StaticResource Section}" Text="Nuova offerta" />
-                    <Label Text="Retribuzione annua lorda facoltativa (euro)" />
+                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextNewOffer}" />
+                    <Label Text="{DynamicResource TextOfferGross}" />
                     <Entry Text="{Binding OfferGross}" Keyboard="Numeric" AutomationId="OfferGross"
-                           Placeholder="Esempio 36000" SemanticProperties.Description="Retribuzione annua lorda dell’offerta" />
-                    <Label Text="Mensilità dell’offerta" />
+                           Placeholder="36000" SemanticProperties.Description="{DynamicResource TextOfferGross}" />
+                    <Label Text="{DynamicResource TextOfferPayments}" />
                     <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding OfferPayments}"
-                            SemanticProperties.Description="Mensilità dell’offerta" />
+                            SemanticProperties.Description="{DynamicResource TextOfferPayments}" />
                 </VerticalStackLayout>
             </Border>
             <Border>
                 <VerticalStackLayout Spacing="10">
                     <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Modalità avanzata" VerticalOptions="Center" />
-                            <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="Modalità avanzata" />
+                            <Label Text="{DynamicResource TextAdvancedMode}" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="{DynamicResource TextAdvancedMode}" />
                         </Grid>
                         <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
-                            <Label Text="Contributi dipendente (%)" />
-                            <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="Contributi dipendente in percentuale" />
-                            <Label Text="Addizionali regionali e comunali stimate (%)" />
-                            <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="Addizionali stimate in percentuale" />
+                            <Label Text="{DynamicResource TextContributionRate}" />
+                            <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextContributionRate}" />
+                            <Label Text="{DynamicResource TextLocalRate}" />
+                            <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextLocalRate}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-                    <Button Text="Calcola la stima" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
+                    <Button Text="{DynamicResource TextCalculateEstimate}" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
                     <Label Text="{Binding Result}" AutomationId="SalaryEstimateResult" FontSize="20" FontAttributes="Bold" />
                     <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
                         <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />

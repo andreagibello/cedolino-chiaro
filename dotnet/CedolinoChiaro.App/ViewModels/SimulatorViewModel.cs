@@ -1,4 +1,5 @@
 using CedolinoChiaro.App.Services;
+using CedolinoChiaro.Application;
 using CedolinoChiaro.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,36 +25,45 @@ public sealed partial class SimulatorViewModel(PresentationPreferences presentat
     [ObservableProperty] private bool advanced;
     [ObservableProperty] private string result = "";
     [ObservableProperty] private string details = "";
+    private InterfaceLanguage? calculatedLanguage;
+
+    public void RefreshLanguage()
+    {
+        if (calculatedLanguage is not null && calculatedLanguage != Presentation.SelectedLanguage)
+            Calculate();
+    }
 
     [RelayCommand]
     private void Calculate()
     {
+        calculatedLanguage = Presentation.SelectedLanguage;
         Details = "";
-        if (!TryAmount(CurrentGross, 10_000_000m, out var current) ||
-            !TryAmount(Presentation.EasyMode ? DefaultContributionRate : ContributionRate, 100m, out var contributions) ||
-            !TryAmount(Presentation.EasyMode ? DefaultLocalRate : LocalRate, 100m, out var local) ||
-            (!string.IsNullOrWhiteSpace(OfferGross) && !TryAmount(OfferGross, 10_000_000m, out _)))
+        var hasOffer = !string.IsNullOrWhiteSpace(OfferGross);
+        var offer = 0m;
+        if (!EstimateInput.TryAmount(CurrentGross, 10_000_000m, out var current) ||
+            !EstimateInput.TryAmount(Presentation.EasyMode ? DefaultContributionRate : ContributionRate, 100m, out var contributions) ||
+            !EstimateInput.TryAmount(Presentation.EasyMode ? DefaultLocalRate : LocalRate, 100m, out var local) ||
+            (hasOffer && !EstimateInput.TryAmount(OfferGross, 10_000_000m, out offer)))
         {
-            Result = "Controlla RAL e percentuali. Usa la virgola per i decimali.";
+            Result = Presentation.Translate("InvalidEstimateInput");
             return;
         }
 
         var estimate = PayrollEstimate2026.Calculate(current, CurrentPayments, contributions, local);
-        Result = $"Netto annuo stimato {Money(estimate.NetAnnual)}\nMedia per mensilità {Money(estimate.AveragePayment)}";
-        if (!string.IsNullOrWhiteSpace(OfferGross) && TryAmount(OfferGross, 10_000_000m, out var offer))
+        Result = $"{AmountLine("AnnualNet", estimate.NetAnnual)}\n{AmountLine("AveragePayment", estimate.AveragePayment)}";
+        if (hasOffer)
         {
             var comparison = PayrollEstimate2026.Calculate(offer, OfferPayments, contributions, local);
-            Result += $"\n\nOfferta {Money(comparison.NetAnnual)} netti annui · {Money(comparison.AveragePayment)} in media\n" +
-                $"Differenza annua {Money(comparison.NetAnnual - estimate.NetAnnual)}";
+            Result += $"\n\n{AmountLine("OfferAnnualNet", comparison.NetAnnual)}\n" +
+                $"{AmountLine("AveragePayment", comparison.AveragePayment)}\n" +
+                AmountLine("AnnualDifference", comparison.NetAnnual - estimate.NetAnnual);
         }
 
-        Details = $"Contributi {Money(estimate.Contributions)}\nImponibile {Money(estimate.TaxableIncome)}\n" +
-            $"IRPEF lorda {Money(estimate.GrossIrpef)} · IRPEF netta {Money(estimate.NetIrpef)}\n" +
-            $"Addizionali stimate {Money(estimate.LocalTaxes)}";
+        Details = $"{AmountLine("Contributions", estimate.Contributions)}\n{AmountLine("TaxableIncome", estimate.TaxableIncome)}\n" +
+            $"{AmountLine("GrossIrpef", estimate.GrossIrpef)} · {AmountLine("NetIrpef", estimate.NetIrpef)}\n" +
+            AmountLine("EstimatedLocalTaxes", estimate.LocalTaxes);
     }
 
-    private static bool TryAmount(string text, decimal max, out decimal amount) =>
-        decimal.TryParse(text?.Trim(), NumberStyles.AllowDecimalPoint, Italian, out amount) && amount >= 0m && amount <= max;
-
-    private static string Money(decimal amount) => amount.ToString("C", Italian);
+    private string AmountLine(string key, decimal amount) =>
+        $"{Presentation.Translate(key)} {amount.ToString("C", Italian)}";
 }
