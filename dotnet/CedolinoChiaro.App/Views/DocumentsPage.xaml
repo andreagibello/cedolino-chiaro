@@ -69,17 +69,17 @@
                     <Picker Title="{DynamicResource TextChooseArchive}" ItemsSource="{Binding Archives}"
                             SelectedItem="{Binding SelectedArchive}"
                             ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchiveRow}" />
-                    <Button Text="Crea diario vuoto" Command="{Binding StartDiaryCommand}" />
-                    <Button Text="Vedi cedolini e diario" Command="{Binding ViewArchiveCommand}" />
+                    <Button Text="{DynamicResource TextCreateDiary}" Command="{Binding StartDiaryCommand}" />
+                    <Button Text="{DynamicResource TextViewArchive}" Command="{Binding ViewArchiveCommand}" />
                     <VerticalStackLayout IsVisible="{Binding HasArchiveContents}" Spacing="8">
-                        <Label Style="{StaticResource Section}" Text="Cedolini salvati" />
-                        <Picker Title="Scegli un cedolino" ItemsSource="{Binding ArchivedDocuments}"
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextSavedPayroll}" />
+                        <Picker Title="{DynamicResource TextChoosePayroll}" ItemsSource="{Binding ArchivedDocuments}"
                                 SelectedItem="{Binding SelectedDocument}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchivedPayrollRow}" />
                         <Label Text="{Binding ArchivedWarnings}" />
                         <VerticalStackLayout IsVisible="{Binding HasSelectedPayroll}" Spacing="6">
-                            <Label Text="Chiedi a Nuvi" FontAttributes="Bold" />
-                            <Picker Title="Scegli una voce da capire" ItemsSource="{Binding NuviTopics}"
+                            <Label Text="{DynamicResource TextAskNuvi}" FontAttributes="Bold" />
+                            <Picker Title="{DynamicResource TextChoosePayrollItem}" ItemsSource="{Binding NuviTopics}"
                                     SelectedItem="{Binding SelectedNuviTopic}"
                                     ItemDisplayBinding="{Binding Title, x:DataType=app:NuviTopic}" />
                             <Label Text="{Binding NuviAnswer}" />
@@ -94,8 +94,8 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Label Style="{StaticResource Section}" Text="Diario presenze" />
-                        <Picker Title="Scegli il mese del diario" ItemsSource="{Binding DiaryMonths}"
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextAttendanceDiary}" />
+                        <Picker Title="{DynamicResource TextChooseDiaryMonth}" ItemsSource="{Binding DiaryMonths}"
                                 SelectedItem="{Binding SelectedDiaryMonth}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:DiaryMonthRow}" />
                         <Label Text="{Binding DiaryMonthTotal}" FontAttributes="Bold" />
@@ -111,48 +111,48 @@
                         </VerticalStackLayout>
                         <VerticalStackLayout IsVisible="{Binding CanExportCalendar}" Spacing="8">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                <Label Text="Promemoria 30 minuti prima del turno" VerticalOptions="Center" />
+                                <Label Text="{DynamicResource TextCalendarReminder}" VerticalOptions="Center" />
                                 <Switch Grid.Column="1" IsToggled="{Binding IncludeCalendarReminder}"
-                                        SemanticProperties.Description="Promemoria 30 minuti prima del turno" />
+                                        SemanticProperties.Description="{DynamicResource TextCalendarReminder}" />
                             </Grid>
-                            <Button Text="Esporta i turni del mese nel calendario" Command="{Binding ExportDiaryCalendarCommand}" />
+                            <Button Text="{DynamicResource TextExportDiaryCalendar}" Command="{Binding ExportDiaryCalendarCommand}" />
                         </VerticalStackLayout>
-                        <Label Text="Giornata da modificare" FontAttributes="Bold" />
-                        <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="Data del diario" />
-                        <Picker Title="Tipo di giornata" ItemsSource="{Binding DiaryKinds}"
+                        <Label Text="{DynamicResource TextEditDiaryDay}" FontAttributes="Bold" />
+                        <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="{DynamicResource TextEditDiaryDay}" />
+                        <Picker Title="{DynamicResource TextDiaryDayKind}" ItemsSource="{Binding DiaryKinds}"
                                 SelectedItem="{Binding SelectedDiaryKind}"
                                 ItemDisplayBinding="{Binding Title, x:DataType=vm:DiaryKindRow}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <Entry Text="{Binding AttendanceStart}" Placeholder="Entrata HH:mm"
-                                   SemanticProperties.Description="Orario di entrata" MaxLength="5" />
-                            <Entry Grid.Column="1" Text="{Binding AttendanceEnd}" Placeholder="Uscita HH:mm"
-                                   SemanticProperties.Description="Orario di uscita" MaxLength="5" />
+                            <Entry Text="{Binding AttendanceStart}" Placeholder="{DynamicResource TextAttendanceStart}"
+                                   SemanticProperties.Description="{DynamicResource TextAttendanceStart}" MaxLength="5" />
+                            <Entry Grid.Column="1" Text="{Binding AttendanceEnd}" Placeholder="{DynamicResource TextAttendanceEnd}"
+                                   SemanticProperties.Description="{DynamicResource TextAttendanceEnd}" MaxLength="5" />
                         </Grid>
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <Entry Text="{Binding AttendanceBreak}" Placeholder="Pausa in minuti" Keyboard="Numeric"
-                                   SemanticProperties.Description="Pausa in minuti" MaxLength="4" />
-                            <Entry Grid.Column="1" Text="{Binding AttendanceLeaveHours}" Placeholder="Ore di permesso" Keyboard="Numeric"
-                                   SemanticProperties.Description="Ore di permesso" MaxLength="6" />
+                            <Entry Text="{Binding AttendanceBreak}" Placeholder="{DynamicResource TextAttendanceBreak}" Keyboard="Numeric"
+                                   SemanticProperties.Description="{DynamicResource TextAttendanceBreak}" MaxLength="4" />
+                            <Entry Grid.Column="1" Text="{Binding AttendanceLeaveHours}" Placeholder="{DynamicResource TextAttendanceLeave}" Keyboard="Numeric"
+                                   SemanticProperties.Description="{DynamicResource TextAttendanceLeave}" MaxLength="6" />
                         </Grid>
-                        <Button Text="Salva la presenza" Command="{Binding SaveAttendanceCommand}" />
-                        <Label Text="Nota del giorno" FontAttributes="Bold" />
-                        <Editor Text="{Binding DiaryNote}" Placeholder="Scrivi o modifica la nota"
-                                SemanticProperties.Description="Nota del diario" MaxLength="{Binding DiaryNoteLimit}"
+                        <Button Text="{DynamicResource TextSaveAttendance}" Command="{Binding SaveAttendanceCommand}" />
+                        <Label Text="{DynamicResource TextDiaryNote}" FontAttributes="Bold" />
+                        <Editor Text="{Binding DiaryNote}" Placeholder="{DynamicResource TextEditDiaryNote}"
+                                SemanticProperties.Description="{DynamicResource TextDiaryNote}" MaxLength="{Binding DiaryNoteLimit}"
                                 AutoSize="TextChanges" MinimumHeightRequest="64"/>
-                        <Button Text="Salva la nota" Command="{Binding SaveDiaryNoteCommand}" />
-                        <Label Style="{StaticResource Section}" Text="Backup cifrato" />
-                        <Entry Text="{Binding ExportPassword}" Placeholder="Password del nuovo backup" IsPassword="True"
+                        <Button Text="{DynamicResource TextSaveDiaryNote}" Command="{Binding SaveDiaryNoteCommand}" />
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextEncryptedBackup}" />
+                        <Entry Text="{Binding ExportPassword}" Placeholder="{DynamicResource TextNewBackupPassword}" IsPassword="True"
                                IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
-                               SemanticProperties.Description="Password del nuovo backup" />
-                        <Entry Text="{Binding ConfirmExportPassword}" Placeholder="Ripeti la password" IsPassword="True"
+                               SemanticProperties.Description="{DynamicResource TextNewBackupPassword}" />
+                        <Entry Text="{Binding ConfirmExportPassword}" Placeholder="{DynamicResource TextRepeatBackupPassword}" IsPassword="True"
                                IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
-                               SemanticProperties.Description="Ripeti la password del backup" />
-                        <Button Text="Esporta il backup" Command="{Binding ExportBackupCommand}" />
+                               SemanticProperties.Description="{DynamicResource TextRepeatBackupPassword}" />
+                        <Button Text="{DynamicResource TextExportBackup}" Command="{Binding ExportBackupCommand}" />
                     </VerticalStackLayout>
                     <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="10">
-                        <Button Text="Vedi il riepilogo" Command="{Binding ShowReportCommand}" />
+                        <Button Text="{DynamicResource TextViewReport}" Command="{Binding ShowReportCommand}" />
                         <VerticalStackLayout IsVisible="{Binding HasReport}" Spacing="10">
-                            <Label Style="{StaticResource Section}" Text="Netto dichiarato per periodo" />
+                            <Label Style="{StaticResource Section}" Text="{DynamicResource TextNetByPeriod}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding AnnualRows}" Spacing="8">
                                 <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:AnnualReportRow">
@@ -163,10 +163,10 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                                <Picker Title="Confronta un anno" ItemsSource="{Binding AnnualRows}"
+                                <Picker Title="{DynamicResource TextCompareYear}" ItemsSource="{Binding AnnualRows}"
                                         SelectedItem="{Binding SelectedAnnualRow}" ItemDisplayBinding="{Binding Label, x:DataType=vm:AnnualReportRow}" />
                                 <Label Text="{Binding AnnualComparison}" />
-                            <Picker Title="Confronta un mese" ItemsSource="{Binding MonthlyRows}"
+                            <Picker Title="{DynamicResource TextCompareMonth}" ItemsSource="{Binding MonthlyRows}"
                                     SelectedItem="{Binding SelectedMonth}" ItemDisplayBinding="{Binding Label, x:DataType=vm:MonthChartRow}" />
                             <Label Text="{Binding Comparison}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding MonthlyRows}" Spacing="10">
@@ -182,7 +182,7 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                            <Button Text="Esporta CSV" Command="{Binding ExportReportCommand}" />
+                            <Button Text="{DynamicResource TextExportCsv}" Command="{Binding ExportReportCommand}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>

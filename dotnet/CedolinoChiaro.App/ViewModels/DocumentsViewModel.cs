@@ -48,8 +48,8 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private int pdfMonthIndex = -1;
     [ObservableProperty] private string pdfYear = "";
     private string monthLanguage = presentation.SelectedLanguage.Code;
-    public string[] MonthNames => CultureInfo.GetCultureInfo(monthLanguage == "ar" ? "ar-EG" : monthLanguage)
-        .DateTimeFormat.MonthNames.Take(12).ToArray();
+    private CultureInfo DisplayCulture => CultureInfo.GetCultureInfo(monthLanguage == "ar" ? "ar-EG" : monthLanguage);
+    public string[] MonthNames => DisplayCulture.DateTimeFormat.MonthNames.Take(12).ToArray();
 
     public void RefreshLanguage()
     {
@@ -58,6 +58,10 @@ public sealed partial class DocumentsViewModel(
             return;
         monthLanguage = language;
         OnPropertyChanged(nameof(MonthNames));
+        var selectedKind = SelectedDiaryKind?.Code ?? "";
+        diaryKinds = BuildDiaryKinds(Presentation);
+        OnPropertyChanged(nameof(DiaryKinds));
+        SelectedDiaryKind = diaryKinds.FirstOrDefault(kind => kind.Code == selectedKind);
     }
     [ObservableProperty] private bool canSavePreview;
     [ObservableProperty] private bool canImportAttendance;
@@ -87,11 +91,16 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private bool canExportCalendar;
     [ObservableProperty] private bool includeCalendarReminder;
 
-    public DiaryKindRow[] DiaryKinds { get; } =
+    private static readonly (string Code, string Key)[] DiaryKindKeys =
     [
-        new("", "Lavoro"), new("F", "Ferie"), new("P", "Permesso"), new("M", "Malattia"),
-        new("I", "Infortunio"), new("FS", "Festività"), new("R", "Riposo")
+        ("", "WorkDay"), ("F", "VacationDay"), ("P", "LeaveDay"), ("M", "SickDay"),
+        ("I", "InjuryDay"), ("FS", "HolidayDay"), ("R", "RestDay")
     ];
+    private DiaryKindRow[] diaryKinds = BuildDiaryKinds(presentation);
+    public DiaryKindRow[] DiaryKinds => diaryKinds;
+
+    private static DiaryKindRow[] BuildDiaryKinds(PresentationPreferences settings) =>
+        DiaryKindKeys.Select(kind => new DiaryKindRow(kind.Code, settings.Translate(kind.Key))).ToArray();
 
     public int DiaryNoteLimit => IArchiveDiary.MaximumNoteLength;
 
@@ -384,7 +393,7 @@ public sealed partial class DocumentsViewModel(
             return;
 
         ArchivedDocuments = contents.Documents.Select(document => new ArchivedPayrollRow(
-            $"{document.Type} · {document.Period?.ToString("MMMM yyyy", Italian) ?? "periodo da verificare"} · " +
+            $"{TranslateDocumentType(document.Type)} · {document.Period?.ToString("MMMM yyyy", DisplayCulture) ?? "periodo da verificare"} · " +
             (document.DeclaredNet?.ToString("C", Italian) ?? "netto da verificare"), document)).ToArray();
         SelectedDocument = ArchivedDocuments.FirstOrDefault();
         SetDiary(contents.Diary, null);
@@ -411,7 +420,7 @@ public sealed partial class DocumentsViewModel(
 
         SetDiary(updated.Diary, date);
         LoadDiaryNote();
-        Status = string.IsNullOrWhiteSpace(note) ? "Nota rimossa." : "Nota salvata nell’archivio.";
+        Status = Presentation.Translate(string.IsNullOrWhiteSpace(note) ? "DiaryNoteRemoved" : "DiaryNoteSaved");
     });
 
     [RelayCommand]
@@ -446,7 +455,7 @@ public sealed partial class DocumentsViewModel(
             return;
 
         SetDiary(updated.Diary, date);
-        Status = "Presenza aggiornata nell’archivio.";
+        Status = Presentation.Translate("AttendanceSaved");
     });
 
     private static bool TryReadTime(string? text, out TimeOnly? value)
@@ -477,12 +486,12 @@ public sealed partial class DocumentsViewModel(
     {
         loadedDiary = days;
         DiaryMonths = days.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
-            .Select(month => new DiaryMonthRow(month.Key, month.Key.ToString("MMMM yyyy", Italian),
-                month.Select(day => new ReportRow(day.Date.ToString("ddd d", Italian), DescribeDiaryDay(day))).ToArray(),
+            .Select(month => new DiaryMonthRow(month.Key, month.Key.ToString("MMMM yyyy", DisplayCulture),
+                month.Select(day => new ReportRow(day.Date.ToString("ddd d", DisplayCulture), DescribeDiaryDay(day))).ToArray(),
                 FormatDuration(TimeSpan.FromTicks(month.Sum(day => day.Attendance.WorkedTime.Ticks)))))
             .ToArray();
         SelectedDiaryMonth = preferredDate is { } date
-            ? DiaryMonths.FirstOrDefault(month => month.Title == date.ToString("MMMM yyyy", Italian))
+            ? DiaryMonths.FirstOrDefault(month => month.Period.Year == date.Year && month.Period.Month == date.Month)
                 ?? DiaryMonths.FirstOrDefault()
             : DiaryMonths.FirstOrDefault();
     }
@@ -521,7 +530,7 @@ public sealed partial class DocumentsViewModel(
     partial void OnSelectedDiaryMonthChanged(DiaryMonthRow? value)
     {
         DiaryDays = value?.Days ?? [];
-        DiaryMonthTotal = value is null ? "" : "Ore registrate · " + value.WorkedTime;
+        DiaryMonthTotal = value is null ? "" : Presentation.Translate("RecordedHours") + " · " + value.WorkedTime;
         CanExportCalendar = value is not null && GetDiaryMonth(value.Period).Any(DiaryCalendar.IsScheduledShift);
     }
 
@@ -538,10 +547,9 @@ public sealed partial class DocumentsViewModel(
             return;
 
         var calendar = DiaryCalendar.Export(selected.Id, GetDiaryMonth(month.Period), IncludeCalendarReminder, DateTimeOffset.UtcNow);
-        Status = await export.SaveAsync(
-            FormattableString.Invariant($"turni-{month.Period:yyyy-MM}.ics"), "text/calendar", Encoding.UTF8.GetBytes(calendar))
-            ? "File calendario salvato. Aprilo nell’app Calendario per importare i turni."
-            : "Esportazione annullata.";
+        var saved = await export.SaveAsync(
+            FormattableString.Invariant($"turni-{month.Period:yyyy-MM}.ics"), "text/calendar", Encoding.UTF8.GetBytes(calendar));
+        Status = Presentation.Translate(saved ? "CalendarSaved" : "ExportCancelled");
     });
 
     private static string FormatDuration(TimeSpan value) =>
@@ -568,32 +576,34 @@ public sealed partial class DocumentsViewModel(
         currentReport = null;
     }
 
-    private static string DescribeDiaryDay(ArchivedDiaryDay day) => DescribeDiaryDay(day.Attendance, day.Note);
+    private string DescribeDiaryDay(ArchivedDiaryDay day) => DescribeDiaryDay(day.Attendance, day.Note);
 
-    private static string DescribeDiaryDay(DiaryAttendance day, string? note)
+    private string DescribeDiaryDay(DiaryAttendance day, string? note)
     {
         var parts = new List<string>();
-        var label = day.Kind switch
-        {
-            "F" => "Ferie", "P" => "Permesso", "M" => "Malattia", "I" => "Infortunio",
-            "FS" => "Festività", "R" => "Riposo", _ => null
-        };
-        if (label is not null)
-            parts.Add(label);
+        if (!string.IsNullOrEmpty(day.Kind) && DiaryKinds.FirstOrDefault(kind => kind.Code == day.Kind) is { } kind)
+            parts.Add(kind.Title);
         if (day.Start is { } start)
-            parts.Add($"Entrata {start:HH:mm}");
+            parts.Add($"{Presentation.Translate("ClockIn")} {start:HH:mm}");
         if (day.End is { } end)
-            parts.Add($"Uscita {end:HH:mm}");
+            parts.Add($"{Presentation.Translate("ClockOut")} {end:HH:mm}");
         if (day.BreakMinutes is { } pause)
-            parts.Add($"Pausa {pause} min");
+            parts.Add($"{Presentation.Translate("Break")} {pause} min");
         if (day.LeaveHours is { } hours)
-            parts.Add("Permesso " + hours.ToString("0.##", Italian) + " ore");
+            parts.Add($"{Presentation.Translate("AttendanceLeave")} {hours.ToString("0.##", DisplayCulture)}");
         if (day.WorkedTime > TimeSpan.Zero)
             parts.Add(FormatDuration(day.WorkedTime));
         if (!string.IsNullOrWhiteSpace(note))
             parts.Add(note);
-        return parts.Count == 0 ? "Nessun orario registrato" : string.Join(" · ", parts);
+        return parts.Count == 0 ? Presentation.Translate("NoRecordedHours") : string.Join(" · ", parts);
     }
+
+    private string TranslateDocumentType(string type) => Presentation.Translate(type switch
+    {
+        "Busta paga" => "PayslipType",
+        "Pensione" => "PensionType",
+        _ => "OtherDocumentType"
+    });
 
     [RelayCommand]
     private Task ShowReportAsync() => ExecuteAsync("report_read", async () =>
@@ -607,24 +617,28 @@ public sealed partial class DocumentsViewModel(
         currentReport = report;
         var largest = currentReport.Months.Select(m => Math.Abs(m.DeclaredNet)).DefaultIfEmpty().Max();
         MonthlyRows = currentReport.Months.Select(m => new MonthChartRow(
-            new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", Italian) + " · " + m.DocumentType,
+            new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", DisplayCulture) + " · " + TranslateDocumentType(m.DocumentType),
             m.DeclaredNet.ToString("C", Italian), largest == 0 ? 0 : (double)(Math.Abs(m.DeclaredNet) / largest), m))
             .ToArray();
         SelectedMonth = MonthlyRows.FirstOrDefault();
         AnnualRows = currentReport.Years.Select(y => new AnnualReportRow(
-            $"{y.Year} · {y.DocumentType} · {y.Months} mesi", y.DeclaredNet.ToString("C", Italian), y)).ToArray();
+            $"{y.Year} · {TranslateDocumentType(y.DocumentType)} · {Presentation.Translate("ReportMonths")} {y.Months}",
+            y.DeclaredNet.ToString("C", Italian), y)).ToArray();
         SelectedAnnualRow = AnnualRows.FirstOrDefault();
         HasReport = true;
         if (currentReport.DocumentsWithoutVerifiedPeriodOrNet > 0)
-            Status = $"{currentReport.DocumentsWithoutVerifiedPeriodOrNet} documenti fuori dal riepilogo per periodo o netto mancante.";
+            Status = string.Format(DisplayCulture, Presentation.Translate("ReportOmitted"), currentReport.DocumentsWithoutVerifiedPeriodOrNet);
     });
 
     [RelayCommand]
     private Task ExportReportAsync() => ExecuteAsync("report_export", async () =>
     {
         if (currentReport is { } report && await ConfirmAsync())
-            Status = await export.SaveAsync("cedolino-chiaro-riepilogo.csv", "text/csv",
-                Encoding.UTF8.GetBytes("\uFEFF" + report.ToCsv())) ? "Riepilogo CSV salvato." : "Esportazione annullata.";
+        {
+            var saved = await export.SaveAsync("cedolino-chiaro-riepilogo.csv", "text/csv",
+                Encoding.UTF8.GetBytes("\uFEFF" + report.ToCsv()));
+            Status = Presentation.Translate(saved ? "CsvSaved" : "ExportCancelled");
+        }
     });
 
     [RelayCommand]
@@ -652,15 +666,15 @@ public sealed partial class DocumentsViewModel(
         if (SelectedArchive != selected)
             return;
 
-        Status = await export.SaveAsync("cedolino-chiaro-backup.cedolino", "application/octet-stream", bytes)
-            ? "Backup cifrato salvato." : "Esportazione annullata.";
+        var saved = await export.SaveAsync("cedolino-chiaro-backup.cedolino", "application/octet-stream", bytes);
+        Status = Presentation.Translate(saved ? "EncryptedBackupSaved" : "ExportCancelled");
     });
 
     partial void OnSelectedMonthChanged(MonthChartRow? value)
     {
         Comparison = value is null ? "" : currentReport?.ComparePreviousMonth(value.Month) is { } difference
-            ? $"Variazione rispetto al mese precedente: {difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}"
-            : "Mese precedente non presente per questo tipo di documento.";
+            ? $"{Presentation.Translate("PreviousMonthDifference")} · {FormatDifference(difference)}"
+            : Presentation.Translate("PreviousMonthUnavailable");
     }
 
     partial void OnSelectedAnnualRowChanged(AnnualReportRow? value)
@@ -674,15 +688,17 @@ public sealed partial class DocumentsViewModel(
         var previousYear = value.Year.Year - 1;
         if (currentReport?.ComparePreviousYear(value.Year) is not { } pair)
         {
-            AnnualComparison = $"Nessun mese confrontabile con il {previousYear} per questo tipo di documento.";
+            AnnualComparison = string.Format(DisplayCulture, Presentation.Translate("PreviousYearUnavailable"), previousYear);
             return;
         }
 
-        var months = pair.MatchingMonths == 1 ? "1 mese in comune" : $"{pair.MatchingMonths} mesi in comune";
+        var months = $"{Presentation.Translate("MatchingMonths")} {pair.MatchingMonths}";
         AnnualComparison =
             $"{months} · {value.Year.Year} {pair.CurrentNet.ToString("C", Italian)} · {previousYear} {pair.PreviousNet.ToString("C", Italian)}\n" +
-            $"Differenza {pair.Difference.ToString("+0.00 €;-0.00 €;0,00 €", Italian)}";
+            $"{Presentation.Translate("ReportDifference")} {FormatDifference(pair.Difference)}";
     }
+
+    private static string FormatDifference(decimal difference) => difference.ToString("+0.00 €;-0.00 €;0.00 €", Italian);
 
     public void Clear()
     {
