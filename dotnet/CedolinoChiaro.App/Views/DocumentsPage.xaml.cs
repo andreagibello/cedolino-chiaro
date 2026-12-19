@@ -12,6 +12,12 @@ public partial class DocumentsPage : ContentPage
         BindingContext = this.model = model;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        model.RefreshLanguage();
+    }
+
     protected override void OnDisappearing()
     {
         model.Clear();

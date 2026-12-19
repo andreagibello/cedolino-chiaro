@@ -47,7 +47,18 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private PdfPeriodRow? selectedPdfPeriod;
     [ObservableProperty] private int pdfMonthIndex = -1;
     [ObservableProperty] private string pdfYear = "";
-    public string[] MonthNames { get; } = Italian.DateTimeFormat.MonthNames.Take(12).ToArray();
+    private string monthLanguage = presentation.SelectedLanguage.Code;
+    public string[] MonthNames => CultureInfo.GetCultureInfo(monthLanguage == "ar" ? "ar-EG" : monthLanguage)
+        .DateTimeFormat.MonthNames.Take(12).ToArray();
+
+    public void RefreshLanguage()
+    {
+        var language = Presentation.SelectedLanguage.Code;
+        if (monthLanguage == language)
+            return;
+        monthLanguage = language;
+        OnPropertyChanged(nameof(MonthNames));
+    }
     [ObservableProperty] private bool canSavePreview;
     [ObservableProperty] private bool canImportAttendance;
     [ObservableProperty] private bool hasReport;
@@ -100,7 +111,7 @@ public sealed partial class DocumentsViewModel(
         ClearPreview();
         var result = await FilePicker.Default.PickAsync(new PickOptions
         {
-            PickerTitle = "Scegli un cedolino o cartellino PDF",
+            PickerTitle = Presentation.Translate("ChoosePdf"),
             FileTypes = FilePickerFileType.Pdf
         });
         if (result is null)
@@ -124,7 +135,7 @@ public sealed partial class DocumentsViewModel(
         ClearPreview();
         var options = new MediaPickerOptions
         {
-            Title = "Scegli una foto della busta paga",
+            Title = Presentation.Translate("ChoosePhoto"),
             SelectionLimit = 1,
             MaximumWidth = 3500,
             MaximumHeight = 3500,
@@ -160,7 +171,7 @@ public sealed partial class DocumentsViewModel(
             if (result.PagesWithoutText > 0)
                 AskForNewPhoto("UnreadablePdfPages");
             else
-                Status = "Non ho riconosciuto cedolini o cartellini in questo PDF.";
+                Status = Presentation.Translate("NoRecognizedPdf");
             return;
         }
 
@@ -170,7 +181,7 @@ public sealed partial class DocumentsViewModel(
         else if (result.PagesWithoutText > 0)
             AskForNewPhoto("UnreadablePdfPages");
         else if (result.OcrPages > 0)
-            Status = "Confronta le voci e il netto con il documento prima di salvare.";
+            Status = Presentation.Translate("ReviewRecognized");
         else if (!CanSavePreview)
             Status = "Controlla i periodi, i netti e le date dei cartellini prima di salvare.";
     }
@@ -270,7 +281,7 @@ public sealed partial class DocumentsViewModel(
             if (!await ConfirmAsync())
                 return;
             var result = await store.ImportAsync(payload, default);
-            Status = result == ArchiveImportStatus.Imported ? "Archivio creato dal PDF." : "Questo archivio è già presente.";
+            Status = Presentation.Translate(result == ArchiveImportStatus.Imported ? "ArchiveCreatedFromPdf" : "ArchiveAlreadyExists");
             ClearPreview();
             await LoadRowsAsync();
         }
@@ -335,13 +346,13 @@ public sealed partial class DocumentsViewModel(
 
         var password = BackupPassword;
         BackupPassword = "";
-        var result = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Scegli il backup .cedolino" });
+        var result = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = Presentation.Translate("SelectBackup") });
         if (result is null || !await ConfirmAsync())
             return;
 
         await using var stream = await result.OpenReadAsync();
         var imported = await import.ImportAsync(stream, password);
-        Status = imported == ArchiveImportStatus.Imported ? "Backup importato." : "Questo backup è già presente.";
+        Status = Presentation.Translate(imported == ArchiveImportStatus.Imported ? "BackupImported" : "BackupAlreadyExists");
         await LoadRowsAsync();
     });
 
@@ -361,7 +372,7 @@ public sealed partial class DocumentsViewModel(
     {
         if (SelectedArchive is not { } selected)
         {
-            Status = "Scegli un archivio.";
+            Status = Presentation.Translate("ChooseArchive");
             return;
         }
 
@@ -621,7 +632,7 @@ public sealed partial class DocumentsViewModel(
     {
         if (SelectedArchive is not { } selected)
         {
-            Status = "Scegli un archivio.";
+            Status = Presentation.Translate("ChooseArchive");
             return;
         }
 

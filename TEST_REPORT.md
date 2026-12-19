@@ -26,3 +26,10 @@ Collegata al commit `3a97bf6` con le dieci lingue per Home, navigazione e avvisi
 - **Android.** Compilazione Debug locale per ARM64 con .NET 10.0.100, JDK 21 e Android SDK 36 riutilizzati dalla configurazione WaveAir. Zero errori e zero avvisi. `apksigner` ha verificato la firma di debug e `aapt` ha verificato l’identificativo `it.cedolino.spiegato.preview` e l’architettura ARM64.
 - **Android Release.** Compilazione locale ARM64 riuscita con zero errori e zero avvisi disattivando trimming e AOT per quella build. La configurazione Release standard si è fermata nel processo ILLink di MSBuild. L’installazione del workload aggiornato ha esaurito lo spazio disponibile.
 - **Collaudo sui dispositivi.** L’emulatore locale non ha potuto creare la partizione dati. Restano da verificare installazione, cambio lingua e avvisi nell’app in esecuzione. Il commit precedente `9811b55` ha superato la [verifica multipiattaforma precedente](https://github.com/andreagibello/cedolino-chiaro/actions/runs/49240729071).
+
+## Compilazione locale del 19 dicembre 2026
+
+- **Test portabili.** 60 test xUnit superati in Release con avvisi trattati come errori. I nuovi casi verificano la lettura delle cifre e dei separatori decimali e il rifiuto di importi con raggruppamenti ambigui.
+- **Traduzioni.** Verificate 78 chiavi complete nelle dieci lingue e la risoluzione delle risorse dichiarate nelle schermate XAML.
+- **Android ARM64.** Compilazioni locali Debug e Release riuscite con zero errori e zero avvisi. Per la build Release sono stati disattivati trimming e AOT, come nella precedente compilazione locale.
+- **Collaudo Android.** Compilato in locale anche il progetto dei test di interfaccia. Installazione, sintesi vocale e cambio lingua in esecuzione restano da collaudare su emulatore o dispositivo.

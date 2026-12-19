@@ -1,4 +1,4 @@
-# Avanzamento al 15 dicembre 2026
+# Avanzamento al 19 dicembre 2026
 
 Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `499306679d3318c4583641ee1f0919d86d3d25fb`. Gli interventi sono incrementali. La cronologia remota contiene:
 
@@ -29,6 +29,9 @@ Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `4993066
 | `7b851f7` | Spiegazioni di Nuvi per il cedolino selezionato |
 | `9811b55` | Confronto annuale tra mesi presenti in entrambi gli anni |
 | `3a97bf6` | Dieci lingue per Home, navigazione e avvisi di lettura. Compilazione Android locale con la toolchain WaveAir |
+| `43534a6` e `812b08f` | Gestione dei campi malformati in importazione e test di regressione |
+| `0e3dff0` | Guida di Nuvi nelle dieci lingue e selezione delle voci disponibili sul dispositivo |
+| `c2e7a01` | Simulatore localizzato, con supporto ai separatori decimali e alle cifre di più tastiere |
 
 Lo stato di verifica è aggiornato in [TEST_REPORT.md](TEST_REPORT.md).
 
