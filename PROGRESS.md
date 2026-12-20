@@ -1,5 +1,9 @@
 # Avanzamento al 20 dicembre 2026
 
+## Temi chiaro e scuro
+
+La palette e le forme dei controlli riprendono [WaveAir](https://github.com/andreagibello/concentratore/blob/292314e112dca8c0abf91c7207b70b015cac20f2/dotnet/WaveAir.App/App.xaml). Il commit `a717eaa` applica le risorse XAML condivise alla navigazione, alle sezioni di Documenti, ai pulsanti e ai riquadri con esiti e importi. I colori seguono il tema di sistema.
+
 ## Revisione dell’interfaccia
 
 La 1.12 metteva in primo piano il comando Aggiungi e il riepilogo. Nella prima anteprima MAUI, Home dava lo stesso rilievo a documenti, simulatore e Nuvi, mentre Documenti accumulava importazione, archivio, diario e report in un solo pannello.

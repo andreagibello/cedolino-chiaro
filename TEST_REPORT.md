@@ -1,5 +1,12 @@
 # Rapporto di collaudo
 
+## Temi WaveAir del 20 dicembre 2026
+
+- **XAML e contrasto.** Tutti i riferimenti statici delle schermate risolti. Verificate 14 coppie di testo e sfondo, con rapporto minimo di 5,72:1.
+- **Test portabili.** 64 test xUnit superati in Release.
+- **Android ARM64.** Build Release locale del commit `a717eaa` riuscita con zero errori e zero avvisi, con trimming e AOT disattivati. Firma dell’APK di prova verificata, con le tre icone di navigazione presenti nel pacchetto.
+- **Interfaccia.** Il progetto dei test Android compila. La resa grafica sui dispositivi resta da verificare. In questa revisione sono state eseguite compilazioni per Android.
+
 ## Revisione dell’interfaccia del 20 dicembre 2026
 
 - **Test portabili.** 64 test xUnit superati. Verificati anche 182 riferimenti nel catalogo a dieci lingue e le risorse XAML.
