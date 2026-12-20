@@ -21,14 +21,18 @@ public sealed class AndroidSmokeTests
         Assert.Null(FindNode(await CaptureTreeAsync(), "PickPayrollPdf", "Scegli un PDF"));
         await TapAsync(await WaitForNodeAsync("DocumentsImportTab", "Aggiungi"));
         await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
+        await TapAsync(await WaitForNodeAsync("NavigationMore"));
+        await WaitForTextAsync("Modalità facile");
+        await TapAsync(await WaitForNodeAsync("NavigationStart"));
+        await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento");
     }
 
     [Fact]
-    public async Task DashboardNavigatesToSimulatorAndCalculatesNetSalary()
+    public async Task BottomNavigationOpensSimulatorAndCalculatesNetSalary()
     {
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
-        await TapTextAsync("Simula lo stipendio");
+        await TapAsync(await WaitForNodeAsync("NavigationSimulationTab"));
         await TapAsync(await WaitForNodeAsync("CurrentGross", "32000"));
         await AdbAsync("shell", "input", "text", "32000");
         await AdbAsync("shell", "input", "keyevent", "4");
@@ -57,8 +61,6 @@ public sealed class AndroidSmokeTests
 
         Assert.Fail("Calculate button is missing from the simulator.");
     }
-
-    private static async Task TapTextAsync(string text) => await TapAsync(await WaitForNodeAsync(text));
 
     private static Task<XElement> WaitForTextAsync(string text) => WaitForNodeAsync(text);
 

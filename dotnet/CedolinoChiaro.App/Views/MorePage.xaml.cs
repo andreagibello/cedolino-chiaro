@@ -10,6 +10,6 @@ public partial class MorePage : ContentPage
         InitializeComponent();
     }
 
-    private async void OpenSimulator(object? sender, EventArgs args) => await Shell.Current.GoToAsync("simula");
+    private void OpenSimulator(object? sender, EventArgs args) => App.ShowTab("simula");
     private async void OpenGuide(object? sender, EventArgs args) => await Shell.Current.GoToAsync("nuvi");
 }

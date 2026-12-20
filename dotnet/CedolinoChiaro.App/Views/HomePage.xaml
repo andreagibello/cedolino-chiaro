@@ -1,25 +1,39 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
              x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False">
-    <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />
-            <Label Style="{StaticResource Section}" Text="{DynamicResource TextHomeOverview}" />
-            <Label x:Name="Today" Style="{StaticResource Muted}" />
-            <Border Style="{StaticResource HighlightCard}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextReadPayslip}" />
-                    <Label Text="{DynamicResource TextHomeReadDocument}" />
-                    <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments" />
-                </VerticalStackLayout>
-            </Border>
-            <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />
-            <Border Padding="12">
-                <VerticalStackLayout Spacing="8">
+            <Button Grid.Column="1" Style="{StaticResource TextAction}" Text="⋮" FontSize="25"
+                    SemanticProperties.Description="{DynamicResource TextMore}" Clicked="OpenMore" />
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Style="{StaticResource ScreenBody}">
+                <Label x:Name="Today" Style="{StaticResource Muted}" />
+                <Border Style="{StaticResource HighlightCard}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="52,*" ColumnSpacing="10">
+                            <Border Style="{StaticResource IconTile}">
+                                <Path Data="M5,2 H15 L20,7 V22 H5 Z M7,4 V20 H18 V8 H14 V4 Z M9,10 H16 V12 H9 Z M9,15 H16 V17 H9 Z"
+                                      Aspect="Uniform" WidthRequest="25" HeightRequest="25" HorizontalOptions="Center" VerticalOptions="Center"
+                                      Fill="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Style="{StaticResource Section}" Text="{DynamicResource TextReadPayslip}" />
+                                <Label Style="{StaticResource Muted}" Text="{DynamicResource TextHomeReadDocument}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                     <Button Text="{DynamicResource TextEstimateSalary}" Clicked="OpenSimulator" Style="{StaticResource ToolRow}" />
-                    <Button Text="{DynamicResource TextOpenGuide}" Clicked="OpenGuide" Style="{StaticResource ToolRow}" />
-                </VerticalStackLayout>
-            </Border>
-        </VerticalStackLayout>
-    </ScrollView>
+                    <Button Grid.Column="1" Text="{DynamicResource TextOpenGuide}" Clicked="OpenGuide" Style="{StaticResource ToolRow}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+        <views:MainNavigation Grid.Row="2" ActiveRoute="oggi" />
+    </Grid>
 </ContentPage>

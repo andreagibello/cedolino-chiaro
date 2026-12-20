@@ -1,54 +1,60 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
              xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels" x:DataType="vm:SimulatorViewModel"
-             x:Class="CedolinoChiaro.App.Views.SimulatorPage" Shell.TabBarIsVisible="False">
-    <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
+             x:Class="CedolinoChiaro.App.Views.SimulatorPage" Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="{DynamicResource TextEstimateSalary}" />
-            <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateScope}" />
-            <Border>
-                <VerticalStackLayout Spacing="10">
-                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextCurrentSalary}" />
-                    <Label Text="{DynamicResource TextCurrentGross}" />
-                    <Entry Text="{Binding CurrentGross}" Keyboard="Numeric" AutomationId="CurrentGross"
-                           Placeholder="32000" SemanticProperties.Description="{DynamicResource TextCurrentGross}" />
-                    <Label Text="{DynamicResource TextAnnualPayments}" />
-                    <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding CurrentPayments}"
-                            SemanticProperties.Description="{DynamicResource TextAnnualPayments}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border>
-                <VerticalStackLayout Spacing="10">
-                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextNewOffer}" />
-                    <Label Text="{DynamicResource TextOfferGross}" />
-                    <Entry Text="{Binding OfferGross}" Keyboard="Numeric" AutomationId="OfferGross"
-                           Placeholder="36000" SemanticProperties.Description="{DynamicResource TextOfferGross}" />
-                    <Label Text="{DynamicResource TextOfferPayments}" />
-                    <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding OfferPayments}"
-                            SemanticProperties.Description="{DynamicResource TextOfferPayments}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border>
-                <VerticalStackLayout Spacing="10">
-                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="{DynamicResource TextAdvancedMode}" VerticalOptions="Center" />
-                            <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="{DynamicResource TextAdvancedMode}" />
-                        </Grid>
-                        <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
-                            <Label Text="{DynamicResource TextContributionRate}" />
-                            <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextContributionRate}" />
-                            <Label Text="{DynamicResource TextLocalRate}" />
-                            <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextLocalRate}" />
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Style="{StaticResource ScreenBody}">
+                <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateScope}" />
+                <Border>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextCurrentSalary}" />
+                        <Label Text="{DynamicResource TextCurrentGross}" />
+                        <Entry Text="{Binding CurrentGross}" Keyboard="Numeric" AutomationId="CurrentGross"
+                               Placeholder="32000" SemanticProperties.Description="{DynamicResource TextCurrentGross}" />
+                        <Label Text="{DynamicResource TextAnnualPayments}" />
+                        <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding CurrentPayments}"
+                                SemanticProperties.Description="{DynamicResource TextAnnualPayments}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextNewOffer}" />
+                        <Label Text="{DynamicResource TextOfferGross}" />
+                        <Entry Text="{Binding OfferGross}" Keyboard="Numeric" AutomationId="OfferGross"
+                               Placeholder="36000" SemanticProperties.Description="{DynamicResource TextOfferGross}" />
+                        <Label Text="{DynamicResource TextOfferPayments}" />
+                        <Picker ItemsSource="{Binding PaymentOptions}" SelectedItem="{Binding OfferPayments}"
+                                SemanticProperties.Description="{DynamicResource TextOfferPayments}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border>
+                    <VerticalStackLayout Spacing="10">
+                        <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}" Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{DynamicResource TextAdvancedMode}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding Advanced}" SemanticProperties.Description="{DynamicResource TextAdvancedMode}" />
+                            </Grid>
+                            <VerticalStackLayout IsVisible="{Binding Advanced}" Spacing="8">
+                                <Label Text="{DynamicResource TextContributionRate}" />
+                                <Entry Text="{Binding ContributionRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextContributionRate}" />
+                                <Label Text="{DynamicResource TextLocalRate}" />
+                                <Entry Text="{Binding LocalRate}" Keyboard="Numeric" SemanticProperties.Description="{DynamicResource TextLocalRate}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                        <Button Text="{DynamicResource TextCalculateEstimate}" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
+                        <Label Text="{Binding Result}" AutomationId="SalaryEstimateResult" FontSize="20" FontAttributes="Bold" />
+                        <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
+                            <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-                    <Button Text="{DynamicResource TextCalculateEstimate}" AutomationId="CalculateSalary" Command="{Binding CalculateCommand}" />
-                    <Label Text="{Binding Result}" AutomationId="SalaryEstimateResult" FontSize="20" FontAttributes="Bold" />
-                    <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
-                        <Label Text="{Binding Details}" IsVisible="{Binding Advanced}" />
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-        </VerticalStackLayout>
-    </ScrollView>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <views:MainNavigation Grid.Row="2" ActiveRoute="simula" />
+    </Grid>
 </ContentPage>

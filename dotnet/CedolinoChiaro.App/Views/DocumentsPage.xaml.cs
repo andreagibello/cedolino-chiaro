@@ -31,10 +31,29 @@ public partial class DocumentsPage : ContentPage
     private void ShowDiary(object? sender, EventArgs args) => SelectSection(DiaryPanel, DiaryTab);
     private void ShowReport(object? sender, EventArgs args) => SelectSection(ReportPanel, ReportTab);
 
+    private void ToggleSearch(object? sender, EventArgs args)
+    {
+        ArchiveSearchPanel.IsVisible = !ArchiveSearchPanel.IsVisible;
+        if (ArchiveSearchPanel.IsVisible)
+            ArchiveSearch.Focus();
+        else
+            CloseSearch();
+    }
+
+    private void CloseSearch()
+    {
+        ArchiveSearch.Unfocus();
+        ArchiveSearchPanel.IsVisible = false;
+        model.PayrollQuery = string.Empty;
+    }
+
     private void SelectSection(View panel, Button tab)
     {
         ImportPanel.IsVisible = panel == ImportPanel;
         ArchivePanel.IsVisible = panel == ArchivePanel;
+        ArchiveSearchSlot.IsVisible = ArchivePanel.IsVisible;
+        if (!ArchivePanel.IsVisible && ArchiveSearchPanel.IsVisible)
+            CloseSearch();
         DiaryPanel.IsVisible = panel == DiaryPanel;
         ReportPanel.IsVisible = panel == ReportPanel;
         ArchiveAccess.IsVisible = panel != ImportPanel;

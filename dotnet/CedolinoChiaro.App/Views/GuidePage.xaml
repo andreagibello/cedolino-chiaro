@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="CedolinoChiaro.App.Views.GuidePage" Shell.TabBarIsVisible="False">
+             x:Class="CedolinoChiaro.App.Views.GuidePage" Title="Nuvi" Shell.TabBarIsVisible="False">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
-            <Label Style="{StaticResource Title}" Text="Nuvi" />
+        <VerticalStackLayout Style="{StaticResource ScreenBody}">
             <Border>
                 <VerticalStackLayout Spacing="12">
                     <Label Style="{StaticResource Section}" Text="{DynamicResource TextGuideFirst}" />

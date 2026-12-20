@@ -1,5 +1,11 @@
 # Rapporto di collaudo
 
+## Layout WaveAir del 20 dicembre 2026
+
+- **Android ARM64.** Build Release locale riuscita con zero errori e zero avvisi. Trimming e AOT disattivati per questa build. Firma di prova verificata.
+- **Test portabili.** 64 test xUnit superati. Verificati anche 8 file XAML, 88 chiavi disponibili nelle dieci lingue e le quattro rotte della barra.
+- **Interfaccia.** Compilati i test Android aggiornati per il passaggio tra le schede, l’importazione, il diario e il simulatore. Nessun dispositivo ADB collegato per l’esecuzione. Resta da verificare la resa su Android, iOS e Windows.
+
 ## Temi WaveAir del 20 dicembre 2026
 
 - **XAML e contrasto.** Tutti i riferimenti statici delle schermate risolti. Verificate 14 coppie di testo e sfondo, con rapporto minimo di 5,72:1.

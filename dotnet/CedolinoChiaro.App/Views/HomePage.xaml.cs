@@ -18,7 +18,8 @@ public partial class HomePage : ContentPage
         Today.Text = DateTime.Today.ToString("D", presentation.SelectedLanguage.DateCulture);
     }
 
+    private void OpenMore(object? sender, EventArgs args) => App.ShowTab("altro");
     private void OpenDocuments(object? sender, EventArgs args) => App.ShowTab("documenti");
-    private async void OpenSimulator(object? sender, EventArgs args) => await Shell.Current.GoToAsync("simula");
+    private void OpenSimulator(object? sender, EventArgs args) => App.ShowTab("simula");
     private async void OpenGuide(object? sender, EventArgs args) => await Shell.Current.GoToAsync("nuvi");
 }

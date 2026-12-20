@@ -14,7 +14,6 @@ public partial class App : Microsoft.Maui.Controls.Application
         InitializeComponent();
         this.services = services;
         this.presentation = presentation;
-        Routing.RegisterRoute("simula", typeof(SimulatorPage));
         Routing.RegisterRoute("nuvi", typeof(GuidePage));
         ApplyTypeScale();
         ApplyLanguage();
@@ -49,15 +48,16 @@ public partial class App : Microsoft.Maui.Controls.Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var tabs = new TabBar();
-        AddTab<HomePage>(tabs, "TextStart", "oggi", "tab_start.png");
-        AddTab<DocumentsPage>(tabs, "TextDocuments", "documenti", "tab_documents.png");
-        AddTab<MorePage>(tabs, "TextMore", "altro", "tab_more.png");
+        AddTab<HomePage>(tabs, "TextStart", "oggi");
+        AddTab<DocumentsPage>(tabs, "TextDocuments", "documenti");
+        AddTab<SimulatorPage>(tabs, "TextSimulationTab", "simula");
+        AddTab<MorePage>(tabs, "TextMore", "altro");
         var shell = new Shell { FlyoutBehavior = FlyoutBehavior.Disabled };
         ApplyFlowDirection(shell);
-        shell.SetAppThemeColor(Shell.TabBarBackgroundColorProperty, (Color)Resources["CardLight"], (Color)Resources["CardDark"]);
-        shell.SetAppThemeColor(Shell.TabBarForegroundColorProperty, (Color)Resources["AccentLight"], (Color)Resources["AccentDark"]);
-        shell.SetAppThemeColor(Shell.TabBarTitleColorProperty, (Color)Resources["AccentLight"], (Color)Resources["AccentDark"]);
-        shell.SetAppThemeColor(Shell.TabBarUnselectedColorProperty, (Color)Resources["MutedLight"], (Color)Resources["MutedDark"]);
+        Shell.SetTabBarIsVisible(shell, false);
+        shell.SetAppThemeColor(Shell.BackgroundColorProperty, (Color)Resources["CanvasLight"], (Color)Resources["CanvasDark"]);
+        shell.SetAppThemeColor(Shell.ForegroundColorProperty, (Color)Resources["AccentLight"], (Color)Resources["AccentDark"]);
+        shell.SetAppThemeColor(Shell.TitleColorProperty, (Color)Resources["InkLight"], (Color)Resources["InkDark"]);
         shell.Items.Add(tabs);
         return new Window(shell);
     }
@@ -69,12 +69,11 @@ public partial class App : Microsoft.Maui.Controls.Application
             tabBar.CurrentItem = target;
     }
 
-    private void AddTab<TPage>(TabBar tabs, string titleResource, string route, string icon) where TPage : ContentPage
+    private void AddTab<TPage>(TabBar tabs, string titleResource, string route) where TPage : ContentPage
     {
         var content = new ShellContent
         {
             Route = route,
-            Icon = icon,
             ContentTemplate = new DataTemplate(() => services.GetRequiredService<TPage>())
         };
         if (Resources.ContainsKey(titleResource))

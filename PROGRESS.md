@@ -1,5 +1,9 @@
 # Avanzamento al 20 dicembre 2026
 
+## Layout WaveAir
+
+Le schermate WaveAir e il [sorgente della pagina principale](https://github.com/andreagibello/concentratore/blob/feature/dotnet-maui/dotnet/WaveAir.App/MainPage.xaml) hanno guidato la revisione della struttura. La barra inferiore mostra Inizio, Documenti, Simula e Altro. Le pagine condividono la testata compatta, le superfici arrotondate e i temi WaveAir. In Archivio la lente apre il filtro dei cedolini salvati. Nuvi resta accessibile da Inizio e Altro.
+
 ## Temi chiaro e scuro
 
 La palette e le forme dei controlli riprendono [WaveAir](https://github.com/andreagibello/concentratore/blob/292314e112dca8c0abf91c7207b70b015cac20f2/dotnet/WaveAir.App/App.xaml). Il commit `a717eaa` applica le risorse XAML condivise alla navigazione, alle sezioni di Documenti, ai pulsanti e ai riquadri con esiti e importi. I colori seguono il tema di sistema.
