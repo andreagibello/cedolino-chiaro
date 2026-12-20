@@ -40,11 +40,8 @@ public partial class DocumentsPage : ContentPage
         ArchiveAccess.IsVisible = panel != ImportPanel;
         ReadArchive.IsVisible = panel != ReportPanel;
 
+        var resources = Microsoft.Maui.Controls.Application.Current!.Resources;
         foreach (var button in new[] { ImportTab, ArchiveTab, DiaryTab, ReportTab })
-        {
-            button.FontAttributes = button == tab ? FontAttributes.Bold : FontAttributes.None;
-            button.BorderWidth = button == tab ? 2 : 0;
-            button.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb("#105F54"), Color.FromArgb("#92E4D0"));
-        }
+            button.Style = (Style)resources[button == tab ? "SelectedSection" : "ToolRow"];
     }
 }

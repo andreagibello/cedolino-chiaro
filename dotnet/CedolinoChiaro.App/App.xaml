@@ -3,16 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="CedolinoChiaro.App.App">
     <Application.Resources>
-        <Color x:Key="CanvasLight">#F2F6F8</Color>
-        <Color x:Key="CanvasDark">#101B21</Color>
-        <Color x:Key="CardLight">#FFFFFF</Color>
-        <Color x:Key="CardDark">#192B32</Color>
-        <Color x:Key="InkLight">#112A2A</Color>
-        <Color x:Key="InkDark">#F2FAF8</Color>
-        <Color x:Key="MutedLight">#43605E</Color>
-        <Color x:Key="MutedDark">#B3C9C6</Color>
-        <Color x:Key="Brand">#105F54</Color>
-        <Color x:Key="BrandLight">#92E4D0</Color>
+        <Color x:Key="CanvasLight">#FAF6FB</Color>
+        <Color x:Key="CanvasDark">#18131F</Color>
+        <Color x:Key="CardLight">#F0E9F4</Color>
+        <Color x:Key="CardDark">#252030</Color>
+        <Color x:Key="InkLight">#27192F</Color>
+        <Color x:Key="InkDark">#F8F0F9</Color>
+        <Color x:Key="MutedLight">#64566C</Color>
+        <Color x:Key="MutedDark">#C3B4CA</Color>
+        <Color x:Key="AccentLight">#713C62</Color>
+        <Color x:Key="AccentDark">#FFBF9B</Color>
+        <Color x:Key="ActionLight">#F4DCE6</Color>
+        <Color x:Key="ActionDark">#4F3443</Color>
+        <Color x:Key="ActionInkDark">#FCF0DF</Color>
+        <Color x:Key="StrokeLight">#DED2E4</Color>
+        <Color x:Key="StrokeDark">#493D51</Color>
+        <Color x:Key="HighlightLight">#F2EAF5</Color>
+        <Color x:Key="HighlightDark">#2C2437</Color>
+        <Color x:Key="HighlightStrokeLight">#AE8BAA</Color>
+        <Color x:Key="HighlightStrokeDark">#735E80</Color>
         <Style TargetType="ContentPage">
             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}" />
         </Style>
@@ -21,7 +30,7 @@
             <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
         </Style>
         <Style x:Key="Title" TargetType="Label">
-            <Setter Property="FontSize" Value="34" />
+            <Setter Property="FontSize" Value="30" />
             <Setter Property="FontAttributes" Value="Bold" />
             <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
         </Style>
@@ -36,14 +45,15 @@
         </Style>
         <Style TargetType="Border">
             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}" />
-            <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
             <Setter Property="Padding" Value="20" />
         </Style>
         <Style TargetType="Button">
             <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Brand}, Dark={StaticResource BrandLight}}" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light=White, Dark={StaticResource InkLight}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ActionLight}, Dark={StaticResource ActionDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource ActionInkDark}}" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="MinimumHeightRequest" Value="50" />
             <Setter Property="FontAttributes" Value="Bold" />
@@ -57,16 +67,34 @@
         </Style>
         <Style x:Key="ToolRow" TargetType="Button">
             <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E8F4F1, Dark=#263F3B}" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Brand}, Dark={StaticResource BrandLight}}" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
+            <Setter Property="CornerRadius" Value="14" />
             <Setter Property="MinimumHeightRequest" Value="48" />
             <Setter Property="Padding" Value="12,7" />
         </Style>
+        <Style x:Key="SelectedSection" TargetType="Button" BasedOn="{StaticResource ToolRow}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ActionLight}, Dark={StaticResource ActionDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource ActionInkDark}}" />
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+            <Setter Property="BorderWidth" Value="2" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style TargetType="Switch">
+            <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        </Style>
+        <Style TargetType="Picker">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
+            <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        </Style>
+        <Style TargetType="ActivityIndicator">
+            <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        </Style>
         <Style x:Key="HighlightCard" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E3F3F4, Dark=#1F3B44}" />
-            <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HighlightLight}, Dark={StaticResource HighlightDark}}" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource HighlightStrokeLight}, Dark={StaticResource HighlightStrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
             <Setter Property="Padding" Value="16" />
         </Style>
     </Application.Resources>

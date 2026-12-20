@@ -54,10 +54,10 @@ public partial class App : Microsoft.Maui.Controls.Application
         AddTab<MorePage>(tabs, "TextMore", "altro", "tab_more.png");
         var shell = new Shell { FlyoutBehavior = FlyoutBehavior.Disabled };
         ApplyFlowDirection(shell);
-        shell.SetAppThemeColor(Shell.TabBarBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#192B32"));
-        shell.SetAppThemeColor(Shell.TabBarForegroundColorProperty, Color.FromArgb("#105F54"), Color.FromArgb("#92E4D0"));
-        shell.SetAppThemeColor(Shell.TabBarTitleColorProperty, Color.FromArgb("#105F54"), Color.FromArgb("#92E4D0"));
-        shell.SetAppThemeColor(Shell.TabBarUnselectedColorProperty, Color.FromArgb("#43605E"), Color.FromArgb("#B3C9C6"));
+        shell.SetAppThemeColor(Shell.TabBarBackgroundColorProperty, (Color)Resources["CardLight"], (Color)Resources["CardDark"]);
+        shell.SetAppThemeColor(Shell.TabBarForegroundColorProperty, (Color)Resources["AccentLight"], (Color)Resources["AccentDark"]);
+        shell.SetAppThemeColor(Shell.TabBarTitleColorProperty, (Color)Resources["AccentLight"], (Color)Resources["AccentDark"]);
+        shell.SetAppThemeColor(Shell.TabBarUnselectedColorProperty, (Color)Resources["MutedLight"], (Color)Resources["MutedDark"]);
         shell.Items.Add(tabs);
         return new Window(shell);
     }

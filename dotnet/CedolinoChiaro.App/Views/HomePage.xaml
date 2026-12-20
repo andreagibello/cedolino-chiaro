@@ -6,12 +6,11 @@
             <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />
             <Label Style="{StaticResource Section}" Text="{DynamicResource TextHomeOverview}" />
             <Label x:Name="Today" Style="{StaticResource Muted}" />
-            <Border BackgroundColor="{AppThemeBinding Light=#105F54, Dark=#214D46}">
+            <Border Style="{StaticResource HighlightCard}">
                 <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" TextColor="White" Text="{DynamicResource TextReadPayslip}" />
-                    <Label TextColor="White" Text="{DynamicResource TextHomeReadDocument}" />
-                    <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments"
-                            BackgroundColor="#CDFAEE" TextColor="#112A2A" />
+                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextReadPayslip}" />
+                    <Label Text="{DynamicResource TextHomeReadDocument}" />
+                    <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments" />
                 </VerticalStackLayout>
             </Border>
             <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />
