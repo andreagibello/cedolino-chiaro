@@ -38,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddTransient<SimulatorViewModel>();
         builder.Services.AddTransient<HomePage>();
         builder.Services.AddTransient<DocumentsPage>();
+        builder.Services.AddTransient<MorePage>();
         builder.Services.AddTransient<SimulatorPage>();
         builder.Services.AddTransient<GuidePage>();
         return builder.Build();

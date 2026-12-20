@@ -2,6 +2,9 @@
 
 ## 2.0.0 – anteprima di sviluppo
 
+- Inizio riprende la gerarchia della 1.12 con accesso principale per aggiungere un documento. Altro raccoglie simulatore, Nuvi, lingua e modalità facile.
+- Documenti offre percorsi distinti per importazione, archivio, diario e riepilogo. La ricerca nell’archivio usa mese, anno o tipo e il netto dichiarato ha un riquadro dedicato.
+
 - Nuova app MAUI con Home, Documenti, Simula e Nuvi, tema di sistema e impaginazione adattiva.
 - C# e XAML condivisi con progetti di avvio Android, iOS e Windows.
 - Lettura locale di PDF, cartellini e documenti misti. OCR Android e iOS per foto e scansioni a immagine singola, verifica della quadratura, anteprima delle voci e correzione del periodo. Se la lettura OCR è incerta, l’app chiede subito una nuova foto e blocca il salvataggio.

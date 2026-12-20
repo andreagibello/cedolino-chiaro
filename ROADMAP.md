@@ -3,6 +3,7 @@
 | Area | Stato | Criterio di completamento |
 | --- | --- | --- |
 | App MAUI e core C# | App condivisa con target Android, iOS e Windows | Build Android, simulatore iOS e Windows, test di avvio e navigazione sui tre sistemi |
+| Interfaccia 1.12 | Inizio e Altro riprendono la gerarchia della 1.12. Documenti separa importazione, archivio, diario e riepilogo | Ripristinare la scheda Novità, la scelta del profilo in Home, la scheda dell’ultimo cedolino e i servizi per lavoratori e pensionati |
 | Backup e archivio | Lettura CEDB1 e CED1, SQLite cifrato, consultazione di cedolini e diario, esportazione CEDB1 | Collaudo dei flussi su dispositivo, revisione del recupero delle chiavi, migrazione in-place, migrazione di profili e impostazioni |
 | Buste paga e pensioni PDF | Motore legacy condiviso, importazione di cedolini, cartellini e documenti misti, correzione del periodo in anteprima | Ampliare il corpus ai formati MyINPS e CU, ai PDF multipagina e alla correzione delle singole voci riconosciute |
 | Scansioni e foto | OCR locale su Android e iOS per foto e PDF con una grande immagine per pagina. L’anteprima spiega il problema e chiede una nuova foto se il riconoscimento è incerto | Collaudare la fotocamera e l’OCR reale con fotografie sintetiche, pagine ruotate e documenti multipagina. Per Windows, collaudare un adattatore nella modalità di distribuzione scelta |

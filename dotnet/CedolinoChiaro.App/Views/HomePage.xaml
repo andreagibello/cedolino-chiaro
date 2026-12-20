@@ -1,43 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:settings="clr-namespace:CedolinoChiaro.App.Services" x:DataType="settings:PresentationPreferences"
-             xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
              x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="18" HorizontalOptions="Fill" MaximumWidthRequest="760">
+        <VerticalStackLayout Padding="24,28" Spacing="16" MaximumWidthRequest="760">
             <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />
+            <Label Style="{StaticResource Section}" Text="{DynamicResource TextHomeOverview}" />
+            <Label x:Name="Today" Style="{StaticResource Muted}" />
             <Border BackgroundColor="{AppThemeBinding Light=#105F54, Dark=#214D46}">
                 <VerticalStackLayout Spacing="12">
                     <Label Style="{StaticResource Section}" TextColor="White" Text="{DynamicResource TextReadPayslip}" />
-                    <Label TextColor="White" Text="{DynamicResource TextReadPayslipHelp}" />
-                    <Button Text="{DynamicResource TextOpenDocuments}" Clicked="OpenDocuments" BackgroundColor="#CDFAEE" TextColor="#112A2A" />
+                    <Label TextColor="White" Text="{DynamicResource TextHomeReadDocument}" />
+                    <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments"
+                            BackgroundColor="#CDFAEE" TextColor="#112A2A" />
                 </VerticalStackLayout>
             </Border>
-            <Border>
-                <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextEstimateTitle}" />
-                    <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateHelp}" />
-                    <Button Text="{DynamicResource TextEstimateSalary}" Clicked="OpenSimulator" />
+            <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />
+            <Border Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Button Text="{DynamicResource TextEstimateSalary}" Clicked="OpenSimulator" Style="{StaticResource ToolRow}" />
+                    <Button Text="{DynamicResource TextOpenGuide}" Clicked="OpenGuide" Style="{StaticResource ToolRow}" />
                 </VerticalStackLayout>
             </Border>
-            <Border>
-                <VerticalStackLayout Spacing="12">
-                    <Label Style="{StaticResource Section}" Text="{DynamicResource TextNuviTitle}" />
-                    <Label Style="{StaticResource Muted}" Text="{DynamicResource TextNuviHelp}" />
-                    <Button Text="{DynamicResource TextOpenGuide}" Clicked="OpenGuide" />
-                </VerticalStackLayout>
-            </Border>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
-                    <Label Text="{DynamicResource TextEasyMode}" FontAttributes="Bold" />
-                    <Label Text="{DynamicResource TextEasyModeHelp}" Style="{StaticResource Muted}" />
-                </VerticalStackLayout>
-                <Switch Grid.Column="1" IsToggled="{Binding EasyMode}"
-                        SemanticProperties.Description="{DynamicResource TextEasyMode}" VerticalOptions="Center" />
-            </Grid>
-            <Picker Title="{DynamicResource TextLanguage}" SemanticProperties.Description="{DynamicResource TextLanguage}"
-                    ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                    ItemDisplayBinding="{Binding Name, x:DataType=app:InterfaceLanguage}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

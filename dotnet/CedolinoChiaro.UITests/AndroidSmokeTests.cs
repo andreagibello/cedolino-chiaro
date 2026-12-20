@@ -10,6 +10,20 @@ public sealed class AndroidSmokeTests
     private const string Package = "it.cedolino.spiegato.preview";
 
     [Fact]
+    public async Task DashboardOpensImportAndDiaryHasItsOwnPanel()
+    {
+        await AdbAsync("shell", "am", "force-stop", Package);
+        await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
+        await TapAsync(await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento"));
+        await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
+        await TapAsync(await WaitForNodeAsync("DocumentsDiaryTab", "Diario"));
+        await WaitForTextAsync("Crea diario vuoto");
+        Assert.Null(FindNode(await CaptureTreeAsync(), "PickPayrollPdf", "Scegli un PDF"));
+        await TapAsync(await WaitForNodeAsync("DocumentsImportTab", "Aggiungi"));
+        await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
+    }
+
+    [Fact]
     public async Task DashboardNavigatesToSimulatorAndCalculatesNetSalary()
     {
         await AdbAsync("shell", "am", "force-stop", Package);

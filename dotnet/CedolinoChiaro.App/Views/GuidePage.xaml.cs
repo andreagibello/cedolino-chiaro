@@ -16,7 +16,11 @@ public partial class GuidePage : ContentPage
         this.presentation = presentation;
     }
 
-    private void OpenDocuments(object? sender, EventArgs args) => App.ShowTab("documenti");
+    private async void OpenDocuments(object? sender, EventArgs args)
+    {
+        await Shell.Current.GoToAsync("..");
+        App.ShowTab("documenti");
+    }
 
     private async void ReadIntro(object? sender, EventArgs args)
     {

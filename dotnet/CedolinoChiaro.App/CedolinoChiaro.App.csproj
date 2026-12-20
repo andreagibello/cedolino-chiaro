@@ -19,6 +19,8 @@
   </PropertyGroup>
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/cedolino.png" />
+    <MauiImage Include="Resources/Images/tab_*.png" BaseSize="24,24" />
+    <MauiAsset Include="Resources/Images/Tabler-LICENSE.txt" LogicalName="third-party/Tabler-Icons.txt" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <ProjectReference Include="../CedolinoChiaro.Infrastructure/CedolinoChiaro.Infrastructure.csproj" />

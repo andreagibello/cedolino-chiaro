@@ -1,4 +1,12 @@
-# Avanzamento al 19 dicembre 2026
+# Avanzamento al 20 dicembre 2026
+
+## Revisione dell’interfaccia
+
+La 1.12 metteva in primo piano il comando Aggiungi e il riepilogo. Nella prima anteprima MAUI, Home dava lo stesso rilievo a documenti, simulatore e Nuvi, mentre Documenti accumulava importazione, archivio, diario e report in un solo pannello.
+
+- Inizio torna a dare priorità all’importazione. Altro raccoglie gli strumenti e le preferenze.
+- Documenti offre percorsi distinti per importare, consultare l’archivio, gestire le presenze e leggere il riepilogo. La ricerca usa mese, anno o tipo e il netto dichiarato del documento selezionato ha un riquadro dedicato.
+- Dal confronto con i prodotti analoghi sono ripresi la separazione fra documenti e servizi, la ricerca nell’archivio e la precedenza dell’importo netto. [NoiPA](https://apps.apple.com/it/app/noipa-mef/id1449271674) · [Personio](https://support.personio.de/hc/en-us/articles/22089774701853-Overview-of-the-Personio-mobile-app) · [ADP](https://sbshrs.adpinfo.com/hubfs/ADP_Clocking%20in%20and%20out%20mobile_20230823.pdf#page=2)
 
 Il branch `feature/cedolino-2.0` partiva dallo stesso commit di `main`, `499306679d3318c4583641ee1f0919d86d3d25fb`. Gli interventi sono incrementali. La cronologia remota contiene:
 

@@ -1,5 +1,10 @@
 # Rapporto di collaudo
 
+## Revisione dell’interfaccia del 20 dicembre 2026
+
+- **Test portabili.** 64 test xUnit superati. Verificati anche 182 riferimenti nel catalogo a dieci lingue e le risorse XAML.
+- **Interfaccia Android.** Compilato il progetto dei test di navigazione con il caso Inizio → Aggiungi → Diario → Aggiungi. Non erano collegati dispositivi ADB per eseguire il test.
+
 14 dicembre 2026. Fixture sintetiche. Nessun dato personale impiegato.
 
 | Verifica | Esito |

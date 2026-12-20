@@ -14,6 +14,8 @@ public partial class App : Microsoft.Maui.Controls.Application
         InitializeComponent();
         this.services = services;
         this.presentation = presentation;
+        Routing.RegisterRoute("simula", typeof(SimulatorPage));
+        Routing.RegisterRoute("nuvi", typeof(GuidePage));
         ApplyTypeScale();
         ApplyLanguage();
         presentation.PropertyChanged += (_, change) =>
@@ -47,13 +49,13 @@ public partial class App : Microsoft.Maui.Controls.Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var tabs = new TabBar();
-        AddTab<HomePage>(tabs, "TextToday", "oggi");
-        AddTab<DocumentsPage>(tabs, "TextDocuments", "documenti");
-        AddTab<SimulatorPage>(tabs, "TextEstimate", "simula");
-        AddTab<GuidePage>(tabs, "Nuvi", "nuvi");
+        AddTab<HomePage>(tabs, "TextStart", "oggi", "tab_start.png");
+        AddTab<DocumentsPage>(tabs, "TextDocuments", "documenti", "tab_documents.png");
+        AddTab<MorePage>(tabs, "TextMore", "altro", "tab_more.png");
         var shell = new Shell { FlyoutBehavior = FlyoutBehavior.Disabled };
         ApplyFlowDirection(shell);
-        shell.SetAppThemeColor(Shell.TabBarBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#1C2A2A"));
+        shell.SetAppThemeColor(Shell.TabBarBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#192B32"));
+        shell.SetAppThemeColor(Shell.TabBarForegroundColorProperty, Color.FromArgb("#105F54"), Color.FromArgb("#92E4D0"));
         shell.SetAppThemeColor(Shell.TabBarTitleColorProperty, Color.FromArgb("#105F54"), Color.FromArgb("#92E4D0"));
         shell.SetAppThemeColor(Shell.TabBarUnselectedColorProperty, Color.FromArgb("#43605E"), Color.FromArgb("#B3C9C6"));
         shell.Items.Add(tabs);
@@ -67,11 +69,12 @@ public partial class App : Microsoft.Maui.Controls.Application
             tabBar.CurrentItem = target;
     }
 
-    private void AddTab<TPage>(TabBar tabs, string titleResource, string route) where TPage : ContentPage
+    private void AddTab<TPage>(TabBar tabs, string titleResource, string route, string icon) where TPage : ContentPage
     {
         var content = new ShellContent
         {
             Route = route,
+            Icon = icon,
             ContentTemplate = new DataTemplate(() => services.GetRequiredService<TPage>())
         };
         if (Resources.ContainsKey(titleResource))

@@ -73,6 +73,11 @@ public sealed partial class DocumentsViewModel(
     [ObservableProperty] private IReadOnlyList<ArchiveRow> archives = [];
     [ObservableProperty] private bool hasArchiveContents;
     [ObservableProperty] private IReadOnlyList<ArchivedPayrollRow> archivedDocuments = [];
+    [ObservableProperty] private IReadOnlyList<ArchivedPayrollRow> filteredArchivedDocuments = [];
+    [ObservableProperty] private string payrollQuery = "";
+    [ObservableProperty] private bool noPayrollMatch;
+    [ObservableProperty] private string selectedPayrollPeriod = "";
+    [ObservableProperty] private string selectedPayrollNet = "";
     [ObservableProperty] private ArchivedPayrollRow? selectedDocument;
     [ObservableProperty] private IReadOnlyList<ReportRow> archivedDetails = [];
     [ObservableProperty] private string archivedWarnings = "";
@@ -398,9 +403,7 @@ public sealed partial class DocumentsViewModel(
             return;
 
         ArchivedDocuments = contents.Documents.Select(document => new ArchivedPayrollRow(
-            $"{TranslateDocumentType(document.Type)} · {document.Period?.ToString("MMMM yyyy", DisplayCulture) ?? "periodo da verificare"} · " +
-            (document.DeclaredNet?.ToString("C", Italian) ?? "netto da verificare"), document)).ToArray();
-        SelectedDocument = ArchivedDocuments.FirstOrDefault();
+            FormatPayrollPeriod(document), document)).ToArray();
         SetDiary(contents.Diary, null);
         DiaryDate = contents.Diary.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
         LoadDiaryDate();
@@ -525,10 +528,31 @@ public sealed partial class DocumentsViewModel(
             PayrollDetails.DisplayName(detail, language), PayrollDetails.DisplayAmount(detail, language)))
             .ToArray() ?? [];
         ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
+        SelectedPayrollPeriod = value?.Title ?? "";
+        SelectedPayrollNet = value?.Document.DeclaredNet?.ToString("C", Italian) ?? Presentation.Translate("NetUnavailable");
         HasSelectedPayroll = value is not null;
         SelectedNuviTopic = null;
         NuviAnswer = "";
     }
+
+    partial void OnPayrollQueryChanged(string value) => FilterArchivedDocuments();
+
+    partial void OnArchivedDocumentsChanged(IReadOnlyList<ArchivedPayrollRow> value) => FilterArchivedDocuments();
+
+    private void FilterArchivedDocuments()
+    {
+        var query = PayrollQuery?.Trim() ?? "";
+        var matches = query.Length == 0 ? ArchivedDocuments : ArchivedDocuments.Where(row =>
+            DisplayCulture.CompareInfo.IndexOf(row.Title, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+            .ToArray();
+        var previous = SelectedDocument;
+        FilteredArchivedDocuments = matches;
+        SelectedDocument = previous is not null && matches.Contains(previous) ? previous : matches.FirstOrDefault();
+        NoPayrollMatch = query.Length > 0 && matches.Count == 0;
+    }
+
+    private string FormatPayrollPeriod(ArchivedPayroll document) =>
+        $"{TranslateDocumentType(document.Type)} · {document.Period?.ToString("MMMM yyyy", DisplayCulture) ?? Presentation.Translate("PeriodUnavailable")}";
 
     partial void OnSelectedNuviTopicChanged(NuviTopic? value) => NuviAnswer =
         value is { } topic && SelectedDocument is { } row
@@ -570,6 +594,7 @@ public sealed partial class DocumentsViewModel(
         SelectedDocument = null;
         SelectedDiaryMonth = null;
         ArchivedDocuments = [];
+        PayrollQuery = "";
         DiaryMonths = [];
         IncludeCalendarReminder = false;
         loadedDiary = [];
@@ -615,7 +640,13 @@ public sealed partial class DocumentsViewModel(
     [RelayCommand]
     private Task ShowReportAsync() => ExecuteAsync("report_read", async () =>
     {
-        if (SelectedArchive is not { } selected || !await ConfirmAsync())
+        if (SelectedArchive is not { } selected)
+        {
+            Status = Presentation.Translate("ChooseArchive");
+            return;
+        }
+
+        if (!await ConfirmAsync())
             return;
 
         var report = await reports.ReadAsync(selected.Id);
