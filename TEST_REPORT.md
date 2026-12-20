@@ -4,6 +4,7 @@
 
 - **Test portabili.** 64 test xUnit superati. Verificati anche 182 riferimenti nel catalogo a dieci lingue e le risorse XAML.
 - **Interfaccia Android.** Compilato il progetto dei test di navigazione con il caso Inizio → Aggiungi → Diario → Aggiungi. Non erano collegati dispositivi ADB per eseguire il test.
+- **Android ARM64.** Compilazione Release locale riuscita con zero errori e zero avvisi, con trimming e AOT disattivati. Firma dell’APK di prova verificata e icone della navigazione presenti nel pacchetto.
 
 14 dicembre 2026. Fixture sintetiche. Nessun dato personale impiegato.
 
