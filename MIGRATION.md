@@ -2,6 +2,10 @@
 
 La versione MAUI usa l’identificativo di anteprima `it.cedolino.spiegato.preview`. La versione 1.12 usa `it.cedolino.spiegato`. L’anteprima è installabile a fianco della 1.12 e conserva i propri dati in un archivio distinto.
 
+## Build firmata per l’aggiornamento da 1.12
+
+L’APK Android firmato usa il package `it.cedolino.spiegato`, il codice versione 40 e il certificato della 1.12. Prima di installarlo sulla 1.12, esportare un backup per ciascun profilo. La build rimane compatibile con il percorso di importazione CEDB1. L’apertura automatica dei dati legacy dopo un aggiornamento non è stata collaudata.
+
 ## Backup esportabile
 
 1. Nella 1.12, aprire **Impostazioni** e creare un backup `.cedolino` per ogni profilo con la password scelta dall’utente.

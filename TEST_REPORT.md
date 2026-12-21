@@ -1,5 +1,10 @@
 # Rapporto di collaudo
 
+## Build Android firmata del 21 dicembre 2026
+
+- [GitHub Actions 50839079551](https://github.com/andreagibello/cedolino-chiaro/actions/runs/50839079551) ha compilato l’APK Release ARM64, eseguito i 64 test xUnit e firmato il pacchetto con la chiave custodita nei segreti GitHub.
+- Verificati con `aapt` e `apksigner` l’identificativo `it.cedolino.spiegato`, il codice versione 40 e la corrispondenza del certificato con l’APK ufficiale 1.12. L’aggiornamento su un dispositivo fisico e la migrazione automatica dell’archivio non sono stati collaudati.
+
 ## Icona Android del 21 dicembre 2026
 
 - **Regressione riprodotta.** Il manifest binario dell’APK precedente era privo di `android:icon` e `android:roundIcon`.
