@@ -1,4 +1,8 @@
-# Avanzamento al 20 dicembre 2026
+# Avanzamento al 21 dicembre 2026
+
+## Icona Android
+
+Il pacchetto di anteprima conteneva l’immagine Cedolino verificato, ma il manifest non la associava al launcher. Sono stati esplicitati i riferimenti all’icona standard e rotonda e aggiunta la silhouette per le icone a tema. La build con la correzione ha codice versione 2.
 
 ## Layout WaveAir
 

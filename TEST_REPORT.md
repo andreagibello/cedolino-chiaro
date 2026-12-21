@@ -1,5 +1,12 @@
 # Rapporto di collaudo
 
+## Icona Android del 21 dicembre 2026
+
+- **Regressione riprodotta.** Il manifest binario dell’APK precedente era privo di `android:icon` e `android:roundIcon`.
+- **Build Android ARM64.** Compilazione Release locale riuscita con zero errori e zero avvisi, con trimming e AOT disattivati. Firma di prova verificata, con certificato diverso dalla build precedente.
+- **Pacchetto finale.** Confermati codice versione 2, i due riferimenti del manifest e le risorse standard, rotonde, adattive e monocromatiche. Nessun dispositivo Android usato per il collaudo visivo.
+- **Test portabili.** 64 test xUnit superati.
+
 ## Layout WaveAir del 20 dicembre 2026
 
 - **Android ARM64.** Build Release locale riuscita con zero errori e zero avvisi. Trimming e AOT disattivati per questa build. Firma di prova verificata.
