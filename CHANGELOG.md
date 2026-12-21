@@ -2,6 +2,8 @@
 
 ## 2.0.0 – anteprima di sviluppo
 
+- Android mostra l’icona Cedolino verificato nel launcher, anche sui dispositivi che usano icone tonde.
+
 - Interfaccia ispirata alle schermate WaveAir, con quattro schede fisse, indicatore della scheda attiva, testate compatte, ricerca nell’archivio dalla testata e accesso diretto al simulatore.
 
 - Temi chiaro e scuro ripresi da WaveAir. La palette prugna, rosa e pesca si applica alla navigazione, ai comandi e ai riquadri di stato e riepilogo.

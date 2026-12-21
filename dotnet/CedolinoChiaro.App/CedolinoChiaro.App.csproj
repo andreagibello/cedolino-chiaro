@@ -15,7 +15,7 @@
     <ApplicationTitle>Cedolino Chiaro 2.0</ApplicationTitle>
     <ApplicationId>it.cedolino.spiegato.preview</ApplicationId>
     <ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationVersion>2</ApplicationVersion>
   </PropertyGroup>
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/cedolino.png" />
