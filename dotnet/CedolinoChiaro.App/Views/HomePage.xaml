@@ -26,6 +26,8 @@
                             </VerticalStackLayout>
                         </Grid>
                         <Button Text="{DynamicResource TextAddDocument}" AutomationId="HomeAddDocument" Clicked="OpenDocuments" />
+                        <Button Text="{DynamicResource TextTryExample}" AutomationId="HomeTryExample"
+                                Style="{StaticResource ToolRow}" Clicked="OpenExample" />
                     </VerticalStackLayout>
                 </Border>
                 <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />

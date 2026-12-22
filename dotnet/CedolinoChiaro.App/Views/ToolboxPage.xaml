@@ -103,6 +103,15 @@
             </VerticalStackLayout>
 
             <Label x:Name="PrivacyPanel" Text="{DynamicResource TextPrivacyHelp}" IsVisible="False" />
+
+            <VerticalStackLayout x:Name="ExamplePanel" IsVisible="False" Spacing="8">
+                <Label Style="{StaticResource Section}" Text="{DynamicResource TextPensionType}" />
+                <Picker Title="{DynamicResource TextDocumentMonth}" ItemsSource="{Binding ExampleMonths}"
+                        SelectedIndex="{Binding ExampleMonthIndex}" />
+                <Label Text="{Binding ExampleSummary}" AutomationId="ExampleSummary" />
+                <Label Text="{DynamicResource TextExampleDecemberHelp}" IsVisible="{Binding IsExampleDecember}"
+                       Style="{StaticResource Muted}" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -34,7 +34,8 @@ public partial class ToolboxPage : ContentPage, IQueryAttributable
             ("sources", SourcesPanel, "OfficialSources", null),
             ("privacy", PrivacyPanel, "PrivacyTool", null),
             ("certificate", CertificatePanel, "CheckCertification", "CertificateHelp"),
-            ("spreadsheet", SpreadsheetPanel, "ExportArchiveTool", "SpreadsheetHelp")
+            ("spreadsheet", SpreadsheetPanel, "ExportArchiveTool", "SpreadsheetHelp"),
+            ("example", ExamplePanel, "TryExample", "ExampleHelp")
         };
         var selected = tools.FirstOrDefault(item => item.Route == tool);
         if (selected.Panel is null)
@@ -50,6 +51,8 @@ public partial class ToolboxPage : ContentPage, IQueryAttributable
         else
             ContextHelp.IsVisible = false;
         model.Refresh();
+        if (selected.Panel == ExamplePanel)
+            model.ShowExample();
     }
 
     private async void OpenSource(object? sender, EventArgs args)

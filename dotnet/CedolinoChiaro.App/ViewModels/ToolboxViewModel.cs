@@ -37,6 +37,46 @@ public sealed partial class ToolboxViewModel(PresentationPreferences presentatio
     [ObservableProperty] private ToolboxArchive? selectedArchive;
     [ObservableProperty] private string certificateSummary = "";
     [ObservableProperty] private bool canCompareCertificate;
+    [ObservableProperty] private int exampleMonthIndex = -1;
+    [ObservableProperty] private string exampleSummary = "";
+    [ObservableProperty] private bool isExampleDecember;
+
+    public string[] ExampleMonths => new[] { new DateOnly(2026, 11, 1), new DateOnly(2026, 12, 1) }
+        .Select(month => month.ToString("MMMM yyyy", presentation.SelectedLanguage.DateCulture)).ToArray();
+
+    public void ShowExample()
+    {
+        OnPropertyChanged(nameof(ExampleMonths));
+        ExampleMonthIndex = 1;
+    }
+
+    partial void OnExampleMonthIndexChanged(int value)
+    {
+        IsExampleDecember = value == 1;
+        if (value is < 0 or > 1)
+        {
+            ExampleSummary = "";
+            return;
+        }
+
+        // Synthetic pension from the 1.12 demonstration, with a thirteenth payment in December.
+        const decimal novemberGross = 1650m;
+        const decimal novemberDeductions = 282.75m;
+        const decimal extraPayment = 1650m;
+        var earnings = novemberGross + (IsExampleDecember ? extraPayment : 0m);
+        var deductions = IsExampleDecember ? 542.15m : novemberDeductions;
+        var rows = new List<string> { MoneyLine("DetailEarnings", earnings) };
+        if (IsExampleDecember)
+            rows.Add(MoneyLine("DetailThirteenth", extraPayment));
+        rows.Add(MoneyLine("DetailDeductions", deductions));
+        rows.Add(MoneyLine("NuviDeclaredNet", earnings - deductions));
+        if (IsExampleDecember)
+            rows.Add(MoneyLine("PreviousMonthDifference", earnings - deductions - (novemberGross - novemberDeductions)));
+        ExampleSummary = string.Join('\n', rows);
+    }
+
+    private string MoneyLine(string key, decimal amount) =>
+        $"{presentation.Translate(key)} · {amount.ToString("C", Italian)}";
 
     partial void OnSelectedArchiveChanged(ToolboxArchive? value)
     {
