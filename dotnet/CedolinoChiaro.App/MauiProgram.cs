@@ -20,7 +20,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<LegacyBackupReader>();
         builder.Services.AddSingleton<ILegacyBackupReader>(services => services.GetRequiredService<LegacyBackupReader>());
         builder.Services.AddSingleton<ILegacyBackupWriter>(services => services.GetRequiredService<LegacyBackupReader>());
-        builder.Services.AddSingleton<IPdfPayrollReader, PdfPayrollReader>();
+        builder.Services.AddSingleton<PdfPayrollReader>();
+        builder.Services.AddSingleton<IPdfPayrollReader>(services => services.GetRequiredService<PdfPayrollReader>());
+        builder.Services.AddSingleton<ITaxCertificateReader>(services => services.GetRequiredService<PdfPayrollReader>());
 #if ANDROID
         builder.Services.AddSingleton<IPayrollImageReader, AndroidPayrollOcr>();
 #elif IOS
@@ -42,6 +44,8 @@ public static class MauiProgram
         builder.Services.AddTransient<MorePage>();
         builder.Services.AddTransient<SimulatorPage>();
         builder.Services.AddTransient<GuidePage>();
+        builder.Services.AddTransient<ToolboxViewModel>();
+        builder.Services.AddTransient<ToolboxPage>();
         return builder.Build();
     }
 }

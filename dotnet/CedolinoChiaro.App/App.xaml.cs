@@ -15,12 +15,16 @@ public partial class App : Microsoft.Maui.Controls.Application
         this.services = services;
         this.presentation = presentation;
         Routing.RegisterRoute("nuvi", typeof(GuidePage));
+        Routing.RegisterRoute("strumenti", typeof(ToolboxPage));
+        UserAppTheme = presentation.Theme;
         ApplyTypeScale();
         ApplyLanguage();
         presentation.PropertyChanged += (_, change) =>
         {
-            if (change.PropertyName == nameof(PresentationPreferences.EasyMode))
+            if (change.PropertyName is nameof(PresentationPreferences.EasyMode) or nameof(PresentationPreferences.LargeText))
                 ApplyTypeScale();
+            if (change.PropertyName == nameof(PresentationPreferences.Theme))
+                UserAppTheme = presentation.Theme;
             if (change.PropertyName == nameof(PresentationPreferences.SelectedLanguage))
                 ApplyLanguage();
         };

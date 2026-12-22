@@ -54,6 +54,29 @@
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
+                <Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource Section}" Text="{DynamicResource TextWhatIf}" />
+                        <Picker Title="{DynamicResource TextWhatIf}" ItemsSource="{Binding Scenarios}" SelectedIndex="{Binding ScenarioIndex}" />
+                        <VerticalStackLayout IsVisible="{Binding IsOvertime}" Spacing="8">
+                            <Entry Text="{Binding ScenarioValue}" Keyboard="Numeric" Placeholder="{DynamicResource TextOvertimeHours}"
+                                   SemanticProperties.Description="{DynamicResource TextOvertimeHours}" />
+                            <Entry Text="{Binding HourlyRate}" Keyboard="Numeric" Placeholder="{DynamicResource TextHourlyRate}"
+                                   SemanticProperties.Description="{DynamicResource TextHourlyRate}" />
+                            <Entry Text="{Binding Premium}" Keyboard="Numeric" Placeholder="{DynamicResource TextOvertimePremium}"
+                                   SemanticProperties.Description="{DynamicResource TextOvertimePremium}" />
+                        </VerticalStackLayout>
+                        <Entry IsVisible="{Binding IsRaise}" Text="{Binding ScenarioValue}" Keyboard="Numeric"
+                               Placeholder="{DynamicResource TextMonthlyRaise}" SemanticProperties.Description="{DynamicResource TextMonthlyRaise}" />
+                        <VerticalStackLayout IsVisible="{Binding IsPartTime}">
+                            <Label Text="{DynamicResource TextPartTimeAssumption}" Style="{StaticResource Muted}" />
+                            <Entry Text="{Binding ScenarioValue}" Keyboard="Numeric" Placeholder="{DynamicResource TextPartTimePercentage}"
+                                   SemanticProperties.Description="{DynamicResource TextPartTimePercentage}" />
+                        </VerticalStackLayout>
+                        <Button IsVisible="{Binding HasScenario}" Text="{DynamicResource TextCalculateEstimate}" Command="{Binding CalculateScenarioCommand}" />
+                        <Label Text="{Binding ScenarioResult}" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
         <views:MainNavigation Grid.Row="2" ActiveRoute="simula" />
