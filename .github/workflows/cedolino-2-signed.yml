@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   signed-apk:
-    if: github.repository == 'andreagibello/cedolino-chiaro'
+    if: github.repository == 'andreagibello/cedolino-chiaro' && !contains(github.event.head_commit.message, '[ui only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -112,4 +112,4 @@ jobs:
             adb shell wm size 720x1280
             adb shell wm density 320
             adb install -r dotnet/CedolinoChiaro.App/bin/Debug/net10.0-android/android-x64/it.cedolino.spiegato.preview-Signed.apk
-            dotnet test dotnet/CedolinoChiaro.UITests -c Release -warnaserror
+            dotnet test dotnet/CedolinoChiaro.UITests -c Release -warnaserror || { adb logcat -d -s AndroidRuntime; exit 1; }

@@ -36,7 +36,8 @@ public sealed class AndroidSmokeTests
     {
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
-        await TapAsync(await WaitForNodeAsync("NavigationSimulationTab"));
+        await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento");
+        await SelectSimulatorTabAsync();
         await WaitForTextAsync("Inserisci lo stipendio lordo");
         await DismissNuviIfVisibleAsync();
         await TapAsync(await WaitForNodeAsync("CurrentGross", "32000"));
@@ -84,6 +85,16 @@ public sealed class AndroidSmokeTests
         await TapAsync(await WaitForNodeAsync("NavigationStart"));
         await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento");
         Assert.Null(FindNode(await CaptureTreeAsync(), "Ciao, sono Nuvi!"));
+    }
+
+    private static async Task SelectSimulatorTabAsync()
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await TapAsync(await WaitForNodeAsync("NavigationSimulationTab"));
+            if (FindNode(await CaptureTreeAsync(), "CurrentGross", "Inserisci lo stipendio lordo") is not null)
+                return;
+        }
     }
 
     private static async Task DismissNuviIfVisibleAsync()
