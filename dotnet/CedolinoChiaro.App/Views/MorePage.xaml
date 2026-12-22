@@ -3,7 +3,7 @@
              xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
              xmlns:settings="clr-namespace:CedolinoChiaro.App.Services" x:DataType="settings:PresentationPreferences"
              xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
-             x:Class="CedolinoChiaro.App.Views.MorePage" Shell.NavBarIsVisible="False" SafeAreaEdges="All">
+             x:Class="CedolinoChiaro.App.Views.MorePage" Shell.NavBarIsVisible="False" SafeAreaEdges="{OnPlatform Default=All, Android=None}">
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="{DynamicResource TextMore}" />

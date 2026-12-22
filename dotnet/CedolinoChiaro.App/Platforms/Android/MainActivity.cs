@@ -1,5 +1,7 @@
 using Android.App;
 using Android.Content.PM;
+using Android.Views;
+using AndroidX.Core.View;
 
 namespace CedolinoChiaro.App;
 
@@ -16,7 +18,39 @@ public sealed class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        Window?.AddFlags(Android.Views.WindowManagerFlags.Secure);
+        if (Window is not { } window)
+            return;
+
+        window.AddFlags(WindowManagerFlags.Secure);
+        if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+        {
+            WindowCompat.SetDecorFitsSystemWindows(window, true);
+            return;
+        }
+
+        if (FindViewById(Android.Resource.Id.Content) is { } content)
+        {
+            WindowCompat.SetDecorFitsSystemWindows(window, false);
+            ViewCompat.SetOnApplyWindowInsetsListener(content, new ContentInsetsListener());
+            ViewCompat.RequestApplyInsets(content);
+        }
+    }
+
+    private sealed class ContentInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener
+    {
+        public WindowInsetsCompat? OnApplyWindowInsets(Android.Views.View? view, WindowInsetsCompat? insets)
+        {
+            if (view is null || insets is null)
+                return insets;
+
+            // Reserve the largest inset on each side before measuring the Shell and its footer.
+            var types = WindowInsetsCompat.Type.SystemBars() |
+                WindowInsetsCompat.Type.DisplayCutout() | WindowInsetsCompat.Type.Ime();
+            if (insets.GetInsets(types) is not { } reserved)
+                return insets;
+            view.SetPadding(reserved.Left, reserved.Top, reserved.Right, reserved.Bottom);
+            return WindowInsetsCompat.Consumed ?? insets;
+        }
     }
 
     public async Task<bool> SaveDocumentAsync(string fileName, string contentType, byte[] contents)
