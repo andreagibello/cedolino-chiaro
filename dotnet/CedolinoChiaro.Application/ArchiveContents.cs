@@ -5,7 +5,14 @@ using System.Text.Json;
 namespace CedolinoChiaro.Application;
 
 public sealed record ArchivedPayroll(DateOnly? Period, string Type, decimal? DeclaredNet,
-    IReadOnlyList<PayrollDetail> Details, IReadOnlyList<string> Warnings);
+    IReadOnlyList<PayrollDetail> Details, IReadOnlyList<string> Warnings)
+{
+    public IReadOnlyList<ArchivedPayrollLine> LineItems { get; init; } = [];
+    public PayrollFiscalYear? FiscalYear { get; init; }
+}
+
+public sealed record ArchivedPayrollLine(string Description, string Category, decimal Amount);
+public sealed record PayrollFiscalYear(decimal? Income, decimal? IncomeTax);
 
 public sealed record ArchivedDiaryDay(DateOnly Date, string? Kind, TimeOnly? Start, TimeOnly? End,
     int? BreakMinutes, decimal? LeaveHours, string? Note)
@@ -51,7 +58,11 @@ public sealed class ArchiveContentsReader(IArchiveStore archive)
                 documents.Add(new ArchivedPayroll(ArchiveReports.GetPeriod(entry),
                     ArchiveReports.GetDocumentType(item.Name, entry),
                     ArchiveReports.TryDeclaredNet(entry, out var net) ? net : null,
-                    PayrollDetails.Read(entry), warnings));
+                    PayrollDetails.Read(entry), warnings)
+                {
+                    LineItems = ReadLines(entry),
+                    FiscalYear = ReadFiscalYear(entry)
+                });
             }
 
             var diary = new List<ArchivedDiaryDay>();
@@ -73,6 +84,31 @@ public sealed class ArchiveContentsReader(IArchiveStore archive)
         {
             CryptographicOperations.ZeroMemory(payload);
         }
+    }
+
+    private static ArchivedPayrollLine[] ReadLines(JsonElement document)
+    {
+        if (!document.TryGetProperty("voci", out var lines) || lines.ValueKind != JsonValueKind.Array)
+            return [];
+
+        var entries = new List<ArchivedPayrollLine>();
+        foreach (var line in lines.EnumerateArray())
+        {
+            if (line.ValueKind != JsonValueKind.Object || Number(line, "importo") is not { } cents)
+                continue;
+            var category = Text(line, "cat") ?? "";
+            var description = Text(line, "descrizione") ?? Text(line, "nome") ?? category;
+            entries.Add(new(description, category, cents / 100m));
+        }
+        return entries.ToArray();
+    }
+
+    private static PayrollFiscalYear? ReadFiscalYear(JsonElement document)
+    {
+        if (!document.TryGetProperty("extra", out var extra) || extra.ValueKind != JsonValueKind.Object ||
+            !extra.TryGetProperty("irpefAnno", out var annual) || annual.ValueKind != JsonValueKind.Object)
+            return null;
+        return new(Number(annual, "imponibile") / 100m, Number(annual, "netta") / 100m);
     }
 
     private static ArchivedDiaryDay? ReadDay(DateOnly date, JsonElement entry)

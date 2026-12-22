@@ -1,0 +1,1072 @@
+{
+  "it": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Busta paga",
+      "Explanation": "Il foglio che ricevi ogni mese con lo stipendio e tutte le voci."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Datore di lavoro",
+      "Explanation": "La persona o l'azienda che ti fa lavorare e ti paga."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Contratto (CCNL)",
+      "Explanation": "Le regole del tuo settore: paga minima, orario, ferie, malattia."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Livello",
+      "Explanation": "La tua categoria nel contratto: decide la paga minima."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Lordo",
+      "Explanation": "Lo stipendio prima di tasse e contributi."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Netto",
+      "Explanation": "Quello che ricevi davvero sul conto."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Competenze",
+      "Explanation": "Tutte le somme che ti spettano (paga, straordinari, indennità)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Trattenute",
+      "Explanation": "Le somme tolte dallo stipendio (contributi, tasse, anticipi)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Paga base",
+      "Explanation": "La paga minima del tuo livello, senza aggiunte."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Contributi INPS",
+      "Explanation": "Soldi per la tua futura pensione, la malattia e la disoccupazione."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "La tassa sul reddito, che va allo Stato."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Una piccola tassa in più per la tua regione."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Una piccola tassa in più per il tuo comune."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Detrazioni",
+      "Explanation": "Sconti sulle tasse, per esempio per il lavoro o per i familiari a carico."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Conguaglio",
+      "Explanation": "Il ricalcolo di fine anno o di fine lavoro: puoi ricevere o pagare una differenza."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Straordinario",
+      "Explanation": "Ore lavorate oltre l'orario normale, pagate di più."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Ferie",
+      "Explanation": "Giorni di riposo pagati. Si maturano ogni mese."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Permessi (ROL)",
+      "Explanation": "Ore di riposo pagate in più rispetto alle ferie."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (liquidazione)",
+      "Explanation": "Soldi messi da parte ogni anno, che ricevi quando finisce il lavoro."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Ratei",
+      "Explanation": "Le parti di ferie, tredicesima o TFR che maturi ogni mese."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Imponibile",
+      "Explanation": "La parte dello stipendio su cui si calcolano tasse o contributi."
+    }
+  ],
+  "en": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Payslip",
+      "Explanation": "The sheet you receive every month with your salary and all the items."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Employer",
+      "Explanation": "The person or company that employs you and pays you."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Contract (CCNL)",
+      "Explanation": "The rules of your sector: minimum pay, hours, holiday, sick leave."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Level",
+      "Explanation": "Your category in the contract: it decides the minimum pay."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Gross",
+      "Explanation": "Salary before taxes and contributions."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Net",
+      "Explanation": "What you really receive in your account."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Earnings",
+      "Explanation": "All the sums you are owed (pay, overtime, allowances)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Deductions",
+      "Explanation": "The sums taken from your salary (contributions, taxes, advances)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Base pay",
+      "Explanation": "The minimum pay of your level, without extras."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "INPS contributions",
+      "Explanation": "Money for your future pension, sickness and unemployment."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "The tax on income, which goes to the State."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "A small extra tax for your region."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "A small extra tax for your municipality."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Tax deductions",
+      "Explanation": "Tax reductions, for example for work or for dependent family members."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Adjustment",
+      "Explanation": "The year-end or end-of-job recalculation: you may receive or pay a difference."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Overtime",
+      "Explanation": "Hours worked beyond normal hours, paid more."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Holiday",
+      "Explanation": "Paid days of rest. You accrue them every month."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Leave (ROL)",
+      "Explanation": "Paid hours of rest on top of holiday."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (severance pay)",
+      "Explanation": "Money set aside every year, which you receive when the job ends."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Accruals",
+      "Explanation": "The parts of holiday, 13th-month pay or TFR you accrue every month."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Taxable amount",
+      "Explanation": "The part of the salary on which taxes or contributions are calculated."
+    }
+  ],
+  "fr": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Bulletin de paie",
+      "Explanation": "La feuille que tu reçois chaque mois avec le salaire et toutes les lignes."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Employeur",
+      "Explanation": "La personne ou l'entreprise qui te fait travailler et te paie."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Convention collective (CCNL)",
+      "Explanation": "Les règles de ton secteur : salaire minimum, horaire, congés, maladie."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Niveau",
+      "Explanation": "Ta catégorie dans la convention : elle détermine le salaire minimum."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Brut",
+      "Explanation": "Le salaire avant impôts et cotisations."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Net",
+      "Explanation": "Ce que tu reçois vraiment sur ton compte."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Éléments de rémunération",
+      "Explanation": "Toutes les sommes qui te reviennent (paie, heures sup, indemnités)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Retenues",
+      "Explanation": "Les sommes retirées du salaire (cotisations, impôts, avances)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Salaire de base",
+      "Explanation": "Le salaire minimum de ton niveau, sans ajouts."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Cotisations INPS",
+      "Explanation": "De l'argent pour ta future retraite, la maladie et le chômage."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "L'impôt sur le revenu, qui va à l'État."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Une petite taxe en plus pour ta région."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Une petite taxe en plus pour ta commune."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Déductions",
+      "Explanation": "Réductions d'impôt, par exemple pour le travail ou pour les personnes à charge."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Régularisation",
+      "Explanation": "Le recalcul de fin d'année ou de fin de contrat : tu peux recevoir ou payer une différence."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Heure supplémentaire",
+      "Explanation": "Heures travaillées au-delà de l'horaire normal, payées davantage."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Congés",
+      "Explanation": "Jours de repos payés. Ils s'acquièrent chaque mois."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Permissions (ROL)",
+      "Explanation": "Heures de repos payées en plus des congés."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (indemnité de départ)",
+      "Explanation": "De l'argent mis de côté chaque année, que tu reçois à la fin du travail."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Acquis",
+      "Explanation": "Les parts de congés, de treizième mois ou de TFR que tu acquiers chaque mois."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Assiette imposable",
+      "Explanation": "La part du salaire sur laquelle on calcule impôts ou cotisations."
+    }
+  ],
+  "de": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Lohnabrechnung",
+      "Explanation": "Das Blatt, das du jeden Monat mit dem Gehalt und allen Posten bekommst."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Arbeitgeber",
+      "Explanation": "Die Person oder Firma, für die du arbeitest und die dich bezahlt."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Tarifvertrag (CCNL)",
+      "Explanation": "Die Regeln deiner Branche: Mindestlohn, Arbeitszeit, Urlaub, Krankheit."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Stufe",
+      "Explanation": "Deine Einstufung im Vertrag: Sie bestimmt den Mindestlohn."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Brutto",
+      "Explanation": "Das Gehalt vor Steuern und Beiträgen."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Netto",
+      "Explanation": "Was du wirklich aufs Konto bekommst."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Bezüge",
+      "Explanation": "Alle Beträge, die dir zustehen (Lohn, Überstunden, Zulagen)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Abzüge",
+      "Explanation": "Die vom Gehalt abgezogenen Beträge (Beiträge, Steuern, Vorschüsse)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Grundlohn",
+      "Explanation": "Der Mindestlohn deiner Stufe, ohne Zulagen."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "INPS-Beiträge",
+      "Explanation": "Geld für deine künftige Rente, Krankheit und Arbeitslosigkeit."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "Die Einkommensteuer, die an den Staat geht."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Eine kleine Zusatzsteuer für deine Region."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Eine kleine Zusatzsteuer für deine Gemeinde."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Steuerabzüge",
+      "Explanation": "Steuernachlässe, zum Beispiel für die Arbeit oder für unterhaltsberechtigte Angehörige."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Ausgleich",
+      "Explanation": "Die Neuberechnung am Jahres- oder Arbeitsende: Du kannst eine Differenz bekommen oder zahlen."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Überstunde",
+      "Explanation": "Über die normale Arbeitszeit hinaus gearbeitete Stunden, höher bezahlt."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Urlaub",
+      "Explanation": "Bezahlte Ruhetage. Du erwirbst sie jeden Monat."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Freistunden (ROL)",
+      "Explanation": "Bezahlte Ruhestunden zusätzlich zum Urlaub."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (Abfindung)",
+      "Explanation": "Geld, das jedes Jahr zurückgelegt wird und das du am Ende der Arbeit bekommst."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Anteile",
+      "Explanation": "Die Anteile an Urlaub, 13. Gehalt oder TFR, die du jeden Monat erwirbst."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Steuerpflichtiger Betrag",
+      "Explanation": "Der Teil des Gehalts, auf den Steuern oder Beiträge berechnet werden."
+    }
+  ],
+  "es": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Nómina",
+      "Explanation": "La hoja que recibes cada mes con el sueldo y todos los conceptos."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Empleador",
+      "Explanation": "La persona o la empresa que te da trabajo y te paga."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Convenio colectivo (CCNL)",
+      "Explanation": "Las reglas de tu sector: paga mínima, horario, vacaciones, enfermedad."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Nivel",
+      "Explanation": "Tu categoría en el convenio: decide la paga mínima."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Bruto",
+      "Explanation": "El sueldo antes de impuestos y cotizaciones."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Neto",
+      "Explanation": "Lo que recibes de verdad en la cuenta."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Devengos",
+      "Explanation": "Todas las cantidades que te corresponden (paga, horas extra, pluses)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Retenciones",
+      "Explanation": "Las cantidades que se quitan del sueldo (cotizaciones, impuestos, anticipos)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Paga base",
+      "Explanation": "La paga mínima de tu nivel, sin añadidos."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Cotizaciones INPS",
+      "Explanation": "Dinero para tu futura pensión, la enfermedad y el desempleo."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "El impuesto sobre la renta, que va al Estado."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Un pequeño impuesto extra para tu región."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Un pequeño impuesto extra para tu municipio."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Deducciones",
+      "Explanation": "Descuentos en los impuestos, por ejemplo por el trabajo o por familiares a cargo."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Regularización",
+      "Explanation": "El recálculo de fin de año o de fin de trabajo: puedes recibir o pagar una diferencia."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Hora extra",
+      "Explanation": "Horas trabajadas por encima del horario normal, pagadas más."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Vacaciones",
+      "Explanation": "Días de descanso pagados. Se acumulan cada mes."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Permisos (ROL)",
+      "Explanation": "Horas de descanso pagadas además de las vacaciones."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (liquidación)",
+      "Explanation": "Dinero que se aparta cada año y que recibes cuando termina el trabajo."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Devengos proporcionales",
+      "Explanation": "Las partes de vacaciones, paga extra o TFR que acumulas cada mes."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Base imponible",
+      "Explanation": "La parte del sueldo sobre la que se calculan impuestos o cotizaciones."
+    }
+  ],
+  "ro": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Fluturaș de salariu",
+      "Explanation": "Foaia pe care o primești lunar cu salariul și toate rubricile."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Angajator",
+      "Explanation": "Persoana sau firma care te angajează și te plătește."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Contract colectiv (CCNL)",
+      "Explanation": "Regulile sectorului tău: salariu minim, program, concediu, boală."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Nivel",
+      "Explanation": "Categoria ta în contract: decide salariul minim."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Brut",
+      "Explanation": "Salariul înainte de impozite și contribuții."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Net",
+      "Explanation": "Ce primești de fapt în cont."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Venituri",
+      "Explanation": "Toate sumele care ți se cuvin (salariu, ore suplimentare, indemnizații)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Rețineri",
+      "Explanation": "Sumele scăzute din salariu (contribuții, impozite, avansuri)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Salariu de bază",
+      "Explanation": "Salariul minim al nivelului tău, fără adaosuri."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Contribuții INPS",
+      "Explanation": "Bani pentru pensia ta viitoare, boală și șomaj."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "Impozitul pe venit, care merge la stat."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "O mică taxă în plus pentru regiunea ta."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "O mică taxă în plus pentru comuna ta."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Deduceri",
+      "Explanation": "Reduceri de impozit, de exemplu pentru muncă sau pentru membrii familiei în întreținere."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Regularizare",
+      "Explanation": "Recalcularea de la sfârșitul anului sau al contractului: poți primi sau plăti o diferență."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Oră suplimentară",
+      "Explanation": "Ore lucrate peste programul normal, plătite mai mult."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Concediu",
+      "Explanation": "Zile de odihnă plătite. Se acumulează lunar."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Permisii (ROL)",
+      "Explanation": "Ore de odihnă plătite în plus față de concediu."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (lichidare)",
+      "Explanation": "Bani puși deoparte în fiecare an, pe care îi primești la sfârșitul muncii."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Cote lunare",
+      "Explanation": "Părțile de concediu, al 13-lea salariu sau TFR pe care le acumulezi lunar."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Bază de impozitare",
+      "Explanation": "Partea din salariu pe care se calculează impozite sau contribuții."
+    }
+  ],
+  "sq": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Fletëpagesë",
+      "Explanation": "Fleta që merr çdo muaj me rrogën dhe të gjithë zërat."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Punëdhënës",
+      "Explanation": "Personi ose kompania që të punëson dhe të paguan."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Kontrata kolektive (CCNL)",
+      "Explanation": "Rregullat e sektorit tënd: paga minimale, orari, pushimet, sëmundja."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Niveli",
+      "Explanation": "Kategoria jote në kontratë: vendos pagën minimale."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Bruto",
+      "Explanation": "Rroga para taksave dhe kontributeve."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Neto",
+      "Explanation": "Ajo që merr vërtet në llogari."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Të ardhura",
+      "Explanation": "Të gjitha shumat që të takojnë (paga, orë shtesë, shtesa)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Ndalesa",
+      "Explanation": "Shumat që hiqen nga rroga (kontribute, taksa, paradhënie)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Paga bazë",
+      "Explanation": "Paga minimale e nivelit tënd, pa shtesa."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Kontributet INPS",
+      "Explanation": "Para për pensionin tënd të ardhshëm, sëmundjen dhe papunësinë."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "Tatimi mbi të ardhurat, që shkon te shteti."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Një taksë e vogël shtesë për rajonin tënd."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Një taksë e vogël shtesë për komunën tënde."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Zbritje tatimore",
+      "Explanation": "Ulje taksash, për shembull për punën ose për familjarët në ngarkim."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Rregullim",
+      "Explanation": "Rillogaritja në fund të vitit ose të punës: mund të marrësh ose të paguash një diferencë."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Orë shtesë",
+      "Explanation": "Orë të punuara përtej orarit normal, të paguara më shumë."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Pushime",
+      "Explanation": "Ditë pushimi të paguara. Fitohen çdo muaj."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Leje (ROL)",
+      "Explanation": "Orë pushimi të paguara përveç pushimeve."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (likuidimi)",
+      "Explanation": "Para të vëna mënjanë çdo vit, që i merr kur mbaron puna."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Pjesët e fituara",
+      "Explanation": "Pjesët e pushimeve, pagës së 13-të ose TFR-së që fiton çdo muaj."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Shuma e tatueshme",
+      "Explanation": "Pjesa e rrogës mbi të cilën llogariten taksat ose kontributet."
+    }
+  ],
+  "uk": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "Розрахунковий лист",
+      "Explanation": "Документ, який ти щомісяця отримуєш із зарплатою та всіма пунктами."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "Роботодавець",
+      "Explanation": "Людина чи компанія, яка дає тобі роботу і платить."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "Колективний договір (CCNL)",
+      "Explanation": "Правила твоєї галузі: мінімальна оплата, графік, відпустка, лікарняні."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "Рівень",
+      "Explanation": "Твоя категорія в договорі: від неї залежить мінімальна оплата."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "Брутто",
+      "Explanation": "Зарплата до податків і внесків."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "Чисті",
+      "Explanation": "Те, що ти справді отримуєш на рахунок."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "Нарахування",
+      "Explanation": "Усі суми, що тобі належать (оплата, понаднормові, надбавки)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "Утримання",
+      "Explanation": "Суми, які знімають із зарплати (внески, податки, аванси)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "Базова оплата",
+      "Explanation": "Мінімальна оплата твого рівня без доплат."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "Внески INPS",
+      "Explanation": "Гроші на майбутню пенсію, лікарняні й безробіття."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "Податок на доходи, що йде державі."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "Невеликий додатковий податок для твого регіону."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "Невеликий додатковий податок для твоєї громади."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "Податкові знижки",
+      "Explanation": "Знижки на податки, наприклад за роботу або на утриманців."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "Перерахунок",
+      "Explanation": "Перерахунок наприкінці року чи роботи: можеш отримати або доплатити різницю."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "Понаднормова робота",
+      "Explanation": "Години понад звичайний графік, оплачуються вище."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "Відпустка",
+      "Explanation": "Оплачувані дні відпочинку. Набуваються щомісяця."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "Відгули (ROL)",
+      "Explanation": "Оплачувані години відпочинку понад відпустку."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (вихідна допомога)",
+      "Explanation": "Гроші, що відкладаються щороку і які ти отримаєш після завершення роботи."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "Нараховані частки",
+      "Explanation": "Частки відпустки, тринадцятої зарплати чи TFR, які набуваються щомісяця."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "Оподатковувана сума",
+      "Explanation": "Частина зарплати, з якої рахують податки чи внески."
+    }
+  ],
+  "ar": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "كشف الراتب",
+      "Explanation": "الورقة التي تستلمها كل شهر مع الراتب وكل البنود."
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "صاحب العمل",
+      "Explanation": "الشخص أو الشركة التي تشغّلك وتدفع لك."
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "العقد الجماعي (CCNL)",
+      "Explanation": "قواعد قطاعك: الحد الأدنى للأجر، ساعات العمل، الإجازات، المرض."
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "المستوى",
+      "Explanation": "فئتك في العقد: تحدد الحد الأدنى للأجر."
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "الإجمالي",
+      "Explanation": "الراتب قبل الضرائب والاشتراكات."
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "الصافي",
+      "Explanation": "ما تستلمه فعلاً في حسابك."
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "المستحقات",
+      "Explanation": "كل المبالغ المستحقة لك (الأجر، الساعات الإضافية، البدلات)."
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "الاستقطاعات",
+      "Explanation": "المبالغ المقتطعة من الراتب (اشتراكات، ضرائب، سُلف)."
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "الأجر الأساسي",
+      "Explanation": "الحد الأدنى لأجر مستواك، دون إضافات."
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "اشتراكات INPS",
+      "Explanation": "أموال لمعاشك المستقبلي والمرض والبطالة."
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "ضريبة الدخل التي تذهب إلى الدولة."
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "ضريبة صغيرة إضافية لمنطقتك."
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "ضريبة صغيرة إضافية لبلديتك."
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "الخصومات الضريبية",
+      "Explanation": "تخفيضات ضريبية، مثلاً للعمل أو لأفراد العائلة المُعالين."
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "تسوية",
+      "Explanation": "إعادة الحساب في نهاية السنة أو العمل: قد تستلم فرقاً أو تدفعه."
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "ساعة إضافية",
+      "Explanation": "ساعات عمل تتجاوز الدوام العادي، مدفوعة بأجر أعلى."
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "الإجازة",
+      "Explanation": "أيام راحة مدفوعة. تُكتسب كل شهر."
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "الأذونات (ROL)",
+      "Explanation": "ساعات راحة مدفوعة إضافة إلى الإجازة."
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR (مكافأة نهاية الخدمة)",
+      "Explanation": "أموال تُدّخر كل سنة وتستلمها عند انتهاء العمل."
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "المستحقات الجزئية",
+      "Explanation": "أجزاء الإجازة أو راتب الشهر الثالث عشر أو TFR التي تكتسبها كل شهر."
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "المبلغ الخاضع للضريبة",
+      "Explanation": "جزء الراتب الذي تُحسب عليه الضرائب أو الاشتراكات."
+    }
+  ],
+  "zh": [
+    {
+      "Term": "Busta paga",
+      "LocalName": "工资单",
+      "Explanation": "每月收到的、列有工资和所有项目的单据。"
+    },
+    {
+      "Term": "Datore di lavoro",
+      "LocalName": "雇主",
+      "Explanation": "雇用你并给你发工资的个人或公司。"
+    },
+    {
+      "Term": "Contratto (CCNL)",
+      "LocalName": "集体劳动合同（CCNL）",
+      "Explanation": "你所在行业的规则：最低工资、工时、假期、病假。"
+    },
+    {
+      "Term": "Livello",
+      "LocalName": "级别",
+      "Explanation": "你在合同中的类别：决定最低工资。"
+    },
+    {
+      "Term": "Lordo",
+      "LocalName": "税前",
+      "Explanation": "扣除税款和社保之前的工资。"
+    },
+    {
+      "Term": "Netto",
+      "LocalName": "实发",
+      "Explanation": "你实际到账的金额。"
+    },
+    {
+      "Term": "Competenze",
+      "LocalName": "收入",
+      "Explanation": "你应得的所有金额（工资、加班费、津贴）。"
+    },
+    {
+      "Term": "Trattenute",
+      "LocalName": "扣款",
+      "Explanation": "从工资中扣除的金额（社保、税款、预支）。"
+    },
+    {
+      "Term": "Paga base",
+      "LocalName": "基本工资",
+      "Explanation": "你所在级别的最低工资，不含附加。"
+    },
+    {
+      "Term": "Contributi INPS",
+      "LocalName": "INPS 社保缴费",
+      "Explanation": "用于你未来的养老金、病假和失业保障的钱。"
+    },
+    {
+      "Term": "IRPEF",
+      "LocalName": "IRPEF",
+      "Explanation": "交给国家的所得税。"
+    },
+    {
+      "Term": "Addizionale regionale",
+      "LocalName": "Addizionale regionale",
+      "Explanation": "给你所在大区的小额附加税。"
+    },
+    {
+      "Term": "Addizionale comunale",
+      "LocalName": "Addizionale comunale",
+      "Explanation": "给你所在市镇的小额附加税。"
+    },
+    {
+      "Term": "Detrazioni",
+      "LocalName": "税收减免",
+      "Explanation": "税收优惠，例如针对工作或受抚养家属。"
+    },
+    {
+      "Term": "Conguaglio",
+      "LocalName": "调整",
+      "Explanation": "年底或离职时的重新核算：你可能收到或补缴差额。"
+    },
+    {
+      "Term": "Straordinario",
+      "LocalName": "加班",
+      "Explanation": "超出正常工时的工作，报酬更高。"
+    },
+    {
+      "Term": "Ferie",
+      "LocalName": "假期",
+      "Explanation": "带薪休息日，每月累积。"
+    },
+    {
+      "Term": "Permessi (ROL)",
+      "LocalName": "调休（ROL）",
+      "Explanation": "假期以外的带薪休息小时。"
+    },
+    {
+      "Term": "TFR (liquidazione)",
+      "LocalName": "TFR（离职金）",
+      "Explanation": "每年存下、工作结束时领取的钱。"
+    },
+    {
+      "Term": "Ratei",
+      "LocalName": "累积份额",
+      "Explanation": "你每月累积的假期、第十三薪或 TFR 份额。"
+    },
+    {
+      "Term": "Imponibile",
+      "LocalName": "应税金额",
+      "Explanation": "用于计算税款或社保的工资部分。"
+    }
+  ]
+}

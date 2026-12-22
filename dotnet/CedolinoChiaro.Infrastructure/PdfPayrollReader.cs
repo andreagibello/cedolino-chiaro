@@ -7,7 +7,7 @@ using UglyToad.PdfPig;
 
 namespace CedolinoChiaro.Infrastructure;
 
-public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : IPdfPayrollReader
+public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : IPdfPayrollReader, ITaxCertificateReader
 {
     private const int MaximumBytes = 24 * 1024 * 1024;
     private const int MaximumPages = 48;
@@ -26,6 +26,47 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
                 throw new InvalidDataException("Unsupported PDF header.");
 
             return await Task.Run(() => Read(data, cancellationToken), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(data);
+        }
+    }
+
+    public async Task<TaxCertificate> ReadCertificateAsync(Stream source, CancellationToken cancellationToken)
+    {
+        var data = await ReadBytesAsync(source, MaximumBytes, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!data.AsSpan().StartsWith("%PDF-"u8))
+                throw new InvalidDataException("Unsupported PDF header.");
+            return await Task.Run(async () =>
+            {
+                var text = await ExtractPages(data, allowOcr: false, cancellationToken).ConfigureAwait(false);
+                var engine = CreateEngine(cancellationToken);
+                engine.SetValue("certificatePagesJson", SerializePieces(text.Pages));
+                var json = engine.Evaluate("""
+                    const pages = JSON.parse(certificatePagesJson);
+                    const pieces = pages.flatMap((page, index) => page.map(p => ({
+                        ...p, y: p.y - index * 10000,
+                        s: p.s.replace(/^(-?)([0-9]{4,})(,[0-9]{2})$/,
+                            (_, sign, integer, cents) => sign + integer.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + cents)
+                    })));
+                    const certificate = /certificazione\s+unica/i.test(pieces.map(p => p.s).join(" "))
+                        ? Motore.leggiCU(pieces) : {};
+                    JSON.stringify(certificate);
+                    """).AsString();
+                using var result = JsonDocument.Parse(json);
+                var root = result.RootElement;
+                var year = root.TryGetProperty("annoRedditi", out var field) && field.ValueKind == JsonValueKind.Number &&
+                    field.TryGetInt32(out var value) ? (int?)value : null;
+                return new TaxCertificate(year, Amount("reddito"), Amount("ritenuteIrpef"),
+                    Amount("addizionaleRegionale"), Amount("contributi"));
+
+                decimal? Amount(string name) =>
+                    root.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.Number &&
+                    item.TryGetInt64(out var cents) ? cents / 100m : null;
+            }, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -80,6 +121,13 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
 
     private async Task<PdfReview> Read(byte[] data, CancellationToken cancellationToken)
     {
+        var text = await ExtractPages(data, allowOcr: true, cancellationToken).ConfigureAwait(false);
+        return Analyze(text.Pages, text.PagesWithoutText, text.TotalPages, text.OcrPages, cancellationToken);
+    }
+
+    private async Task<(List<List<TextPiece>> Pages, int PagesWithoutText, int TotalPages, int OcrPages)>
+        ExtractPages(byte[] data, bool allowOcr, CancellationToken cancellationToken)
+    {
         using var pdf = PdfDocument.Open(data);
         if (pdf.NumberOfPages > MaximumPages)
             throw new InvalidDataException("PDF page count exceeds the import limit.");
@@ -95,7 +143,7 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
 
             var pieces = GroupWords(page.GetWords().Select(word => new TextPiece(word.Text.Trim(),
                 word.BoundingBox.Left, word.Letters[0].StartBaseLine.Y, word.BoundingBox.Width)));
-            if (pieces.Count == 0 && imageReader is not null && GetScan(page) is { } encoded)
+            if (allowOcr && pieces.Count == 0 && imageReader is not null && GetScan(page) is { } encoded)
             {
                 var text = await imageReader.RecognizeAsync(encoded, cancellationToken).ConfigureAwait(false);
                 pieces = GetImagePieces(text, page.Width, page.Height);
@@ -109,7 +157,7 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
                 textPages.Add(pieces);
         }
 
-        return Analyze(textPages, pagesWithoutText, pdf.NumberOfPages, ocrPages, cancellationToken);
+        return (textPages, pagesWithoutText, pdf.NumberOfPages, ocrPages);
     }
 
     private static List<TextPiece> GetImagePieces(PayrollImageText? image, double pageWidth, double pageHeight)
@@ -126,10 +174,7 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
     private static PdfReview Analyze(List<List<TextPiece>> textPages, int pagesWithoutText, int totalPages,
         int ocrPages, CancellationToken cancellationToken)
     {
-        // Only existing bundled code executes. Text and knowledge enter as JSON strings.
-        var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(8))
-            .LimitMemory(96_000_000).CancellationToken(cancellationToken));
-        engine.Execute(Motor.Value);
+        var engine = CreateEngine(cancellationToken);
         engine.SetValue("payrollPagesJson", SerializePieces(textPages));
         engine.SetValue("payrollKnowledgeJson", Knowledge.Value);
         engine.SetValue("includesOcr", ocrPages > 0);
@@ -156,6 +201,15 @@ public sealed class PdfPayrollReader(IPayrollImageReader? imageReader = null) : 
         {
             AttendanceSheets = root.GetProperty("attendance").EnumerateArray().Select(ReadAttendance).ToArray()
         };
+    }
+
+    private static Engine CreateEngine(CancellationToken cancellationToken)
+    {
+        // Only existing bundled code executes. Document data enters as JSON strings.
+        var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(8))
+            .LimitMemory(96_000_000).CancellationToken(cancellationToken));
+        engine.Execute(Motor.Value);
+        return engine;
     }
 
     private static PdfAttendanceSheet ReadAttendance(JsonElement sheet)
