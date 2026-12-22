@@ -2,6 +2,11 @@
 
 ## 2.0.0 – anteprima di sviluppo
 
+- Inizio ripropone l’esempio della 1.12 con due cedolini sintetici della pensione, confronto mensile e spiegazione della tredicesima.
+- Altro recupera glossario ricercabile con pronuncia italiana, domande scritte a Nuvi, bozze per chiedere chiarimenti, scatti di anzianità, promemoria di paga e scudo per i messaggi sospetti.
+- Il controllo CU da PDF confronta gli importi disponibili nell’archivio. L’archivio mostra e ricerca le singole voci ed esporta un CSV analitico.
+- Il diario registra entrata e uscita con l’orario del dispositivo. Il simulatore aggiunge scenari per straordinari, aumenti e part-time. Le impostazioni consentono di scegliere il tema e ingrandire il testo.
+
 - Nuvi torna a presentarsi al primo avvio, a spiegare le sezioni alla prima apertura e ad accompagnare la prima esecuzione dei comandi di importazione, archivio, backup ed esportazione.
 
 - La barra di Cedolino Chiaro rispetta lo spazio della navigazione di sistema. Le schermate scorrono nello spazio disponibile quando compare la tastiera.

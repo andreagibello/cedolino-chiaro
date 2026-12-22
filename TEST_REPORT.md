@@ -1,5 +1,12 @@
 # Rapporto di collaudo
 
+## Recupero funzionale della 1.12 del 22 dicembre 2026
+
+- **xUnit.** 72 test superati, zero falliti e zero saltati con .NET 10. Copertura aggiunta per glossario nelle dieci lingue, bozze, segnali dei messaggi sospetti, date dei promemoria, CSV analitico, simulazioni, CU da PDF sintetico e timbrature concorrenti con un turno che termina il giorno successivo.
+- **Traduzioni.** Verificati 280 messaggi in dieci lingue e 132 riferimenti distinti alle risorse testuali XAML.
+- **Compilazione locale.** APK di collaudo Android Release ARM64 compilato con .NET 10.0.405, zero errori e zero avvisi. Per questo collaudo locale sono stati disattivati trimming e AOT, perché l’host di compilazione non riusciva ad avviare il processo MSBuild del trimmer.
+- **Piattaforme.** Restano da verificare i flussi su Android fisico, iOS e Windows, inclusa la migrazione in-place dalla 1.12.
+
 ## Barra inferiore e Nuvi del 22 dicembre 2026
 
 - **Build 42.** La build locale Release ARM64 è riuscita con zero avvisi ed errori. La [build firmata](https://github.com/andreagibello/cedolino-chiaro/actions/runs/50990603022) ha superato i 64 test xUnit. Verificati identificativo, codice versione, certificato corrispondente alla 1.12 e copia consegnata.

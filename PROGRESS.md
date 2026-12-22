@@ -1,5 +1,26 @@
 # Avanzamento al 22 dicembre 2026
 
+## Recupero delle funzionalità della 1.12
+
+Verificati le sezioni, i pulsanti e i gestori dell’app originale in `CedolinoApp/assets/index.html`, `app.js` e `motore.js`.
+
+| Area | Funzioni ripristinate |
+| --- | --- |
+| Inizio | Esempio guidato con due cedolini sintetici, confronto con il mese precedente e spiegazione della tredicesima. |
+| Altro | Glossario con pronuncia, domande a Nuvi, bozze per chiedere chiarimenti, stima dei prossimi scatti, promemoria della paga, verifica locale di messaggi sospetti e riferimenti ufficiali. |
+| Documenti | Controllo CU da PDF con confronto limitato ai dati omogenei disponibili. Ricerca e consultazione delle voci archiviate ed esportazione CSV analitica protetta dallo sblocco del dispositivo. |
+| Diario | Entrata e uscita all’ora effettiva, anche per un turno che termina dopo mezzanotte. Scritture concorrenti serializzate nel diario cifrato. |
+| Simula e impostazioni | Scenari per straordinari, aumento lordo e part-time, tema a scelta e dimensione del testo regolabile. |
+
+La roadmap elenca le funzioni ancora da portare e i collaudi aperti, fra cui profili con archivi separati, ultimo cedolino in Home, Novità, QR familiare, riconoscimento vocale e servizi specifici per lavoro e pensione.
+
+| Commit sul branch di sviluppo | Contenuto |
+| --- | --- |
+| `3fb0a30` | Motore degli strumenti recuperati, confronto CU, CSV e test |
+| `17edd65` | Integrazione degli strumenti e delle preferenze in MAUI |
+| `797f7bc` | Timbrature in tempo reale nel diario cifrato |
+| `98e81fa` | Esempio guidato della pensione in Inizio |
+
 ## Navigazione Android e guida Nuvi
 
 Su Android la finestra riserva lo spazio dei pulsanti di sistema e della tastiera prima di misurare le schermate, senza altezze fisse. La barra di Cedolino Chiaro resta nella propria riga, mentre il contenuto centrale può scorrere nello spazio residuo. Nuvi torna a presentarsi al primo avvio, a spiegare le sezioni alla prima apertura e a introdurre i comandi principali prima della prima esecuzione. La 2.0 riusa la mascotte della 1.12 e conserva lo stato delle spiegazioni sul dispositivo.
