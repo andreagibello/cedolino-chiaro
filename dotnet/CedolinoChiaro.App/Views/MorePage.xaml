@@ -28,6 +28,38 @@
                 <Picker Title="{DynamicResource TextLanguage}" SemanticProperties.Description="{DynamicResource TextLanguage}"
                         ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
                         ItemDisplayBinding="{Binding Name, x:DataType=app:InterfaceLanguage}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label Text="{DynamicResource TextLargeText}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding LargeText}"
+                            SemanticProperties.Description="{DynamicResource TextLargeText}" />
+                </Grid>
+                <Picker x:Name="ThemePicker" Title="{DynamicResource TextThemePreference}"
+                        SemanticProperties.Description="{DynamicResource TextThemePreference}" SelectedIndexChanged="SetTheme" />
+                <Label Style="{StaticResource Section}" Text="{DynamicResource TextTools}" />
+                <Border>
+                    <VerticalStackLayout Spacing="6">
+                        <Button Text="{DynamicResource TextAskNuvi}" CommandParameter="question"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextGlossaryTool}" CommandParameter="glossary" AutomationId="OpenLegacyGlossary"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextClarificationTool}" CommandParameter="clarification"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextSeniorityTool}" CommandParameter="seniority"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextPayReminderTool}" CommandParameter="pay"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextShieldTool}" CommandParameter="shield"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextCheckCertification}" CommandParameter="certificate"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextExportArchiveTool}" CommandParameter="spreadsheet"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextOfficialSources}" CommandParameter="sources"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                        <Button Text="{DynamicResource TextPrivacyTool}" CommandParameter="privacy"
+                                Clicked="OpenTool" Style="{StaticResource ToolRow}" />
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
         <views:MainNavigation Grid.Row="2" ActiveRoute="altro" />

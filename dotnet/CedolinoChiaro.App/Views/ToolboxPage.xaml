@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
+             xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels"
+             xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
+             x:DataType="vm:ToolboxViewModel" x:Class="CedolinoChiaro.App.Views.ToolboxPage"
+             Shell.TabBarIsVisible="False" SafeAreaEdges="{OnPlatform Default=All, Android=None}">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource ScreenBody}">
+            <views:NuviHint x:Name="ContextHelp" />
+            <Label Text="{Binding Status}" Style="{StaticResource Muted}" />
+
+            <VerticalStackLayout x:Name="GlossaryPanel" Spacing="8" IsVisible="False">
+                <SearchBar AutomationId="LegacyGlossarySearch" Text="{Binding Query}" Placeholder="{DynamicResource TextGlossarySearch}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Glossary}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="app:GlossaryEntry">
+                            <Border>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Term}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Translation}" Style="{StaticResource Muted}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Translation}" Value="{x:Null}">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="{Binding Explanation}" />
+                                    <Button Text="{DynamicResource TextPronounce}" Style="{StaticResource TextAction}" HorizontalOptions="Start"
+                                            CommandParameter="{Binding Term}" Clicked="PronounceTerm" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="QuestionPanel" Spacing="8" IsVisible="False">
+                <Entry Text="{Binding Query}" Placeholder="{DynamicResource TextAskTermHelp}"
+                       MaxLength="200" ReturnCommand="{Binding AskNuviCommand}" />
+                <Button Text="{DynamicResource TextAskNuvi}" Command="{Binding AskNuviCommand}" />
+                <Label Text="{Binding Answer}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ClarificationPanel" Spacing="8" IsVisible="False">
+                <Entry Text="{Binding PayslipItem}" Placeholder="{DynamicResource TextPayslipItemHint}" MaxLength="120" />
+                <Picker Title="{DynamicResource TextClarificationReason}" ItemsSource="{Binding ClarificationReasons}" SelectedIndex="{Binding ReasonIndex}" />
+                <Picker Title="{DynamicResource TextClarificationRecipient}" ItemsSource="{Binding Addressees}" SelectedIndex="{Binding AddresseeIndex}" />
+                <Button Text="{DynamicResource TextBuildDraft}" Command="{Binding BuildDraftCommand}" />
+                <Editor Text="{Binding Draft}" IsReadOnly="True" AutoSize="TextChanges" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{DynamicResource TextCopyDraft}" Command="{Binding CopyDraftCommand}" />
+                    <Button Grid.Column="1" Text="{DynamicResource TextShareDraft}" Command="{Binding ShareDraftCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ShieldPanel" Spacing="8" IsVisible="False">
+                <Editor Text="{Binding Message}" Placeholder="{DynamicResource TextPasteMessage}" MaxLength="5000"
+                        IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" AutoSize="TextChanges" MinimumHeightRequest="100" />
+                <Button Text="{DynamicResource TextCheckMessage}" Command="{Binding CheckMessageCommand}" />
+                <Label Text="{Binding Signals}" />
+                <Label Text="{DynamicResource TextShieldOfficialAdvice}" Style="{StaticResource Muted}" />
+                <Button Text="{DynamicResource TextOfficialSources}" CommandParameter="shield" Clicked="OpenSource" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="StepPanel" Spacing="8" IsVisible="False">
+                <Label Text="{DynamicResource TextLastStep}" />
+                <DatePicker Date="{Binding LastStep}" SemanticProperties.Description="{DynamicResource TextLastStep}" />
+                <Entry Text="{Binding IntervalMonths}" Keyboard="Numeric" MaxLength="3" Placeholder="{DynamicResource TextStepMonths}" />
+                <Button Text="{DynamicResource TextPreviewDate}" Command="{Binding PreviewStepCommand}" />
+                <Label Text="{Binding StepPreview}" />
+                <Button Text="{DynamicResource TextSaveReminder}" Command="{Binding SaveStepReminderCommand}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="PayPanel" Spacing="8" IsVisible="False">
+                <Entry Text="{Binding PayDay}" Keyboard="Numeric" MaxLength="2" Placeholder="{DynamicResource TextPayDay}" />
+                <Button Text="{DynamicResource TextPreviewDate}" Command="{Binding PreviewPayCommand}" />
+                <Label Text="{Binding PayPreview}" />
+                <Button Text="{DynamicResource TextSaveReminder}" Command="{Binding SavePayReminderCommand}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="SourcesPanel" Spacing="8" IsVisible="False">
+                <Button Text="{DynamicResource TextOpenInps}" CommandParameter="inps" Clicked="OpenSource" />
+                <Button Text="{DynamicResource TextOpenTax}" CommandParameter="tax" Clicked="OpenSource" />
+                <Button Text="{DynamicResource TextCertificationTool}" CommandParameter="cu" Clicked="OpenSource" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ArchivePickerPanel" Spacing="8" IsVisible="False">
+                <Button Text="{DynamicResource TextOpenArchive}" Command="{Binding FindArchivesCommand}" />
+                <Picker Title="{DynamicResource TextChooseArchive}" ItemsSource="{Binding Archives}" SelectedItem="{Binding SelectedArchive}"
+                        ItemDisplayBinding="{Binding Title, x:DataType=vm:ToolboxArchive}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="CertificatePanel" Spacing="8" IsVisible="False">
+                <Button Text="{DynamicResource TextChoosePdf}" Command="{Binding ReadCertificateCommand}" />
+                <Button Text="{DynamicResource TextCompareCertificate}" Command="{Binding CompareCertificateCommand}"
+                        IsVisible="{Binding CanCompareCertificate}" />
+                <Label Text="{Binding CertificateSummary}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="SpreadsheetPanel" Spacing="8" IsVisible="False">
+                <Button Text="{DynamicResource TextExportArchiveTool}" Command="{Binding ExportArchiveCommand}" />
+            </VerticalStackLayout>
+
+            <Label x:Name="PrivacyPanel" Text="{DynamicResource TextPrivacyHelp}" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

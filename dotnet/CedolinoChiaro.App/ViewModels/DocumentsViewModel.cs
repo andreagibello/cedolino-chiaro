@@ -526,6 +526,7 @@ public sealed partial class DocumentsViewModel(
         var language = Presentation.SelectedLanguage;
         ArchivedDetails = value?.Document.Details.Select(detail => new ReportRow(
             PayrollDetails.DisplayName(detail, language), PayrollDetails.DisplayAmount(detail, language)))
+            .Concat(value.Document.LineItems.Select(line => new ReportRow(line.Description, line.Amount.ToString("C", Italian))))
             .ToArray() ?? [];
         ArchivedWarnings = value is null ? "" : string.Join("\n", value.Document.Warnings);
         SelectedPayrollPeriod = value?.Title ?? "";
@@ -543,12 +544,15 @@ public sealed partial class DocumentsViewModel(
     {
         var query = PayrollQuery?.Trim() ?? "";
         var matches = query.Length == 0 ? ArchivedDocuments : ArchivedDocuments.Where(row =>
-            DisplayCulture.CompareInfo.IndexOf(row.Title, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+            Matches(row.Title) || row.Document.LineItems.Any(line => Matches(line.Description)))
             .ToArray();
         var previous = SelectedDocument;
         FilteredArchivedDocuments = matches;
         SelectedDocument = previous is not null && matches.Contains(previous) ? previous : matches.FirstOrDefault();
         NoPayrollMatch = query.Length > 0 && matches.Count == 0;
+
+        bool Matches(string text) => DisplayCulture.CompareInfo.IndexOf(text, query,
+            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
     }
 
     private string FormatPayrollPeriod(ArchivedPayroll document) =>

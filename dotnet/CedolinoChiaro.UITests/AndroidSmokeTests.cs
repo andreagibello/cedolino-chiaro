@@ -87,6 +87,48 @@ public sealed class AndroidSmokeTests
         Assert.Null(FindNode(await CaptureTreeAsync(), "Ciao, sono Nuvi!"));
     }
 
+    [Fact]
+    public async Task MoreOpensTheRestoredGlossary()
+    {
+        await AdbAsync("shell", "am", "force-stop", Package);
+        await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
+        await WaitForNodeAsync("HomeAddDocument");
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await TapAsync(await WaitForNodeAsync("NavigationMore"));
+            if (FindNode(await CaptureTreeAsync(), "Modalità facile") is not null)
+                break;
+        }
+        await WaitForTextAsync("Modalità facile");
+        await DismissNuviIfVisibleAsync();
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            var tree = await CaptureTreeAsync();
+            if (FindNode(tree, "OpenLegacyGlossary") is { } glossary)
+            {
+                await TapAsync(glossary);
+                await WaitForTextAsync("Cerca il termine nella tua lingua");
+                await DismissNuviIfVisibleAsync();
+                await WaitForNodeAsync("LegacyGlossarySearch", "Cerca una parola");
+                return;
+            }
+
+            var root = tree?.Descendants("node").FirstOrDefault();
+            if (root is not null)
+            {
+                var bounds = ParseBounds(root);
+                var center = ((bounds[0] + bounds[2]) / 2).ToString(CultureInfo.InvariantCulture);
+                var top = bounds[1] + (bounds[3] - bounds[1]) / 4;
+                var bottom = bounds[3] - (bounds[3] - bounds[1]) / 4;
+                await AdbAsync("shell", "input", "swipe", center, bottom.ToString(CultureInfo.InvariantCulture),
+                    center, top.ToString(CultureInfo.InvariantCulture), "350");
+            }
+        }
+
+        Assert.Fail("The restored glossary is missing from More.");
+    }
+
     private static async Task SelectSimulatorTabAsync()
     {
         for (var attempt = 0; attempt < 3; attempt++)

@@ -7,6 +7,11 @@ public sealed class PresentationPreferences(IPreferences preferences) : Observab
 {
     private const string EasyModeKey = "presentation.easy";
     private const string InterfaceLanguageKey = "presentation.language";
+    private const string ThemeKey = "presentation.theme";
+    private const string LargeTextKey = "presentation.large-text";
+    private bool largeText = preferences.Get(LargeTextKey, false);
+    private AppTheme theme = Enum.TryParse<AppTheme>(preferences.Get(ThemeKey, ""), out var savedTheme) &&
+        savedTheme is AppTheme.Light or AppTheme.Dark ? savedTheme : AppTheme.Unspecified;
     private bool easyMode = preferences.Get(EasyModeKey, false);
     private InterfaceLanguage selectedLanguage = InterfaceText.FindLanguage(preferences.Get(InterfaceLanguageKey, "it"));
 
@@ -39,7 +44,31 @@ public sealed class PresentationPreferences(IPreferences preferences) : Observab
         }
     }
 
+    public AppTheme Theme
+    {
+        get => theme;
+        set
+        {
+            if (SetProperty(ref theme, value))
+                preferences.Set(ThemeKey, value.ToString());
+        }
+    }
+
+    public bool LargeText
+    {
+        get => largeText;
+        set
+        {
+            if (SetProperty(ref largeText, value))
+            {
+                preferences.Set(LargeTextKey, value);
+                OnPropertyChanged(nameof(BodyFontSize));
+                OnPropertyChanged(nameof(SectionFontSize));
+            }
+        }
+    }
+
     public bool ShowAdvancedTools => !EasyMode;
-    public double BodyFontSize => EasyMode ? 20 : 16;
-    public double SectionFontSize => EasyMode ? 25 : 22;
+    public double BodyFontSize => EasyMode || LargeText ? 20 : 16;
+    public double SectionFontSize => EasyMode || LargeText ? 25 : 22;
 }
