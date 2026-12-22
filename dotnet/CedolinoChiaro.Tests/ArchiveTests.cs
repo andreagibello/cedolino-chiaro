@@ -39,6 +39,32 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public async Task ClockEntriesAreAtomicAndAnOvernightShiftPreservesTheNote()
+    {
+        var store = new EncryptedArchiveStore(Path.Combine(directory, "clock.sqlite3"), new TestKeys());
+        await store.ImportAsync("""{"app":"il-mio-cedolino","versione":1,"cedolini":{},"diario":{}}"""u8.ToArray(), default);
+        var id = Assert.Single(await store.ListAsync(default)).Id;
+        var date = new DateOnly(2026, 6, 1);
+        await store.SetNoteAsync(id, date, "Nota sintetica", default);
+
+        var clockIn = new DateTime(2026, 6, 1, 21, 0, 0);
+        var starts = await Task.WhenAll(store.RecordClockAsync(id, clockIn, true, default),
+            store.RecordClockAsync(id, clockIn.AddMinutes(1), true, default));
+        Assert.Single(starts, attempt => attempt.Status == DiaryClockStatus.Recorded);
+        Assert.Single(starts, attempt => attempt.Status == DiaryClockStatus.EntryAlreadyExists);
+        var open = Assert.Single((await new ArchiveContentsReader(store).ReadAsync(id)).Diary);
+        Assert.Null(open.End);
+
+        var result = await store.RecordClockAsync(id, new DateTime(2026, 6, 2, 5, 0, 0), false, default);
+        Assert.Equal(DiaryClockStatus.Recorded, result.Status);
+        Assert.Equal(date, result.Date);
+        var closed = Assert.Single((await new ArchiveContentsReader(store).ReadAsync(id)).Diary);
+        Assert.Equal(open.Start, closed.Start);
+        Assert.Equal(new TimeOnly(5, 0), closed.End);
+        Assert.Equal("Nota sintetica", closed.Note);
+    }
+
+    [Fact]
     public async Task ReopensStoredPayrollAndLegacyAttendanceDiary()
     {
         var path = Path.Combine(directory, "contents.sqlite3");

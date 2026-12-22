@@ -189,6 +189,10 @@
                                 </Grid>
                                 <Button Text="{DynamicResource TextExportDiaryCalendar}" Clicked="ExportDiaryCalendar" />
                             </VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Text="{DynamicResource TextClockIn}" Command="{Binding ClockInCommand}" />
+                                <Button Grid.Column="1" Text="{DynamicResource TextClockOut}" Command="{Binding ClockOutCommand}" />
+                            </Grid>
                             <Label Text="{DynamicResource TextEditDiaryDay}" FontAttributes="Bold" />
                             <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="{DynamicResource TextEditDiaryDay}" />
                             <Picker Title="{DynamicResource TextDiaryDayKind}" ItemsSource="{Binding DiaryKinds}"

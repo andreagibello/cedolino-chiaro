@@ -411,6 +411,38 @@ public sealed partial class DocumentsViewModel(
     });
 
     [RelayCommand]
+    private Task ClockInAsync() => RecordClockAsync(entering: true);
+
+    [RelayCommand]
+    private Task ClockOutAsync() => RecordClockAsync(entering: false);
+
+    private Task RecordClockAsync(bool entering) => ExecuteAsync("diary_clock", async () =>
+    {
+        if (!HasArchiveContents || SelectedArchive is not { } selected || !await ConfirmAsync() || SelectedArchive != selected)
+            return;
+
+        var result = await diary.RecordClockAsync(selected.Id, DateTime.Now, entering, default);
+        if (result.Status == DiaryClockStatus.Recorded)
+        {
+            var updated = await contentsReader.ReadAsync(selected.Id);
+            if (SelectedArchive != selected)
+                return;
+
+            SetDiary(updated.Diary, result.Date);
+            DiaryDate = result.Date.ToDateTime(TimeOnly.MinValue);
+            LoadDiaryDate();
+        }
+        Status = Presentation.Translate(result.Status switch
+        {
+            DiaryClockStatus.Recorded => entering ? "ClockInSaved" : "ClockOutSaved",
+            DiaryClockStatus.EntryAlreadyExists => "ClockDayOccupied",
+            DiaryClockStatus.ShiftAlreadyClosed => "ClockAlreadyClosed",
+            DiaryClockStatus.SameMinute => "ClockSameMinute",
+            _ => "ClockNeedsEntry"
+        });
+    });
+
+    [RelayCommand]
     private Task SaveDiaryNoteAsync() => ExecuteAsync("diary_note_save", async () =>
     {
         if (!HasArchiveContents || SelectedArchive is not { } selected || DiaryDate is not { } chosen)

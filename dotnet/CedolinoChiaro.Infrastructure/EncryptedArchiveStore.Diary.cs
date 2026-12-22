@@ -59,6 +59,64 @@ public sealed partial class EncryptedArchiveStore : IArchiveDiary
         return new DiaryImportResult(added, preserved);
     }
 
+    public async Task<DiaryClockResult> RecordClockAsync(Guid id, DateTime localTime, bool entering,
+        CancellationToken cancellationToken)
+    {
+        var date = DateOnly.FromDateTime(localTime);
+        var time = new TimeOnly(localTime.Hour, localTime.Minute);
+        var status = DiaryClockStatus.EntryRequired;
+
+        await UpdateDiaryAsync(id, snapshot =>
+        {
+            var days = snapshot["diario"] as JsonObject;
+            var today = days?[FormatDay(date)] as JsonObject;
+            var todayStart = ReadClockTime(today, "e");
+            if (entering)
+            {
+                if (today is not null && AttendanceKeys.Any(key => today[key] is not null))
+                {
+                    status = DiaryClockStatus.EntryAlreadyExists;
+                    return;
+                }
+                UpdateEntry(snapshot, FormatDay(date), entry => entry["e"] = FormatTime(time));
+                status = DiaryClockStatus.Recorded;
+                return;
+            }
+
+            var start = todayStart;
+            if (start is null && date > DateOnly.MinValue &&
+                days?[FormatDay(date.AddDays(-1))] is JsonObject yesterday &&
+                yesterday["u"] is null && ReadClockTime(yesterday, "e") is { } overnight &&
+                overnight > time)
+            {
+                start = overnight;
+                date = date.AddDays(-1);
+                today = yesterday;
+            }
+            if (today?["u"] is not null)
+            {
+                status = DiaryClockStatus.ShiftAlreadyClosed;
+                return;
+            }
+            if (start is null)
+                return;
+            if (start == time || date == DateOnly.FromDateTime(localTime) && start > time)
+            {
+                status = DiaryClockStatus.SameMinute;
+                return;
+            }
+            UpdateEntry(snapshot, FormatDay(date), entry => entry["u"] = FormatTime(time));
+            status = DiaryClockStatus.Recorded;
+        }, cancellationToken).ConfigureAwait(false);
+        return new(status, date);
+
+        static string FormatTime(TimeOnly stamp) => stamp.ToString("HH:mm", CultureInfo.InvariantCulture);
+        static TimeOnly? ReadClockTime(JsonObject? entry, string key) =>
+            entry?[key] is JsonValue value && value.TryGetValue<string>(out var text) &&
+            TimeOnly.TryParseExact(text, ["HH:mm", "H:mm"], CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var stamp) ? stamp : null;
+    }
+
     private static readonly string[] AttendanceKeys = ["t", "e", "u", "p", "po"];
 
     private static void ValidateAttendance(DiaryAttendance attendance)

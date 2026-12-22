@@ -24,10 +24,15 @@ public sealed record ArchiveContents(IReadOnlyList<ArchivedPayroll> Documents, I
 
 public sealed record DiaryImportResult(int Added, int Preserved);
 
+public enum DiaryClockStatus { Recorded, EntryAlreadyExists, EntryRequired, ShiftAlreadyClosed, SameMinute }
+
+public sealed record DiaryClockResult(DiaryClockStatus Status, DateOnly Date);
+
 public interface IArchiveDiary
 {
     const int MaximumNoteLength = 1000;
 
+    Task<DiaryClockResult> RecordClockAsync(Guid id, DateTime localTime, bool entering, CancellationToken cancellationToken);
     Task SetNoteAsync(Guid id, DateOnly date, string? note, CancellationToken cancellationToken);
     Task SetAttendanceAsync(Guid id, DateOnly date, DiaryAttendance attendance, CancellationToken cancellationToken);
     Task<DiaryImportResult> ImportAttendanceAsync(Guid id, IReadOnlyDictionary<DateOnly, DiaryAttendance> attendance,
