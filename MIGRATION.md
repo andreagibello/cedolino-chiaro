@@ -4,7 +4,7 @@ La versione MAUI usa l’identificativo di anteprima `it.cedolino.spiegato.previ
 
 ## Build firmata per l’aggiornamento da 1.12
 
-L’APK Android firmato usa il package `it.cedolino.spiegato`, il codice versione 40 e il certificato della 1.12. Prima di installarlo sulla 1.12, esportare un backup per ciascun profilo. La build rimane compatibile con il percorso di importazione CEDB1. L’apertura automatica dei dati legacy dopo un aggiornamento non è stata collaudata.
+L’APK Android firmato usa il package `it.cedolino.spiegato`, il certificato della 1.12 e, per la build con Nuvi e la barra corretta, il codice versione 42. Prima di installarlo sulla 1.12, esportare un backup per ciascun profilo. La build rimane compatibile con il percorso di importazione CEDB1. L’apertura automatica dei dati legacy dopo un aggiornamento non è stata collaudata.
 
 ## Backup esportabile
 

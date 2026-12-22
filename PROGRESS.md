@@ -1,4 +1,8 @@
-# Avanzamento al 21 dicembre 2026
+# Avanzamento al 22 dicembre 2026
+
+## Navigazione Android e guida Nuvi
+
+Su Android la finestra riserva lo spazio dei pulsanti di sistema e della tastiera prima di misurare le schermate, senza altezze fisse. La barra di Cedolino Chiaro resta nella propria riga, mentre il contenuto centrale può scorrere nello spazio residuo. Nuvi torna a presentarsi al primo avvio, a spiegare le sezioni alla prima apertura e a introdurre i comandi principali prima della prima esecuzione. La 2.0 riusa la mascotte della 1.12 e conserva lo stato delle spiegazioni sul dispositivo.
 
 ## Icona Android
 

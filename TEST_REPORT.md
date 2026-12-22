@@ -1,5 +1,11 @@
 # Rapporto di collaudo
 
+## Barra inferiore e Nuvi del 22 dicembre 2026
+
+- **Build 42.** La build locale Release ARM64 è riuscita con zero avvisi ed errori. La [build firmata](https://github.com/andreagibello/cedolino-chiaro/actions/runs/50990603022) ha superato i 64 test xUnit. Verificati identificativo, codice versione, certificato corrispondente alla 1.12 e copia consegnata.
+- **Regressione riprodotta.** Con Android 16, tre pulsanti e schermo da 360 × 640 dp, il primo tentativo basato sulle sole aree sicure MAUI lasciava alcuni tocchi alla navigazione di sistema. La build 42 gestisce gli insets nel contenitore Android.
+- **Interfaccia Android.** Sull’emulatore, la navigazione fra Inizio, Documenti e Altro, l’apertura del diario e i suggerimenti di Nuvi sono passati. Nel primo collaudo della build 42 la scheda Simula non si è aperta al primo tocco. Con il test che attende la transizione d’avvio sono passati tutti e tre i casi, compresi apertura del simulatore, tastiera e calcolo. [Esecuzione Android 16](https://github.com/andreagibello/cedolino-chiaro/actions/runs/50991811484).
+
 ## Build Android firmata del 21 dicembre 2026
 
 - [GitHub Actions 50839079551](https://github.com/andreagibello/cedolino-chiaro/actions/runs/50839079551) ha compilato l’APK Release ARM64, eseguito i 64 test xUnit e firmato il pacchetto con la chiave custodita nei segreti GitHub.
