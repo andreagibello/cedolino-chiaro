@@ -4,17 +4,20 @@ namespace CedolinoChiaro.App.Views;
 
 public partial class HomePage : ContentPage
 {
+    private readonly NuviGuidance guidance;
     private readonly PresentationPreferences presentation;
 
-    public HomePage(PresentationPreferences presentation)
+    public HomePage(PresentationPreferences presentation, NuviGuidance guidance)
     {
         this.presentation = presentation;
+        this.guidance = guidance;
         InitializeComponent();
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        ContextHelp.Show(guidance, "welcome", "NuviWelcomeTitle", "NuviWelcomeHelp");
         Today.Text = DateTime.Today.ToString("D", presentation.SelectedLanguage.DateCulture);
     }
 

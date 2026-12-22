@@ -9,6 +9,7 @@
         </Grid>
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Style="{StaticResource ScreenBody}">
+                <views:NuviHint x:Name="ContextHelp" />
                 <Label Style="{StaticResource Muted}" Text="{DynamicResource TextEstimateScope}" />
                 <Border>
                     <VerticalStackLayout Spacing="10">

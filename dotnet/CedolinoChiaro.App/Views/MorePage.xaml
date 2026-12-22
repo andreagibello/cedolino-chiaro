@@ -10,6 +10,7 @@
         </Grid>
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Style="{StaticResource ScreenBody}">
+                <views:NuviHint x:Name="ContextHelp" />
                 <Border Padding="12">
                     <VerticalStackLayout Spacing="8">
                         <Button Text="{DynamicResource TextEstimateSalary}" Clicked="OpenSimulator" Style="{StaticResource ToolRow}" />

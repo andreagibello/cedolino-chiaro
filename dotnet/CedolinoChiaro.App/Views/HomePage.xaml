@@ -10,6 +10,7 @@
         </Grid>
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Style="{StaticResource ScreenBody}">
+                <views:NuviHint x:Name="ContextHelp" />
                 <Label x:Name="Today" Style="{StaticResource Muted}" />
                 <Border Style="{StaticResource HighlightCard}">
                     <VerticalStackLayout Spacing="8">
