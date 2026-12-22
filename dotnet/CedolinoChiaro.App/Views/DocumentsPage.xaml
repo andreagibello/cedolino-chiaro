@@ -3,7 +3,7 @@
              xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
              xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels"
              xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
-             x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False">
+             x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False" SafeAreaEdges="All">
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="{DynamicResource TextDocuments}" />
@@ -29,6 +29,7 @@
                     <Button x:Name="ReportTab" Grid.Row="1" Grid.Column="1" Text="{DynamicResource TextSummarySection}" Clicked="ShowReport"
                             Style="{StaticResource ToolRow}" AutomationId="DocumentsReportTab" IsVisible="{Binding Presentation.ShowAdvancedTools}" />
                 </Grid>
+                <views:NuviHint x:Name="ContextHelp" />
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
                 <Border Style="{StaticResource HighlightCard}">
                     <Border.Triggers>
@@ -42,9 +43,9 @@
                     <Border>
                         <VerticalStackLayout Spacing="12">
                             <Label Style="{StaticResource Section}" Text="{DynamicResource TextPayrollPdfs}" />
-                            <Button Text="{DynamicResource TextChoosePdf}" AutomationId="PickPayrollPdf" Command="{Binding ReadPdfCommand}" />
-                            <Button Text="{DynamicResource TextTakePhoto}" IsVisible="{Binding CanCapturePhoto}" Command="{Binding CapturePhotoCommand}" />
-                            <Button Text="{DynamicResource TextChoosePhoto}" IsVisible="{Binding CanReadPhoto}" Command="{Binding PickPhotoCommand}" />
+                            <Button Text="{DynamicResource TextChoosePdf}" AutomationId="PickPayrollPdf" Clicked="ReadPdf" />
+                            <Button Text="{DynamicResource TextTakePhoto}" IsVisible="{Binding CanCapturePhoto}" Clicked="CapturePhoto" />
+                            <Button Text="{DynamicResource TextChoosePhoto}" IsVisible="{Binding CanReadPhoto}" Clicked="PickPhoto" />
                             <Label Text="{Binding PreviewText}" />
                             <VerticalStackLayout IsVisible="{Binding Presentation.ShowAdvancedTools}">
                                 <VerticalStackLayout IsVisible="{Binding HasPreviewDetails}" Spacing="8">
@@ -90,7 +91,7 @@
                     <Border>
                         <VerticalStackLayout Spacing="12">
                             <Label Style="{StaticResource Section}" Text="{DynamicResource TextProtectedArchive}" />
-                            <Button Text="{DynamicResource TextOpenArchive}" Command="{Binding OpenArchiveCommand}" />
+                            <Button Text="{DynamicResource TextOpenArchive}" Clicked="OpenArchive" />
                             <Picker Title="{DynamicResource TextChooseArchive}" ItemsSource="{Binding Archives}"
                                     SelectedItem="{Binding SelectedArchive}"
                                     ItemDisplayBinding="{Binding Title, x:DataType=vm:ArchiveRow}" />
@@ -144,7 +145,7 @@
                             <Entry Text="{Binding BackupPassword}" Placeholder="{DynamicResource TextBackupPassword}" IsPassword="True"
                                    IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                                    SemanticProperties.Description="{DynamicResource TextBackupPassword}" />
-                            <Button Text="{DynamicResource TextSelectBackup}" Command="{Binding ImportBackupCommand}" />
+                            <Button Text="{DynamicResource TextSelectBackup}" Clicked="ImportBackup" />
                         </VerticalStackLayout>
                     </Border>
                     <Border IsVisible="{Binding HasArchiveContents}">
@@ -156,7 +157,7 @@
                             <Entry Text="{Binding ConfirmExportPassword}" Placeholder="{DynamicResource TextRepeatBackupPassword}" IsPassword="True"
                                    IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                                    SemanticProperties.Description="{DynamicResource TextRepeatBackupPassword}" />
-                            <Button Text="{DynamicResource TextExportBackup}" Command="{Binding ExportBackupCommand}" />
+                            <Button Text="{DynamicResource TextExportBackup}" Clicked="ExportBackup" />
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
@@ -186,7 +187,7 @@
                                     <Switch Grid.Column="1" IsToggled="{Binding IncludeCalendarReminder}"
                                             SemanticProperties.Description="{DynamicResource TextCalendarReminder}" />
                                 </Grid>
-                                <Button Text="{DynamicResource TextExportDiaryCalendar}" Command="{Binding ExportDiaryCalendarCommand}" />
+                                <Button Text="{DynamicResource TextExportDiaryCalendar}" Clicked="ExportDiaryCalendar" />
                             </VerticalStackLayout>
                             <Label Text="{DynamicResource TextEditDiaryDay}" FontAttributes="Bold" />
                             <DatePicker Date="{Binding DiaryDate}" SemanticProperties.Description="{DynamicResource TextEditDiaryDay}" />
@@ -249,7 +250,7 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                            <Button Text="{DynamicResource TextExportCsv}" Command="{Binding ExportReportCommand}" />
+                            <Button Text="{DynamicResource TextExportCsv}" Clicked="ExportReport" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>

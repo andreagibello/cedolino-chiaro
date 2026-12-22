@@ -30,6 +30,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDocumentExport, PlatformDocumentExport>();
         builder.Services.AddSingleton(Preferences.Default);
         builder.Services.AddSingleton<PresentationPreferences>();
+        builder.Services.AddSingleton<NuviGuidance>();
         builder.Services.AddSingleton<ArchiveImport>();
         builder.Services.AddSingleton<ArchiveExport>();
         builder.Services.AddSingleton<ArchiveReports>();

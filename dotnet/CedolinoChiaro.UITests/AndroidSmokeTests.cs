@@ -14,8 +14,10 @@ public sealed class AndroidSmokeTests
     {
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
+        await DismissNuviIfVisibleAsync();
         await TapAsync(await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento"));
         await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
+        await DismissNuviIfVisibleAsync();
         await TapAsync(await WaitForNodeAsync("DocumentsDiaryTab", "Diario"));
         await WaitForTextAsync("Crea diario vuoto");
         Assert.Null(FindNode(await CaptureTreeAsync(), "PickPayrollPdf", "Scegli un PDF"));
@@ -60,6 +62,30 @@ public sealed class AndroidSmokeTests
         }
 
         Assert.Fail("Calculate button is missing from the simulator.");
+    }
+
+    [Fact]
+    public async Task NuviIntroducesHomeAndExplainsThePdfAction()
+    {
+        await AdbAsync("shell", "pm", "clear", Package);
+        await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
+        await WaitForTextAsync("Ciao, sono Nuvi!");
+        await TapAsync(await WaitForNodeAsync("NuviDismiss"));
+        await TapAsync(await WaitForNodeAsync("NavigationDocuments"));
+        await WaitForTextAsync("Un PDF originale");
+        await TapAsync(await WaitForNodeAsync("NuviDismiss"));
+        await TapAsync(await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF"));
+        await TapAsync(await WaitForNodeAsync("Annulla"));
+        await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
+        await TapAsync(await WaitForNodeAsync("NavigationStart"));
+        await WaitForNodeAsync("HomeAddDocument", "Aggiungi un documento");
+        Assert.Null(FindNode(await CaptureTreeAsync(), "Ciao, sono Nuvi!"));
+    }
+
+    private static async Task DismissNuviIfVisibleAsync()
+    {
+        if (FindNode(await CaptureTreeAsync(), "NuviDismiss") is { } dismiss)
+            await TapAsync(dismiss);
     }
 
     private static Task<XElement> WaitForTextAsync(string text) => WaitForNodeAsync(text);

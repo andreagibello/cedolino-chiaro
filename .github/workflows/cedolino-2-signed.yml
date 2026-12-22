@@ -34,7 +34,7 @@ jobs:
           dotnet test dotnet/CedolinoChiaro.Tests -c Release -m:1 -warnaserror
           dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Release -m:1 -warnaserror \
             -p:PublishTrimmed=false -p:RunAOTCompilation=false -p:AndroidPackageFormats=apk \
-            -p:RuntimeIdentifier=android-arm64 -p:ApplicationId=it.cedolino.spiegato -p:ApplicationVersion=40
+            -p:RuntimeIdentifier=android-arm64 -p:ApplicationId=it.cedolino.spiegato -p:ApplicationVersion=41
       - name: Sign, verify the 1.12 certificate, and encrypt the APK for delivery
         env:
           KS_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
           "$tools/aapt" dump badging "$signed" > "$signing_dir/badging.txt"
-          grep -q "^package: name='it.cedolino.spiegato' versionCode='40'" "$signing_dir/badging.txt"
+          grep -q "^package: name='it.cedolino.spiegato' versionCode='41'" "$signing_dir/badging.txt"
           openssl cms -encrypt -binary -outform DER -aes-256-gcm -in "$signed" \
             -out "$RUNNER_TEMP/Cedolino-Chiaro-2.0.apk.cms" .github/signing/cedolino-2.0-transport.pem
       - uses: actions/upload-artifact@v4
@@ -74,3 +74,42 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
+
+  android-navigation:
+    if: github.repository == 'andreagibello/cedolino-chiaro'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.405'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - run: dotnet workload install maui-android --skip-manifest-update
+      - name: Build the Android emulator APK
+        run: dotnet build dotnet/CedolinoChiaro.App -f net10.0-android -c Debug -m:1 -warnaserror -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormats=apk -p:RuntimeIdentifier=android-x64
+      - name: Enable the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+            adb shell cmd overlay list | grep -F '[x] com.android.internal.systemui.navbar.threebutton'
+            adb shell wm size 720x1280
+            adb shell wm density 320
+            adb install -r dotnet/CedolinoChiaro.App/bin/Debug/net10.0-android/android-x64/it.cedolino.spiegato.preview-Signed.apk
+            dotnet test dotnet/CedolinoChiaro.UITests -c Release -warnaserror

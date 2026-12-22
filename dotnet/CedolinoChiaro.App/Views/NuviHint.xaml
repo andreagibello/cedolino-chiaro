@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CedolinoChiaro.App.Views.NuviHint" IsVisible="False">
+    <Border Style="{StaticResource HighlightCard}">
+        <VerticalStackLayout Spacing="6">
+            <Grid ColumnDefinitions="54,*" ColumnSpacing="8">
+                <Image Source="nuvi_mascot.png" WidthRequest="54" HeightRequest="44"
+                       Aspect="AspectFit" InputTransparent="True" />
+                <Label Grid.Column="1" x:Name="HintTitle" VerticalOptions="Center" FontAttributes="Bold" />
+            </Grid>
+            <Label x:Name="HintText" />
+            <Button Text="{DynamicResource TextNuviGotIt}" HorizontalOptions="End"
+                    Clicked="OnDismiss" AutomationId="NuviDismiss" Style="{StaticResource TextAction}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

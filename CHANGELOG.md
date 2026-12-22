@@ -2,6 +2,10 @@
 
 ## 2.0.0 – anteprima di sviluppo
 
+- Nuvi torna a presentarsi al primo avvio, a spiegare le sezioni alla prima apertura e ad accompagnare la prima esecuzione dei comandi di importazione, archivio, backup ed esportazione.
+
+- La barra di Cedolino Chiaro rispetta lo spazio della navigazione di sistema. Le schermate scorrono nello spazio disponibile quando compare la tastiera.
+
 - Android mostra l’icona Cedolino verificato nel launcher, anche sui dispositivi che usano icone tonde.
 
 - Interfaccia ispirata alle schermate WaveAir, con quattro schede fisse, indicatore della scheda attiva, testate compatte, ricerca nell’archivio dalla testata e accesso diretto al simulatore.
