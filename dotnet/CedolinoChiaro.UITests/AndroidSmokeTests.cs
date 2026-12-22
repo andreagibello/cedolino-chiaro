@@ -19,6 +19,8 @@ public sealed class AndroidSmokeTests
         await WaitForNodeAsync("PickPayrollPdf", "Scegli un PDF");
         await DismissNuviIfVisibleAsync();
         await TapAsync(await WaitForNodeAsync("DocumentsDiaryTab", "Diario"));
+        await WaitForTextAsync("Crea o apri un diario");
+        await DismissNuviIfVisibleAsync();
         await WaitForTextAsync("Crea diario vuoto");
         Assert.Null(FindNode(await CaptureTreeAsync(), "PickPayrollPdf", "Scegli un PDF"));
         await TapAsync(await WaitForNodeAsync("DocumentsImportTab", "Aggiungi"));
@@ -35,6 +37,8 @@ public sealed class AndroidSmokeTests
         await AdbAsync("shell", "am", "force-stop", Package);
         await AdbAsync("shell", "monkey", "-p", Package, "-c", "android.intent.category.LAUNCHER", "1");
         await TapAsync(await WaitForNodeAsync("NavigationSimulationTab"));
+        await WaitForTextAsync("Inserisci lo stipendio lordo");
+        await DismissNuviIfVisibleAsync();
         await TapAsync(await WaitForNodeAsync("CurrentGross", "32000"));
         await AdbAsync("shell", "input", "text", "32000");
         await AdbAsync("shell", "input", "keyevent", "4");

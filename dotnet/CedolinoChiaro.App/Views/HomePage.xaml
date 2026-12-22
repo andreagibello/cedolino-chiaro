@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
-             x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False" SafeAreaEdges="All">
+             x:Class="CedolinoChiaro.App.Views.HomePage" Shell.NavBarIsVisible="False" SafeAreaEdges="{OnPlatform Default=All, Android=None}">
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="Cedolino Chiaro" />

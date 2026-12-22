@@ -3,7 +3,7 @@
              xmlns:views="clr-namespace:CedolinoChiaro.App.Views"
              xmlns:vm="clr-namespace:CedolinoChiaro.App.ViewModels"
              xmlns:app="clr-namespace:CedolinoChiaro.Application;assembly=CedolinoChiaro.Application"
-             x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False" SafeAreaEdges="All">
+             x:Class="CedolinoChiaro.App.Views.DocumentsPage" x:DataType="vm:DocumentsViewModel" Shell.NavBarIsVisible="False" SafeAreaEdges="{OnPlatform Default=All, Android=None}">
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Style="{StaticResource ScreenHeader}" ColumnDefinitions="*,Auto">
             <Label Style="{StaticResource Title}" Text="{DynamicResource TextDocuments}" />
